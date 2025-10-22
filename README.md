@@ -4,6 +4,8 @@
 
 Built with React, TypeScript, InstantDB, and Tailwind CSS.
 
+**Repository:** [music-request-app](https://github.com/ydagot/music-request-app)
+
 ---
 
 ## 🚀 Quick Start
