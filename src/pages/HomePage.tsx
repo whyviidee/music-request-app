@@ -5,13 +5,18 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Music, LogOut, Calendar, MapPin, Clock, Users, Settings, Search, QrCode } from 'lucide-react'
+import { SkeletonEventCard, SkeletonList, SkeletonCard } from '@/components/ui/skeleton'
+import { NotificationCenter } from '@/components/NotificationCenter'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 import { QRCodeScanner } from '@/components/QRCodeScanner'
+import { useLanguage } from '@/contexts/LanguageContext'
+import { t } from '@/lib/i18n'
 import type { Event } from '@/types'
 
 export function HomePage() {
   const navigate = useNavigate()
   const { user } = db.useAuth()
+  const { language } = useLanguage()
   const [searchQuery, setSearchQuery] = useState('')
   const [showQRScanner, setShowQRScanner] = useState(false)
 
@@ -109,11 +114,54 @@ export function HomePage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-200 via-blue-200 to-indigo-300 flex items-center justify-center">
-        <div className="text-center space-y-4">
-          <div className="w-16 h-16 border-4 border-purple-500 border-t-transparent rounded-full animate-spin mx-auto" />
-          <p className="text-gray-700 font-medium">Loading events...</p>
+      <div className="min-h-screen bg-gradient-to-br from-purple-200 via-blue-200 to-indigo-300 relative overflow-hidden">
+        {/* Background elements */}
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-purple-300/40 rounded-full blur-3xl" />
+          <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-blue-300/40 rounded-full blur-3xl" />
         </div>
+
+        {/* Header */}
+        <header className="relative z-10 max-w-6xl mx-auto px-4 py-6">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-blue-500 rounded-2xl flex items-center justify-center">
+                <Music className="w-6 h-6 text-white" />
+              </div>
+              <div>
+                <h1 className="text-2xl font-bold text-gray-800">{t('home', 'title', language)}</h1>
+                <p className="text-sm text-gray-600">{t('home', 'subtitle', language)}</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 bg-gray-200/60 rounded-lg animate-pulse" />
+              <div className="w-8 h-8 bg-gray-200/60 rounded-lg animate-pulse" />
+              <div className="w-8 h-8 bg-gray-200/60 rounded-lg animate-pulse" />
+            </div>
+          </div>
+        </header>
+
+        {/* Main Content */}
+        <main className="relative z-10 max-w-6xl mx-auto px-4 pb-8">
+          {/* Search Bar Skeleton */}
+          <div className="mb-8">
+            <div className="relative max-w-md mx-auto">
+              <div className="w-full h-12 bg-gray-200/60 rounded-xl animate-pulse" />
+            </div>
+          </div>
+
+          {/* Events Grid Skeleton */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <SkeletonEventCard />
+            <SkeletonEventCard />
+            <SkeletonEventCard />
+          </div>
+
+          {/* Help Card Skeleton */}
+          <div className="mt-8">
+            <SkeletonCard />
+          </div>
+        </main>
       </div>
     )
   }
@@ -129,38 +177,46 @@ export function HomePage() {
       <div className="relative z-10">
         {/* Header */}
         <header className="backdrop-blur-xl bg-white/30 border-b border-white/40 shadow-lg sticky top-0 z-20">
-          <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+          <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-blue-500 rounded-2xl flex items-center justify-center shadow-lg">
-                <Music className="w-5 h-5 text-white" />
+              <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-blue-500 rounded-2xl flex items-center justify-center shadow-lg">
+                <Music className="w-6 h-6 text-white" />
               </div>
               <div>
-                <h1 className="text-lg font-bold text-gray-800">Music Request App</h1>
-                <p className="text-xs text-gray-600">Choose your event</p>
+                <h1 className="text-2xl font-bold text-gray-800">{t('home', 'title', language)}</h1>
+                <p className="text-xs text-gray-600">{t('home', 'subtitle', language)}</p>
               </div>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1 sm:gap-2">
               <LanguageSwitcher />
+              <NotificationCenter userId={user?.id || ''} />
               <button
                 onClick={() => setShowQRScanner(true)}
-                className="p-2 hover:bg-white/40 rounded-lg transition-colors"
-                title="Scan QR Code"
+                className="p-2 hover:bg-white/40 rounded-lg transition-colors touch-manipulation min-h-[44px] min-w-[44px] flex items-center justify-center"
+                title={t('home', 'scanQRCode', language)}
               >
                 <QrCode className="w-5 h-5 text-gray-700" />
               </button>
               <button
+                onClick={() => navigate('/join')}
+                className="p-2 hover:bg-white/40 rounded-lg transition-colors touch-manipulation min-h-[44px] min-w-[44px] flex items-center justify-center"
+                title={t('home', 'enterEventCode', language)}
+              >
+                <Search className="w-5 h-5 text-gray-700" />
+              </button>
+              <button
                 onClick={() => navigate('/settings')}
-                className="p-2 hover:bg-white/40 rounded-lg transition-colors"
-                title="Settings"
+                className="p-2 hover:bg-white/40 rounded-lg transition-colors touch-manipulation min-h-[44px] min-w-[44px] flex items-center justify-center"
+                title={t('home', 'settings', language)}
               >
                 <Settings className="w-5 h-5 text-gray-700" />
               </button>
               <button
                 onClick={handleLogout}
-                className="p-2 hover:bg-white/40 rounded-lg transition-colors text-gray-700"
-                title="Logout"
+                className="p-2 hover:bg-white/40 rounded-lg transition-colors touch-manipulation min-h-[44px] min-w-[44px] flex items-center justify-center"
+                title={t('home', 'logout', language)}
               >
-                <LogOut className="w-5 h-5" />
+                <LogOut className="w-5 h-5 text-gray-700" />
               </button>
             </div>
           </div>
@@ -174,7 +230,7 @@ export function HomePage() {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500" />
               <Input
                 type="text"
-                placeholder="Search events by name, venue, or code..."
+                placeholder={t('home', 'searchPlaceholder', language)}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="pl-10 bg-white/60 border-white/60 text-gray-800 placeholder:text-gray-500"
@@ -188,12 +244,12 @@ export function HomePage() {
               <CardContent className="pt-12 pb-12 text-center">
                 <Music className="w-16 h-16 text-gray-400 mx-auto mb-4" />
                 <h3 className="text-xl font-bold text-gray-800 mb-2">
-                  {searchQuery ? 'No events found' : 'No events available'}
+                  {searchQuery ? t('home', 'noEventsFound', language) : t('home', 'noEventsAvailable', language)}
                 </h3>
                 <p className="text-gray-600">
                   {searchQuery 
-                    ? 'Try a different search term'
-                    : 'Check back later or ask the DJ for an event code'}
+                    ? t('home', 'tryDifferentSearch', language)
+                    : t('home', 'checkBackLater', language)}
                 </p>
                 {searchQuery && (
                   <Button
@@ -201,7 +257,7 @@ export function HomePage() {
                     className="mt-4"
                     variant="outline"
                   >
-                    Clear Search
+                    {t('home', 'clearSearch', language)}
                   </Button>
                 )}
               </CardContent>
@@ -256,10 +312,10 @@ export function HomePage() {
                         {/* Join Button */}
                         <Button
                           onClick={() => handleJoinEvent(event)}
-                          className="w-full bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white font-semibold"
+                          className="w-full h-12 bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white font-semibold text-base touch-manipulation"
                           disabled={!isLive && !isUpcoming}
                         >
-                          {isLive ? 'Join Now 🎵' : isUpcoming ? 'Join Event' : 'Event Ended'}
+                          {isLive ? t('home', 'joinNow', language) : isUpcoming ? t('home', 'joinEvent', language) : t('home', 'eventEnded', language)}
                         </Button>
                       </div>
                     </CardContent>
@@ -274,17 +330,17 @@ export function HomePage() {
             <CardContent className="pt-6 pb-6">
               <div className="text-center space-y-3">
                 <p className="text-sm text-gray-700 font-medium">
-                  🔍 Can't find your event?
+                  🔍 {t('home', 'cantFindEvent', language)}
                 </p>
                 <p className="text-xs text-gray-600">
-                  Some events are private and require an invitation code
+                  {t('home', 'privateEventsNote', language)}
                 </p>
                 <Button
                   onClick={() => navigate('/join')}
                   variant="outline"
                   className="bg-white/60"
                 >
-                  Enter Event Code
+                  {t('home', 'enterEventCode', language)}
                 </Button>
               </div>
             </CardContent>

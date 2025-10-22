@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useLanguage } from '@/contexts/LanguageContext'
 import { LANGUAGES, type Language } from '@/lib/i18n'
 import { Globe } from 'lucide-react'
@@ -6,9 +6,27 @@ import { Globe } from 'lucide-react'
 export function LanguageSwitcher() {
   const { language, setLanguage } = useLanguage()
   const [showDropdown, setShowDropdown] = useState(false)
+  const [dropdownPosition, setDropdownPosition] = useState<'bottom' | 'top'>('bottom')
+  const containerRef = useRef<HTMLDivElement>(null)
+
+  // Calculate dropdown position
+  useEffect(() => {
+    if (showDropdown && containerRef.current) {
+      const rect = containerRef.current.getBoundingClientRect()
+      const spaceBelow = window.innerHeight - rect.bottom
+      const spaceAbove = rect.top
+      
+      // If there's not enough space below, show above
+      if (spaceBelow < 200 && spaceAbove > 200) {
+        setDropdownPosition('top')
+      } else {
+        setDropdownPosition('bottom')
+      }
+    }
+  }, [showDropdown])
 
   return (
-    <div className="relative">
+    <div className="relative" ref={containerRef}>
       <button
         onClick={() => setShowDropdown(!showDropdown)}
         className="p-2 hover:bg-white/40 rounded-lg transition-colors flex items-center gap-2"
@@ -22,12 +40,14 @@ export function LanguageSwitcher() {
         <>
           {/* Backdrop */}
           <div
-            className="fixed inset-0 z-[999]"
+            className="fixed inset-0 z-[99999]"
             onClick={() => setShowDropdown(false)}
           />
 
           {/* Dropdown Menu */}
-          <div className="absolute right-0 mt-2 w-48 rounded-xl bg-white border border-gray-200 shadow-2xl z-[1000] overflow-hidden">
+          <div className={`absolute right-0 w-48 rounded-xl bg-white border border-gray-200 shadow-2xl z-[100000] overflow-hidden ${
+            dropdownPosition === 'top' ? 'bottom-full mb-2' : 'top-full mt-2'
+          }`}>
             {Object.entries(LANGUAGES).map(([code, { name, flag }]) => (
               <button
                 key={code}

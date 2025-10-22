@@ -41,18 +41,9 @@ export function AuthPage() {
     try {
       await db.auth.signInWithMagicCode({ email, code })
       
-      // Check if user came from an event link
-      const eventId = sessionStorage.getItem('eventId')
-      const joinedViaCode = sessionStorage.getItem('joinedViaCode')
-      
-      if (eventId && joinedViaCode === 'true') {
-        // User has valid event access - go to requests
-        window.location.href = `/requests?event=${eventId}`
-      } else {
-        // No event access - let App.tsx handle role-based routing
-        // Guests will be sent to /join, DJs/Admins to their dashboards
-        window.location.href = '/'
-      }
+      // Always redirect to home page after login
+      // Let App.tsx handle role-based routing and onboarding
+      window.location.href = '/'
     } catch (err: any) {
       setError(err.message || 'Invalid code')
     } finally {

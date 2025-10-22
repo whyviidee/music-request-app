@@ -31,9 +31,7 @@ export function DJEventsPage() {
   const currentUserIsAdmin = currentUser ? isAdmin(currentUser) : false
 
   // Debug logging
-  console.log('DJEventsPage - Events:', events)
-  console.log('DJEventsPage - All Requests:', allRequests)
-  console.log('DJEventsPage - Query Data:', data)
+  // Debug logging removed for production
 
   // Group events by status
   const liveEvents = events.filter(e => e.is_active && isEventLive(e))
@@ -195,7 +193,7 @@ export function DJEventsPage() {
                 className="flex-shrink-0"
                 onClick={(e) => {
                   e.stopPropagation()
-                  alert('Edit functionality coming soon!')
+                  navigate(`/dj/events/${event.id}/edit`)
                 }}
                 title="Edit Event"
               >
@@ -253,13 +251,13 @@ export function DJEventsPage() {
       <div className="relative z-10">
         {/* Header */}
         <header className="backdrop-blur-xl bg-white/30 border-b border-white/40 shadow-lg sticky top-0 z-20">
-          <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+          <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-blue-500 rounded-2xl flex items-center justify-center shadow-lg">
-                <Music className="w-5 h-5 text-white" />
+              <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-blue-500 rounded-2xl flex items-center justify-center shadow-lg">
+                <Music className="w-6 h-6 text-white" />
               </div>
               <div>
-                <h1 className="text-lg font-bold text-gray-800">DJ Dashboard</h1>
+                <h1 className="text-2xl font-bold text-gray-800">DJ Dashboard</h1>
                 <p className="text-xs text-gray-600">Select an event to manage</p>
               </div>
             </div>
@@ -294,7 +292,7 @@ export function DJEventsPage() {
         </header>
 
         {/* Main Content */}
-        <main className="max-w-6xl mx-auto px-4 py-8 space-y-8">
+        <main className="max-w-7xl mx-auto px-4 py-8 space-y-8">
           {/* Live Events */}
           {liveEvents.length > 0 && (
             <section>

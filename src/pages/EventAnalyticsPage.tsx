@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { 
   ArrowLeft, Calendar, MapPin, Users, TrendingUp, Clock, 
   Music, ThumbsUp, CheckCircle2, XCircle, Flame, BarChart3,
-  Trophy, Target, Activity
+  Trophy, Target, Activity, Star, Zap, Heart, Eye, Download
 } from 'lucide-react'
 import type { Request, Event } from '@/types'
 
@@ -89,23 +89,51 @@ export function EventAnalyticsPage() {
     const mediumBPM = bpmRequests.filter(r => (r.bpm || 0) >= 90 && (r.bpm || 0) < 130).length
     const fastBPM = bpmRequests.filter(r => (r.bpm || 0) >= 130).length
 
-    // Time analysis
+    // Time-based analysis
     const requestsByHour = requests.reduce((acc, r) => {
       const hour = new Date(r.created_at).getHours()
       acc[hour] = (acc[hour] || 0) + 1
       return acc
     }, {} as Record<number, number>)
-    const peakHour = Object.entries(requestsByHour).sort((a, b) => b[1] - a[1])[0]
 
     // Acceptance rate
     const acceptanceRate = total > 0 ? ((accepted / total) * 100).toFixed(1) : '0'
+
+    // Engagement metrics
+    const totalEngagement = totalVotes + total // votes + requests
+    const avgEngagementPerUser = uniqueUsers > 0 ? (totalEngagement / uniqueUsers).toFixed(1) : '0'
+
+    // Popular artists
+    const artistCounts = requests.reduce((acc, r) => {
+      if (r.artist) {
+        acc[r.artist] = (acc[r.artist] || 0) + 1
+      }
+      return acc
+    }, {} as Record<string, number>)
+    const topArtists = Object.entries(artistCounts)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5)
+
+    // Request velocity (requests per hour)
+    const eventStart = new Date(event?.starts_at || Date.now())
+    const eventEnd = new Date(event?.ends_at || Date.now())
+    const eventDurationHours = Math.max(1, (eventEnd.getTime() - eventStart.getTime()) / (1000 * 60 * 60))
+    const requestsPerHour = (total / eventDurationHours).toFixed(1)
+
+    // Peak activity hour
+    const peakHour = Object.entries(requestsByHour).sort((a, b) => b[1] - a[1])[0]
+    const peakHourFormatted = peakHour ? `${peakHour[0]}:00` : 'N/A'
+
+    // Success metrics
+    const successRate = total > 0 ? ((accepted / total) * 100).toFixed(1) : '0'
+    const rejectionRate = total > 0 ? ((rejected / total) * 100).toFixed(1) : '0'
 
     // Timeline data (requests over time)
     const timeline = requests.map(r => ({
       time: new Date(r.created_at).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
       title: r.title,
       artist: r.artist,
-      user: r.user?.display_name || 'Guest',
+      user: r.user?.display_name || 'Anonymous',
       status: r.status,
       votes: r.vote_count || 0,
     })).reverse() // Newest first
@@ -121,12 +149,19 @@ export function EventAnalyticsPage() {
       topContributor,
       topContributorCount: topContributorId ? userRequestCounts[topContributorId] : 0,
       topGenres,
+      topArtists,
       avgBPM,
       slowBPM,
       mediumBPM,
       fastBPM,
-      peakHour: peakHour ? `${peakHour[0]}:00 (${peakHour[1]} requests)` : 'N/A',
+      peakHour: peakHourFormatted,
+      peakHourCount: peakHour ? peakHour[1] : 0,
       acceptanceRate,
+      successRate,
+      rejectionRate,
+      requestsPerHour,
+      avgEngagementPerUser,
+      totalEngagement,
       timeline,
     }
   }, [requests])
@@ -339,7 +374,7 @@ export function EventAnalyticsPage() {
                         </div>
                         <div className="flex-1">
                           <h3 className="font-bold text-gray-800 text-lg">
-                            {analytics.topContributor.user?.display_name || 'Guest'}
+                            {analytics.topContributor.user?.display_name || 'Anonymous'}
                           </h3>
                           <p className="text-sm text-gray-600">{analytics.topContributor.user?.email}</p>
                           <div className="mt-2">
@@ -444,6 +479,92 @@ export function EventAnalyticsPage() {
                   </div>
                 </CardContent>
               </Card>
+
+              {/* Enhanced Metrics */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {/* Success Rate */}
+                <Card className="backdrop-blur-xl bg-white/40 border-white/40 shadow-lg">
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Trophy className="w-5 h-5 text-yellow-600" />
+                      Success Rate
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-center">
+                      <p className="text-4xl font-bold text-yellow-600">{analytics.successRate}%</p>
+                      <p className="text-sm text-gray-600 mt-2">
+                        {analytics.accepted} of {analytics.total} requests accepted
+                      </p>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* Peak Activity */}
+                <Card className="backdrop-blur-xl bg-white/40 border-white/40 shadow-lg">
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Zap className="w-5 h-5 text-blue-600" />
+                      Peak Activity
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-center">
+                      <p className="text-3xl font-bold text-blue-600">{analytics.peakHour}</p>
+                      <p className="text-sm text-gray-600 mt-2">
+                        {analytics.peakHourCount} requests at peak
+                      </p>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* Engagement */}
+                <Card className="backdrop-blur-xl bg-white/40 border-white/40 shadow-lg">
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Heart className="w-5 h-5 text-red-600" />
+                      Engagement
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-center">
+                      <p className="text-3xl font-bold text-red-600">{analytics.avgEngagementPerUser}</p>
+                      <p className="text-sm text-gray-600 mt-2">
+                        Avg engagement per user
+                      </p>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Top Artists */}
+              {analytics.topArtists.length > 0 && (
+                <Card className="backdrop-blur-xl bg-white/40 border-white/40 shadow-lg">
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Star className="w-5 h-5 text-purple-600" />
+                      Most Requested Artists
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-3">
+                      {analytics.topArtists.map(([artist, count], index) => (
+                        <div key={artist} className="flex items-center justify-between p-3 rounded-lg bg-white/60">
+                          <div className="flex items-center gap-3">
+                            <div className="w-8 h-8 rounded-full bg-purple-100 flex items-center justify-center">
+                              <span className="text-purple-600 font-bold text-sm">#{index + 1}</span>
+                            </div>
+                            <span className="font-semibold text-gray-800">{artist}</span>
+                          </div>
+                          <span className="px-3 py-1 rounded-full bg-purple-100 text-purple-700 font-bold">
+                            {count} requests
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
 
               {/* Request Timeline */}
               <Card className="backdrop-blur-xl bg-white/40 border-white/40 shadow-lg">

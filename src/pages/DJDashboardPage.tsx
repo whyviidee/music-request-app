@@ -11,9 +11,12 @@ import {
   TrendingUp, Users as UsersIcon, Plus, Send, AlertCircle, Play,
   Flame
 } from 'lucide-react'
+import { NotificationCenter } from '@/components/NotificationCenter'
 import type { Request, Event } from '@/types'
 import { id } from '@instantdb/react'
 import { refreshRequestMetadata, formatBPM } from '@/services/metadataService'
+import { notifyRequestStatusChange } from '@/services/notificationService'
+import { getUserDisplayName } from '@/lib/userUtils'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 
 export function DJDashboardPage() {
@@ -136,6 +139,9 @@ export function DJDashboardPage() {
           updated_at: new Date().toISOString(),
         }),
       ])
+
+      // Send notification to user
+      await notifyRequestStatusChange(request, 'accepted')
     } catch (error) {
       console.error('Failed to accept request:', error)
       setErrorMessage('Failed to accept request. Please try again.')
@@ -158,6 +164,10 @@ export function DJDashboardPage() {
           updated_at: new Date().toISOString(),
         }),
       ])
+
+      // Send notification to user
+      await notifyRequestStatusChange(selectedRequest, 'rejected', finalReason)
+
       setShowRejectModal(false)
       setSelectedRequest(null)
       setRejectReason('')
@@ -312,6 +322,7 @@ export function DJDashboardPage() {
               </div>
               <div className="flex items-center gap-2">
                 <LanguageSwitcher />
+                <NotificationCenter userId={user?.id || ''} />
               <Button
                 onClick={() => setShowRequestModal(true)}
                 className="bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white"
@@ -733,7 +744,7 @@ function RequestCard({
                   </span>
                   {/* Hover tooltip */}
                   <div className="absolute left-1/2 -translate-x-1/2 bottom-full mb-2 px-3 py-1.5 bg-gray-800 text-white text-xs rounded-lg shadow-xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-20">
-                    <div className="font-semibold">{request.user.display_name || 'Guest'}</div>
+                    <div className="font-semibold">{getUserDisplayName(request.user)}</div>
                     <div className="text-gray-300 text-[10px]">{request.user.email}</div>
                     {/* Arrow */}
                     <div className="absolute left-1/2 -translate-x-1/2 top-full w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-gray-800" />

@@ -25,7 +25,10 @@ export function OnboardingPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!user || !name.trim()) return
+    if (!user || !name.trim() || name.trim().length < 2) {
+      alert('Please enter a name with at least 2 characters.')
+      return
+    }
 
     setIsSubmitting(true)
     try {
@@ -37,8 +40,8 @@ export function OnboardingPage() {
         }),
       ])
       
-      // Redirect to requests page
-      navigate('/requests')
+      // Redirect to home page (let App.tsx handle role-based routing)
+      navigate('/')
     } catch (error) {
       console.error('Failed to update profile:', error)
       alert('Failed to save your profile. Please try again.')

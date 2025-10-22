@@ -277,6 +277,96 @@ export const translations = {
   },
 
   // ========================================
+  // HOME PAGE
+  // ========================================
+  home: {
+    title: {
+      en: 'Music Request App',
+      pt: 'App de Pedidos de Música',
+      es: 'App de Solicitudes de Música',
+    },
+    subtitle: {
+      en: 'Choose your event',
+      pt: 'Escolhe o teu evento',
+      es: 'Elige tu evento',
+    },
+    searchPlaceholder: {
+      en: 'Search events by name, venue, or code...',
+      pt: 'Procurar eventos por nome, local ou código...',
+      es: 'Buscar eventos por nombre, lugar o código...',
+    },
+    noEventsFound: {
+      en: 'No events found',
+      pt: 'Nenhum evento encontrado',
+      es: 'No se encontraron eventos',
+    },
+    noEventsAvailable: {
+      en: 'No events available',
+      pt: 'Nenhum evento disponível',
+      es: 'No hay eventos disponibles',
+    },
+    tryDifferentSearch: {
+      en: 'Try a different search term',
+      pt: 'Tenta um termo de pesquisa diferente',
+      es: 'Prueba un término de búsqueda diferente',
+    },
+    checkBackLater: {
+      en: 'Check back later or ask the DJ for an event code',
+      pt: 'Volta mais tarde ou pergunta ao DJ pelo código do evento',
+      es: 'Vuelve más tarde o pregunta al DJ por el código del evento',
+    },
+    clearSearch: {
+      en: 'Clear Search',
+      pt: 'Limpar Pesquisa',
+      es: 'Limpiar Búsqueda',
+    },
+    joinNow: {
+      en: 'Join Now 🎵',
+      pt: 'Entrar Agora 🎵',
+      es: 'Unirse Ahora 🎵',
+    },
+    joinEvent: {
+      en: 'Join Event',
+      pt: 'Entrar no Evento',
+      es: 'Unirse al Evento',
+    },
+    eventEnded: {
+      en: 'Event Ended',
+      pt: 'Evento Terminado',
+      es: 'Evento Terminado',
+    },
+    scanQRCode: {
+      en: 'Scan QR Code',
+      pt: 'Escanear Código QR',
+      es: 'Escanear Código QR',
+    },
+    enterEventCode: {
+      en: 'Enter Event Code',
+      pt: 'Inserir Código do Evento',
+      es: 'Ingresar Código del Evento',
+    },
+    settings: {
+      en: 'Settings',
+      pt: 'Definições',
+      es: 'Configuración',
+    },
+    logout: {
+      en: 'Logout',
+      pt: 'Sair',
+      es: 'Cerrar sesión',
+    },
+    cantFindEvent: {
+      en: 'Can\'t find your event?',
+      pt: 'Não consegues encontrar o teu evento?',
+      es: '¿No puedes encontrar tu evento?',
+    },
+    privateEventsNote: {
+      en: 'Some events are private and require an invitation code',
+      pt: 'Alguns eventos são privados e requerem um código de convite',
+      es: 'Algunos eventos son privados y requieren un código de invitación',
+    },
+  },
+
   // REQUESTS PAGE
   // ========================================
   requests: {

@@ -5,10 +5,13 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Music, User, LogOut, Send, Clock, CheckCircle2, XCircle, Trash2, ThumbsUp, Flame, Users, Settings, Home } from 'lucide-react'
+import { SkeletonRequestCard, SkeletonList } from '@/components/ui/skeleton'
+import { NotificationCenter } from '@/components/NotificationCenter'
 import type { Request } from '@/types'
 import { id } from '@instantdb/react'
 import { fetchSongMetadata } from '@/services/metadataService'
 import { toggleVote, useHasVoted } from '@/services/votingService'
+import { getUserDisplayName } from '@/lib/userUtils'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 
 export function RequestsPage() {
@@ -54,7 +57,7 @@ export function RequestsPage() {
     
     // DJs and Admins can access any event without code
     if (isDJOrAdmin && foundEventId) {
-      console.log('✅ DJ/Admin access granted to event:', foundEventId)
+      // DJ/Admin access granted to event
       setEventId(foundEventId)
       if (eventFromUrl) {
         sessionStorage.setItem('eventId', eventFromUrl)
@@ -65,7 +68,7 @@ export function RequestsPage() {
     
     // GUESTS: STRICT CHECK - Must have event AND must have joined via code
     if (!foundEventId || joinedViaCode !== 'true') {
-      console.warn('⚠️ No valid event access - redirecting to /join')
+      // No valid event access - redirecting to /join
       sessionStorage.clear() // Clear any stale data
       navigate('/join')
       return
@@ -140,12 +143,7 @@ export function RequestsPage() {
   const pendingCount = requests.filter(r => r.status === 'pending').length
   const canSubmit = pendingCount < 3 && songTitle.trim() && artist.trim()
 
-  // Debug logging
-  console.log('RequestsPage - User ID:', user?.id)
-  console.log('RequestsPage - Event ID:', eventId)
-  console.log('RequestsPage - Query Data:', data)
-  console.log('RequestsPage - Requests:', requests)
-  console.log('RequestsPage - Pending Count:', pendingCount)
+  // Debug logging removed for production
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -276,11 +274,55 @@ export function RequestsPage() {
   // Show loading screen while validating access
   if (isValidatingAccess || !eventId) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-200 via-blue-200 to-indigo-300 flex items-center justify-center">
-        <div className="text-center space-y-4">
-          <div className="w-16 h-16 border-4 border-purple-500 border-t-transparent rounded-full animate-spin mx-auto" />
-          <p className="text-gray-700 font-medium">Verifying event access...</p>
+      <div className="min-h-screen bg-gradient-to-br from-purple-200 via-blue-200 to-indigo-300 relative overflow-hidden">
+        {/* Background elements */}
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-purple-300/40 rounded-full blur-3xl" />
+          <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-blue-300/40 rounded-full blur-3xl" />
         </div>
+
+        {/* Header Skeleton */}
+        <header className="relative z-10 max-w-4xl mx-auto px-4 py-6">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 bg-gray-200/60 rounded-2xl animate-pulse" />
+              <div>
+                <div className="w-32 h-6 bg-gray-200/60 rounded animate-pulse mb-2" />
+                <div className="w-24 h-4 bg-gray-200/60 rounded animate-pulse" />
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 bg-gray-200/60 rounded-lg animate-pulse" />
+              <div className="w-8 h-8 bg-gray-200/60 rounded-lg animate-pulse" />
+              <div className="w-8 h-8 bg-gray-200/60 rounded-lg animate-pulse" />
+            </div>
+          </div>
+        </header>
+
+        {/* Main Content Skeleton */}
+        <main className="relative z-10 max-w-4xl mx-auto px-4 pb-8">
+          {/* Form Skeleton */}
+          <div className="mb-8">
+            <div className="backdrop-blur-xl bg-white/40 border-white/40 shadow-lg rounded-xl p-6">
+              <div className="space-y-4">
+                <div className="w-48 h-6 bg-gray-200/60 rounded animate-pulse" />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="w-full h-12 bg-gray-200/60 rounded-lg animate-pulse" />
+                  <div className="w-full h-12 bg-gray-200/60 rounded-lg animate-pulse" />
+                </div>
+                <div className="w-full h-12 bg-gray-200/60 rounded-lg animate-pulse" />
+                <div className="w-32 h-10 bg-gray-200/60 rounded-lg animate-pulse" />
+              </div>
+            </div>
+          </div>
+
+          {/* Requests List Skeleton */}
+          <div className="space-y-4">
+            <SkeletonRequestCard />
+            <SkeletonRequestCard />
+            <SkeletonRequestCard />
+          </div>
+        </main>
       </div>
     )
   }
@@ -308,6 +350,7 @@ export function RequestsPage() {
             </div>
             <div className="flex items-center gap-2">
               <LanguageSwitcher />
+              <NotificationCenter userId={user?.id || ''} />
               {!isDJOrAdmin && (
                 <button
                   onClick={() => navigate('/home')}
@@ -358,7 +401,7 @@ export function RequestsPage() {
                       placeholder="Enter song title"
                       value={songTitle}
                       onChange={(e) => setSongTitle(e.target.value)}
-                      className="bg-white/60 border-white/60 text-gray-800 placeholder:text-gray-500"
+                      className="bg-white/60 border-white/60 text-gray-800 placeholder:text-gray-500 h-12 text-base"
               required
             />
           </div>
@@ -372,9 +415,9 @@ export function RequestsPage() {
               id="artist"
                       type="text"
                       placeholder="Enter artist name"
-              value={artist}
-              onChange={(e) => setArtist(e.target.value)}
-                      className="bg-white/60 border-white/60 text-gray-800 placeholder:text-gray-500"
+                      value={artist}
+                      onChange={(e) => setArtist(e.target.value)}
+                      className="bg-white/60 border-white/60 text-gray-800 placeholder:text-gray-500 h-12 text-base"
               required
             />
           </div>
@@ -405,7 +448,7 @@ export function RequestsPage() {
           {/* Submit Button */}
           <Button
             type="submit"
-                    className="w-full bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white font-semibold h-11 shadow-lg"
+                    className="w-full bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white font-semibold h-12 text-base shadow-lg touch-manipulation"
                     style={{ transition: 'background 0.3s ease, box-shadow 0.3s ease' }}
                     disabled={!canSubmit || isSubmitting}
           >
@@ -560,12 +603,11 @@ export function RequestsPage() {
               <div>
 
             {isLoadingCommunity ? (
-              <Card className="backdrop-blur-xl bg-white/40 border-white/40 shadow-2xl">
-                <CardContent className="pt-6 pb-6 text-center">
-                  <div className="w-8 h-8 border-4 border-purple-500 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-                  <p className="text-gray-600 font-medium">Loading community requests...</p>
-                </CardContent>
-              </Card>
+              <div className="space-y-4">
+                <SkeletonRequestCard />
+                <SkeletonRequestCard />
+                <SkeletonRequestCard />
+              </div>
             ) : communityRequests.length === 0 ? (
               <Card className="backdrop-blur-xl bg-white/40 border-white/40 shadow-2xl">
                 <CardContent className="pt-6 pb-6 text-center">
@@ -717,7 +759,7 @@ function CommunityRequestCard({
               {isOwnRequest ? (
                 <span className="font-semibold text-purple-600">Your request</span>
               ) : (
-                <span>Requested by {request.user?.display_name || 'Guest'}</span>
+                <span>Requested by {getUserDisplayName(request.user)}</span>
               )}
               {' • '}
               {getTimeAgo(new Date(request.created_at))}

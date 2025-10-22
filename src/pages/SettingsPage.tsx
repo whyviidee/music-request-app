@@ -4,7 +4,7 @@ import { db } from '@/lib/instant'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { ArrowLeft, Save, User, Globe } from 'lucide-react'
+import { ArrowLeft, Save, User, Globe, Bell } from 'lucide-react'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 import { useLanguage } from '@/contexts/LanguageContext'
 import { t } from '@/lib/i18n'
@@ -79,7 +79,7 @@ export function SettingsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-200 via-blue-200 to-indigo-300 relative overflow-hidden">
+    <div className="min-h-screen bg-gradient-to-br from-purple-200 via-blue-200 to-indigo-300 relative">
       {/* Background elements */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-purple-300/40 rounded-full blur-3xl" />
@@ -104,7 +104,7 @@ export function SettingsPage() {
 
         {/* Main Content */}
         <main className="max-w-2xl mx-auto px-4 py-8">
-          <Card className="backdrop-blur-xl bg-white/40 border-white/40 shadow-2xl">
+          <Card className="backdrop-blur-xl bg-white/40 border-white/40 shadow-2xl overflow-visible">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <User className="w-5 h-5 text-purple-600" />
@@ -220,7 +220,7 @@ export function SettingsPage() {
                   <Globe className="w-4 h-4" />
                   {t('settings', 'language', language)}
                 </h3>
-                <div className="flex justify-center">
+                <div className="flex justify-center overflow-visible">
                   <LanguageSwitcher />
                 </div>
               </div>
@@ -231,6 +231,31 @@ export function SettingsPage() {
                 <p className="text-sm text-gray-600">
                   <span className="font-medium">{t('auth', 'email', language)}:</span> {user?.email}
                 </p>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Notification Settings Card */}
+          <Card className="backdrop-blur-xl bg-white/40 border-white/40 shadow-2xl">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Bell className="w-5 h-5 text-purple-600" />
+                Notification Settings
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                <p className="text-sm text-gray-600">
+                  Manage your notification preferences to stay updated on your requests and events.
+                </p>
+                <Button
+                  onClick={() => navigate('/settings/notifications')}
+                  variant="outline"
+                  className="w-full justify-start"
+                >
+                  <Bell className="w-4 h-4 mr-2" />
+                  Configure Notifications
+                </Button>
               </div>
             </CardContent>
           </Card>

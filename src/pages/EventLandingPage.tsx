@@ -33,10 +33,7 @@ export function EventLandingPage() {
   const event = events.length > 0 ? events[0] : null
 
   // Debug logging
-  console.log('EventLandingPage - Code from URL:', code)
-  console.log('EventLandingPage - Query data:', data)
-  console.log('EventLandingPage - Events found:', events)
-  console.log('EventLandingPage - Selected event:', event)
+  // Debug logging removed for production
 
   // Store event info in sessionStorage when found
   useEffect(() => {
@@ -44,7 +41,7 @@ export function EventLandingPage() {
       sessionStorage.setItem('eventId', event.id)
       sessionStorage.setItem('eventCode', code.toUpperCase())
       sessionStorage.setItem('joinedViaCode', 'true') // ✅ CRITICAL FLAG - Marks legitimate entry
-      console.log('✅ Event access granted via code:', code.toUpperCase())
+      // Event access granted via code
     }
   }, [event, code])
 
@@ -64,8 +61,8 @@ export function EventLandingPage() {
     if (!event) return
     
     if (user) {
-      // Already logged in, go to requests page
-      navigate(`/requests?event=${event.id}`)
+      // Already logged in, go to home page
+      navigate('/home')
     } else {
       // Not logged in, go to auth with event in URL
       navigate(`/auth?event=${event.id}`)

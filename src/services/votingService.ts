@@ -5,6 +5,7 @@
 
 import { db } from '@/lib/instant'
 import { id } from '@instantdb/react'
+import { notifyVoteReceived } from './notificationService'
 
 export interface VoteResult {
   success: boolean
@@ -53,6 +54,26 @@ export async function toggleVote(
           updated_at: new Date().toISOString(),
         }),
       ])
+
+      // Send notification to request owner (if not the voter themselves)
+      try {
+        const { data } = await db.query({
+          requests: {
+            $: {
+              where: {
+                id: requestId,
+              },
+            },
+          },
+        } as any)
+
+        const request = ((data as any)?.requests?.[0] || null) as any
+        if (request && request.user_id !== userId) {
+          await notifyVoteReceived(request, newCount)
+        }
+      } catch (notificationError) {
+        console.warn('Failed to send vote notification:', notificationError)
+      }
     }
 
     return { success: true }

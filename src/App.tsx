@@ -12,7 +12,9 @@ import { CreateEventPage } from './pages/CreateEventPage'
 import { JoinEventPage } from './pages/JoinEventPage'
 import { EventLandingPage } from './pages/EventLandingPage'
 import { OnboardingPage } from './pages/OnboardingPage'
+import { EditEventPage } from './pages/EditEventPage'
 import { SettingsPage } from './pages/SettingsPage'
+import { NotificationSettingsPage } from './pages/NotificationSettingsPage'
 import { isDJ, isAdmin, getPrimaryRole } from './lib/roles'
 
 function App() {
@@ -39,14 +41,25 @@ function App() {
   const userIsAdmin = isAdmin(userRecord)
   const primaryRole = getPrimaryRole(userRecord)
   
-  // Check if user needs onboarding (no display_name set)
-  const needsOnboarding = userRecord && !userRecord.display_name
+  // Debug: Log user roles for troubleshooting
+  console.log('=== APP.TSX ROLE DEBUG ===')
+  console.log('User Record:', userRecord)
+  console.log('User Roles:', userRecord?.roles || [userRecord?.role] || [])
+  console.log('Is DJ:', userIsDJ)
+  console.log('Is Admin:', userIsAdmin)
+  console.log('Primary Role:', primaryRole)
+  console.log('========================')
   
-  // Determine default redirect: DJ takes priority over Admin
+  // Check if user needs onboarding (no display_name set or empty display_name)
+  const needsOnboarding = userRecord && (!userRecord.display_name || userRecord.display_name.trim() === '' || userRecord.display_name === 'Anonymous')
+  
+  // Determine default redirect: Role-based routing
   const getDefaultRedirect = () => {
     if (needsOnboarding) return '/onboarding'
-    if (userIsDJ) return '/dj/events'
+    
+    // Role-based routing
     if (userIsAdmin) return '/admin'
+    if (userIsDJ) return '/dj/events'
     
     // Guests go to home page to see all events
     return '/home'
@@ -55,7 +68,7 @@ function App() {
   // Create user record if logged in but no record exists (first-time users)
   useEffect(() => {
     if (user && !authLoading && !userDataLoading && !userRecord && !isResetting) {
-      console.log('🆕 First time user - creating record with guest role')
+      // First time user - creating record with guest role
       setIsResetting(true)
       
       // Create user record with guest role (no display_name to trigger onboarding)
@@ -67,7 +80,7 @@ function App() {
           updated_at: new Date().toISOString(),
         }),
       ]).then(() => {
-        console.log('✅ User record created!')
+        // User record created successfully
         setIsResetting(false)
         // Reload to pick up the new user record
         window.location.href = '/'
@@ -77,6 +90,20 @@ function App() {
       })
     }
   }, [user, authLoading, userDataLoading, userRecord, isResetting])
+
+  // Force existing users without display_name to go through onboarding
+  useEffect(() => {
+    if (user && userRecord && !authLoading && !userDataLoading && !isResetting) {
+      const needsOnboarding = !userRecord.display_name || 
+                             userRecord.display_name.trim() === '' || 
+                             userRecord.display_name === 'Anonymous'
+      
+      if (needsOnboarding && window.location.pathname !== '/onboarding') {
+        // Redirect to onboarding if user doesn't have a proper display_name
+        window.location.href = '/onboarding'
+      }
+    }
+  }, [user, userRecord, authLoading, userDataLoading, isResetting])
 
   // Only show loading if auth is loading, OR if we have a user but user data is still loading
   const isLoading = authLoading || (user && userDataLoading) || isResetting
@@ -122,10 +149,14 @@ function App() {
                 path="/onboarding" 
                 element={user ? <OnboardingPage /> : <Navigate to="/auth" replace />} 
               />
-              <Route 
-                path="/settings" 
-                element={user ? <SettingsPage /> : <Navigate to="/auth" replace />} 
-              />
+               <Route
+                 path="/settings"
+                 element={user ? <SettingsPage /> : <Navigate to="/auth" replace />}
+               />
+               <Route
+                 path="/settings/notifications"
+                 element={user ? <NotificationSettingsPage /> : <Navigate to="/auth" replace />}
+               />
               
               {/* Admin routes */}
               <Route 
@@ -145,6 +176,10 @@ function App() {
               <Route 
                 path="/dj/events/:eventId/analytics" 
                 element={userIsDJ ? <EventAnalyticsPage /> : <Navigate to="/auth" replace />} 
+              />
+              <Route 
+                path="/dj/events/:eventId/edit" 
+                element={userIsDJ ? <EditEventPage /> : <Navigate to="/auth" replace />} 
               />
               <Route 
                 path="/dj/events/:eventId" 
