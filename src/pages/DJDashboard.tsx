@@ -9,13 +9,6 @@ import { Badge } from '@/components/ui/badge'
 import { DJRequestRow } from '@/components/DJRequestRow'
 import { RequestCard } from '@/components/RequestCard'
 import { Music, RefreshCw, Search, Filter, Radio } from 'lucide-react'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
 
 type SortField = 'bpm' | 'title' | 'artist' | 'time'
 type StatusFilter = 'all' | 'pending' | 'accepted' | 'rejected'
@@ -46,15 +39,17 @@ export function DJDashboard() {
   const [liveUpdates, setLiveUpdates] = useState(true)
 
   // Fetch all requests for the event (or all events if no eventId)
-  const { data, isLoading, error } = db.useQuery({
-    requests: eventId
+  const { data, isLoading, error } = db.useQuery(
+    eventId
       ? {
-          $: { where: { event_id: eventId } },
+          requests: {
+            $: { where: { event_id: eventId } },
+          },
         }
-      : {},
-  })
+      : { requests: {} }
+  )
 
-  const allRequests = data?.requests || []
+  const allRequests = (data as any)?.requests || []
 
   // Filter and sort
   let filteredRequests = allRequests
@@ -102,7 +97,7 @@ export function DJDashboard() {
   const handleAccept = async (id: string) => {
     try {
       await db.transact([
-        db.tx.requests[id].update({
+        (db.tx as any).requests[id].update({
           status: 'accepted',
           decision_at: new Date().toISOString(),
           updated_at: new Date().toISOString(),
@@ -116,7 +111,7 @@ export function DJDashboard() {
   const handleReject = async (id: string) => {
     try {
       await db.transact([
-        db.tx.requests[id].update({
+        (db.tx as any).requests[id].update({
           status: 'rejected',
           decision_at: new Date().toISOString(),
           updated_at: new Date().toISOString(),

@@ -3,32 +3,10 @@
  * This script helps identify and fix users without display_name
  */
 
-import { db } from '@/lib/instant'
-
 export async function checkUsersWithoutDisplayName() {
-  try {
-    const { data } = await db.query({
-      users: {
-        $: {
-          where: {
-            display_name: null,
-          },
-        },
-      },
-    } as any)
-
-    const usersWithoutName = ((data as any)?.users || []) as any[]
-    
-    console.log('Users without display_name:', usersWithoutName.length)
-    usersWithoutName.forEach(user => {
-      console.log(`- ${user.email} (ID: ${user.id})`)
-    })
-
-    return usersWithoutName
-  } catch (error) {
-    console.error('Error checking users:', error)
-    return []
-  }
+  // Note: Direct query not available in InstantDB, would need to use useQuery hook
+  console.warn('checkUsersWithoutDisplayName is not implemented - requires useQuery hook in React component')
+  return []
 }
 
 export async function fixUsersWithoutDisplayName() {

@@ -7,7 +7,7 @@ import { Calendar, MapPin, Music } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 export function EventsPage() {
-  const { data, isLoading, error } = db.useQuery({ events: {} })
+  const { data, isLoading, error } = db.useQuery({ events: {} } as any)
 
   if (isLoading) {
     return (
@@ -39,7 +39,7 @@ export function EventsPage() {
     )
   }
 
-  const events = data?.events || []
+  const events = (data as any)?.events || []
   const activeEvents = events.filter((event: any) => event.is_active)
 
   if (activeEvents.length === 0) {

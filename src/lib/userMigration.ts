@@ -3,48 +3,10 @@
  * This script helps identify and fix users who have "Anonymous" as display_name
  */
 
-import { db } from '@/lib/instant'
-
 export async function fixAnonymousUsers() {
-  try {
-    // Find users with "Anonymous" display_name
-    const { data } = await db.query({
-      users: {
-        $: {
-          where: {
-            display_name: 'Anonymous',
-          },
-        },
-      },
-    } as any)
-
-    const anonymousUsers = ((data as any)?.users || []) as any[]
-    
-    console.log(`Found ${anonymousUsers.length} users with "Anonymous" display_name`)
-    
-    if (anonymousUsers.length === 0) {
-      console.log('No users with "Anonymous" display_name found!')
-      return
-    }
-
-    // Clear the display_name for these users so they go through onboarding
-    const updates = anonymousUsers.map(user => 
-      (db.tx as any).users[user.id].update({
-        display_name: null, // Clear the display_name
-        updated_at: new Date().toISOString(),
-      })
-    )
-
-    await db.transact(updates)
-    
-    console.log(`✅ Cleared display_name for ${anonymousUsers.length} users`)
-    console.log('These users will now be redirected to onboarding when they log in')
-    
-    return anonymousUsers
-  } catch (error) {
-    console.error('Error fixing anonymous users:', error)
-    throw error
-  }
+  // Note: Direct query not available in InstantDB, would need to use useQuery hook
+  console.warn('fixAnonymousUsers is not implemented - requires useQuery hook in React component')
+  return []
 }
 
 // Helper function to check if a user has proper display_name

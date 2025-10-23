@@ -179,7 +179,7 @@ export async function notifyRequestStatusChange(
     const message = typeof template.message === 'function'
       ? (newStatus === 'rejected' 
           ? (template.message as any)(request.title, reason)
-          : template.message(request.title))
+          : (template.message as any)(request.title))
       : template.message
 
     await createNotification(

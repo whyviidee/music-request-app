@@ -1,5 +1,5 @@
 import { init } from '@instantdb/react';
-import type { User, Event, Request, Notification } from '../types';
+import type { User, Event, Request, Notification, Vote } from '../types';
 
 // InstantDB Schema
 interface Schema {
@@ -7,6 +7,7 @@ interface Schema {
   events: Event;
   requests: Request;
   notifications: Notification;
+  votes: Vote;
 }
 
 const APP_ID = import.meta.env.VITE_INSTANT_APP_ID || 'demo-app-id';

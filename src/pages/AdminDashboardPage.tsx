@@ -609,13 +609,13 @@ export function AdminDashboardPage() {
                           try {
                             // Note: Direct query not available, using existing data
                             const usersData = allUsers
-                            const eventsData = []
-                            const requestsData = []
+                            const eventsData: any[] = []
+                            const requestsData: any[] = []
                             
                             console.log('=== SYSTEM HEALTH ===')
-                            console.log('Users:', (usersData as any)?.users?.length || 0)
-                            console.log('Events:', (eventsData as any)?.events?.length || 0)
-                            console.log('Requests:', (requestsData as any)?.requests?.length || 0)
+                            console.log('Users:', usersData?.length || 0)
+                            console.log('Events:', eventsData?.length || 0)
+                            console.log('Requests:', requestsData?.length || 0)
                             console.log('====================')
                             alert('System health logged to console. Check Developer Tools (F12)')
                           } catch (error) {
