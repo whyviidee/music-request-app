@@ -971,7 +971,7 @@ function UserCard({
         </div>
       </div>
 
-      <div className="relative ml-4">
+      <div className="relative ml-4 z-[1001]">
         <Button
           size="sm"
           variant="outline"
@@ -985,14 +985,14 @@ function UserCard({
           <>
             {/* Backdrop to close dropdown when clicking outside */}
             <div 
-              className="fixed inset-0 z-[999]" 
+              className="fixed inset-0 z-[1002]" 
               onClick={() => setShowDropdown(false)}
             />
             
             {/* Dropdown Menu - Absolute positioning with smart placement */}
             <div 
               ref={dropdownRef}
-              className="absolute right-0 w-56 rounded-xl bg-white border border-gray-200 shadow-2xl overflow-hidden z-[1000]"
+              className="absolute right-0 w-56 rounded-xl bg-white border border-gray-200 shadow-2xl overflow-hidden z-[1003]"
             >
               <div className="p-2">
                 <p className="px-2 py-1 text-xs font-semibold text-gray-500 uppercase">Add Roles</p>
