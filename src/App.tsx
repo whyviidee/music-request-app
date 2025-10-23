@@ -61,6 +61,13 @@ function App() {
     if (userIsAdmin) return '/admin'
     if (userIsDJ) return '/dj/events'
     
+    // Check if user joined via event code (should go to requests page)
+    const joinedViaCode = sessionStorage.getItem('joinedViaCode')
+    const eventId = sessionStorage.getItem('eventId')
+    if (joinedViaCode === 'true' && eventId) {
+      return '/requests'
+    }
+    
     // Guests go to home page to see all events
     return '/home'
   }

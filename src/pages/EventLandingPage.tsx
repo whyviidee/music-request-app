@@ -60,9 +60,14 @@ export function EventLandingPage() {
   const handleJoinEvent = () => {
     if (!event) return
     
+    // Ensure event info is saved in sessionStorage
+    sessionStorage.setItem('eventId', event.id)
+    sessionStorage.setItem('eventCode', code?.toUpperCase() || event.access_code)
+    sessionStorage.setItem('joinedViaCode', 'true')
+    
     if (user) {
-      // Already logged in, go to home page
-      navigate('/home')
+      // Already logged in, go directly to requests page for this event
+      navigate('/requests')
     } else {
       // Not logged in, go to auth with event in URL
       navigate(`/auth?event=${event.id}`)
