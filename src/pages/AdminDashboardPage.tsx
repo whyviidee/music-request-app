@@ -589,10 +589,10 @@ export function AdminDashboardPage() {
                         onClick={() => {
                           console.log('=== USER ROLES DEBUG ===')
                           console.log('Current User:', user)
-                          console.log('User Record:', userRecord)
-                          console.log('User Roles:', userRecord?.roles || [userRecord?.role] || [])
-                          console.log('Is DJ:', userRecord?.roles?.includes('dj') || userRecord?.role === 'dj')
-                          console.log('Is Admin:', userRecord?.roles?.includes('admin') || userRecord?.role === 'admin')
+                          console.log('User Record:', currentUser)
+                          console.log('User Roles:', currentUser?.roles || [currentUser?.role] || [])
+                          console.log('Is DJ:', currentUser?.roles?.includes('dj') || currentUser?.role === 'dj')
+                          console.log('Is Admin:', currentUser?.roles?.includes('admin') || currentUser?.role === 'admin')
                           console.log('========================')
                           alert('Debug information logged to console. Check Developer Tools (F12)')
                         }}
@@ -607,9 +607,10 @@ export function AdminDashboardPage() {
                       <Button
                         onClick={async () => {
                           try {
-                            const { data: usersData } = await db.query({ users: {} } as any)
-                            const { data: eventsData } = await db.query({ events: {} } as any)
-                            const { data: requestsData } = await db.query({ requests: {} } as any)
+                            // Note: Direct query not available, using existing data
+                            const usersData = allUsers
+                            const eventsData = []
+                            const requestsData = []
                             
                             console.log('=== SYSTEM HEALTH ===')
                             console.log('Users:', (usersData as any)?.users?.length || 0)

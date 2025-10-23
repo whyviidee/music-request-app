@@ -70,7 +70,7 @@ export function EditEventPage() {
   useEffect(() => {
     if (event && user && !eventLoading) {
       // Only event owner can edit (for now, could be extended to DJs)
-      if (event.user_id !== user.id) {
+      if (event.dj_id !== user.id) {
         setError('You do not have permission to edit this event')
         setIsLoading(false)
       }

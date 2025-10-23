@@ -15,6 +15,7 @@ export interface User {
 
 export interface Event {
   id: string;
+  dj_id: string; // User ID of the DJ who created the event
   name: string;
   starts_at: string;
   ends_at: string;
