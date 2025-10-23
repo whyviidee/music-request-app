@@ -39,6 +39,9 @@ export function DJDashboardPage() {
   const [djRequestArtist, setDjRequestArtist] = useState('')
   const [djRequestNote, setDjRequestNote] = useState('')
   const [isSubmittingDjRequest, setIsSubmittingDjRequest] = useState(false)
+  const [showMetadataModal, setShowMetadataModal] = useState(false)
+  const [metadataResult, setMetadataResult] = useState<any>(null)
+  const [isRefreshingMetadata, setIsRefreshingMetadata] = useState(false)
 
   // Query data
   const { data, isLoading } = db.useQuery(
@@ -185,17 +188,38 @@ export function DJDashboardPage() {
 
   const handleRefreshMetadata = async (request: Request) => {
     try {
+      setIsRefreshingMetadata(true)
       console.log('🔄 Refreshing metadata for:', request.title)
+      
       const result = await refreshRequestMetadata(request.id, request)
       
-      if (!result.success) {
-        setErrorMessage(`Could not fetch metadata: ${result.error || 'Song not found on Spotify'}`)
-        setShowErrorModal(true)
-      }
+      // Show modal with results (success or failure)
+      setMetadataResult({
+        request: request,
+        success: result.success,
+        metadata: result.metadata,
+        error: result.error,
+        searchedFor: {
+          title: request.input_title || request.title,
+          artist: request.input_artist || request.artist
+        }
+      })
+      setShowMetadataModal(true)
+      
     } catch (error) {
       console.error('Failed to refresh metadata:', error)
-      setErrorMessage('Failed to refresh metadata. Please try again.')
-      setShowErrorModal(true)
+      setMetadataResult({
+        request: request,
+        success: false,
+        error: 'Failed to connect to metadata service',
+        searchedFor: {
+          title: request.input_title || request.title,
+          artist: request.input_artist || request.artist
+        }
+      })
+      setShowMetadataModal(true)
+    } finally {
+      setIsRefreshingMetadata(false)
     }
   }
 
@@ -646,6 +670,17 @@ export function DJDashboardPage() {
           </Button>
         </div>
       </Modal>
+
+      {/* Metadata Result Modal */}
+      {showMetadataModal && metadataResult && (
+        <MetadataResultModal
+          result={metadataResult}
+          onClose={() => {
+            setShowMetadataModal(false)
+            setMetadataResult(null)
+          }}
+        />
+      )}
     </div>
   )
 }
@@ -838,6 +873,141 @@ function RequestCard({
         )}
       </CardContent>
     </Card>
+  )
+}
+
+// Metadata Result Modal Component
+function MetadataResultModal({ result, onClose }: { result: any; onClose: () => void }) {
+  if (!result) return null
+
+  return (
+    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50" onClick={onClose}>
+      <Card className="backdrop-blur-xl bg-white/90 border-white/60 shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+        <CardContent className="pt-6">
+          <div className="flex items-start justify-between mb-4">
+            <h3 className="text-2xl font-bold text-gray-800">
+              {result.success ? '✅ Metadata Found!' : '❌ Metadata Not Found'}
+            </h3>
+            <button
+              onClick={onClose}
+              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+            >
+              <X className="w-5 h-5 text-gray-500" />
+            </button>
+          </div>
+
+          {/* Searched For */}
+          <div className="mb-4 p-4 bg-blue-50 rounded-lg border border-blue-200">
+            <h4 className="font-semibold text-blue-900 mb-2">🔍 Searched For:</h4>
+            <p className="text-blue-800">
+              <strong>Title:</strong> {result.searchedFor.title}
+            </p>
+            <p className="text-blue-800">
+              <strong>Artist:</strong> {result.searchedFor.artist}
+            </p>
+          </div>
+
+          {result.success && result.metadata ? (
+            <>
+              {/* Found Results */}
+              <div className="mb-4 p-4 bg-green-50 rounded-lg border border-green-200">
+                <h4 className="font-semibold text-green-900 mb-3">✨ Found on Spotify:</h4>
+                
+                <div className="space-y-2">
+                  <p className="text-green-800">
+                    <strong>Title:</strong> {result.metadata.title}
+                  </p>
+                  <p className="text-green-800">
+                    <strong>Artist:</strong> {result.metadata.artist}
+                  </p>
+                  {result.metadata.album && (
+                    <p className="text-green-800">
+                      <strong>Album:</strong> {result.metadata.album}
+                    </p>
+                  )}
+                  {result.metadata.year && (
+                    <p className="text-green-800">
+                      <strong>Year:</strong> {result.metadata.year}
+                    </p>
+                  )}
+                  {result.metadata.genre && (
+                    <p className="text-green-800">
+                      <strong>Genre:</strong> {result.metadata.genre}
+                    </p>
+                  )}
+                </div>
+
+                {/* BPM Info */}
+                {result.metadata.bpm && (
+                  <div className="mt-3 pt-3 border-t border-green-200">
+                    <p className="text-green-900 font-semibold">
+                      🎵 BPM: {result.metadata.bpm} {result.metadata.confidence && `(${result.metadata.confidence} confidence)`}
+                    </p>
+                    {result.metadata.energy && (
+                      <p className="text-green-800 text-sm">
+                        Energy: {Math.round(result.metadata.energy * 100)}% • 
+                        Danceability: {Math.round((result.metadata.danceability || 0) * 100)}%
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {/* Spotify Link */}
+                {result.metadata.spotify_url && (
+                  <div className="mt-3">
+                    <a
+                      href={result.metadata.spotify_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium transition-colors"
+                    >
+                      <Play className="w-4 h-4" fill="currentColor" />
+                      Preview on Spotify
+                    </a>
+                  </div>
+                )}
+              </div>
+
+              {/* Album Art */}
+              {result.metadata.cover_url && (
+                <div className="mb-4">
+                  <img
+                    src={result.metadata.cover_url}
+                    alt="Album cover"
+                    className="w-48 h-48 rounded-lg shadow-lg mx-auto"
+                  />
+                </div>
+              )}
+            </>
+          ) : (
+            /* Not Found */
+            <div className="mb-4 p-4 bg-red-50 rounded-lg border border-red-200">
+              <h4 className="font-semibold text-red-900 mb-2">😔 No Results Found</h4>
+              <p className="text-red-800 mb-3">
+                {result.error || 'Could not find this song on Spotify'}
+              </p>
+              
+              <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 text-sm text-yellow-800">
+                <p className="font-semibold mb-1">💡 Tips:</p>
+                <ul className="list-disc list-inside space-y-1 text-xs">
+                  <li>Check if the song title and artist are spelled correctly</li>
+                  <li>Try searching with just the main artist name</li>
+                  <li>Some very new or very old songs might not be available</li>
+                  <li>Live versions or remixes might need specific keywords</li>
+                </ul>
+              </div>
+            </div>
+          )}
+
+          {/* Close Button */}
+          <div className="flex justify-end">
+            <Button onClick={onClose} className="bg-gray-600 hover:bg-gray-700">
+              Close
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
   )
 }
 
