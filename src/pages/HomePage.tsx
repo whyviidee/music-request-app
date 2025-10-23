@@ -20,6 +20,25 @@ export function HomePage() {
   const [searchQuery, setSearchQuery] = useState('')
   const [showQRScanner, setShowQRScanner] = useState(false)
 
+  // Query user data to check if DJ/Admin
+  const { data: userData } = db.useQuery(
+    user?.id
+      ? ({
+          users: {
+            $: {
+              where: {
+                id: user.id,
+              },
+            },
+          },
+        } as any)
+      : null
+  )
+
+  const userRecord = ((userData as any)?.users?.[0] || null) as any
+  const userRoles = userRecord?.roles || [userRecord?.role] || []
+  const isDJOrAdmin = userRoles.includes('dj') || userRoles.includes('admin')
+
   // Query all active events
   const { data, isLoading } = db.useQuery({
     events: {
@@ -33,7 +52,17 @@ export function HomePage() {
 
   // Filter out private events (undefined/null = public by default)
   const allEvents = ((data as any)?.events || []) as Event[]
-  const events = allEvents.filter(event => event.is_private !== true)
+  let events = allEvents.filter(event => event.is_private !== true)
+  
+  // 🚫 GUESTS: Filter out past events (only show LIVE and UPCOMING)
+  // DJs and Admins can see all events including past ones
+  if (!isDJOrAdmin) {
+    const now = new Date()
+    events = events.filter(event => {
+      const eventEnd = new Date(event.ends_at)
+      return eventEnd >= now // Only show events that haven't ended yet
+    })
+  }
 
   // Filter events by search query
   const filteredEvents = events.filter(event => {
