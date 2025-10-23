@@ -47,7 +47,7 @@ export interface Request {
 
   // BPM & dados técnicos
   bpm?: number;
-  bpm_source: 'spotify' | 'getsongbpm' | 'acousticbrainz' | 'estimated' | 'unknown';
+  bpm_source: 'spotify' | 'getsongbpm' | 'acousticbrainz' | 'openai' | 'estimated' | 'unknown';
   bpm_confidence: 'high' | 'medium' | 'low';
   bpm_flags: string[];
   bpm_alternatives?: number[];
@@ -69,7 +69,7 @@ export interface Request {
     musicbrainz_id?: string;
   };
 
-  metadata_status: 'found' | 'partial' | 'estimated' | 'none';
+  metadata_status: 'found' | 'partial' | 'estimated' | 'openai_fallback' | 'none';
   metadata_last_checked_at?: string;
 
   // Voting system

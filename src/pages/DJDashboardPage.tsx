@@ -15,6 +15,7 @@ import { NotificationCenter } from '@/components/NotificationCenter'
 import type { Request, Event } from '@/types'
 import { id } from '@instantdb/react'
 import { refreshRequestMetadata, formatBPM } from '@/services/metadataService'
+import { fetchBPMFromOpenAI } from '@/services/openaiAPI'
 import { notifyRequestStatusChange } from '@/services/notificationService'
 import { getUserDisplayName } from '@/lib/userUtils'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
@@ -191,9 +192,54 @@ export function DJDashboardPage() {
       setIsRefreshingMetadata(true)
       console.log('🔄 Refreshing metadata for:', request.title)
       
+      // First try Spotify
       const result = await refreshRequestMetadata(request.id, request)
       
-      // Show modal with results (success or failure)
+      // If Spotify didn't find it, try OpenAI as fallback
+      if (!result.success && result.error?.includes('not found')) {
+        console.log('🤖 Spotify failed, trying OpenAI fallback...')
+        
+        const openaiResult = await fetchBPMFromOpenAI(
+          request.input_title || request.title,
+          request.input_artist || request.artist
+        )
+        
+        if (openaiResult && openaiResult.bpm) {
+          // Update the request with OpenAI BPM data
+          await db.transact([
+            (db.tx as any).requests[request.id].update({
+              bpm: openaiResult.bpm,
+              bpm_source: 'openai',
+              bpm_confidence: openaiResult.confidence,
+              metadata_status: 'openai_fallback',
+              updated_at: new Date().toISOString(),
+            }),
+          ])
+          
+          // Show success with OpenAI data
+          setMetadataResult({
+            request: request,
+            success: true,
+            metadata: {
+              title: request.input_title || request.title,
+              artist: request.input_artist || request.artist,
+              bpm: openaiResult.bpm,
+              confidence: openaiResult.confidence,
+              source: 'openai',
+              reasoning: openaiResult.reasoning
+            },
+            error: null,
+            searchedFor: {
+              title: request.input_title || request.title,
+              artist: request.input_artist || request.artist
+            }
+          })
+          setShowMetadataModal(true)
+          return
+        }
+      }
+      
+      // Show modal with results (Spotify success or both failed)
       setMetadataResult({
         request: request,
         success: result.success,
@@ -814,7 +860,12 @@ function RequestCard({
           )}
           {request.metadata_status === 'found' && (
             <span className="px-2 py-1 rounded-md bg-green-100 text-green-700 text-xs font-medium">
-              ✓ Verified
+              ✓ Spotify
+            </span>
+          )}
+          {request.metadata_status === 'openai_fallback' && (
+            <span className="px-2 py-1 rounded-md bg-blue-100 text-blue-700 text-xs font-medium">
+              🤖 OpenAI
             </span>
           )}
           {request.metadata_status === 'none' && (
@@ -940,9 +991,21 @@ function MetadataResultModal({ result, onClose }: { result: any; onClose: () => 
                 {/* BPM Info */}
                 {result.metadata.bpm && (
                   <div className="mt-3 pt-3 border-t border-green-200">
-                    <p className="text-green-900 font-semibold">
-                      🎵 BPM: {result.metadata.bpm} {result.metadata.confidence && `(${result.metadata.confidence} confidence)`}
-                    </p>
+                    <div className="flex items-center gap-2 mb-2">
+                      <p className="text-green-900 font-semibold">
+                        🎵 BPM: {result.metadata.bpm} {result.metadata.confidence && `(${result.metadata.confidence} confidence)`}
+                      </p>
+                      {result.metadata.source === 'openai' && (
+                        <span className="px-2 py-1 bg-blue-100 text-blue-700 text-xs font-medium rounded">
+                          🤖 OpenAI
+                        </span>
+                      )}
+                    </div>
+                    {result.metadata.reasoning && (
+                      <p className="text-green-800 text-sm italic mb-2">
+                        "{result.metadata.reasoning}"
+                      </p>
+                    )}
                     {result.metadata.energy && (
                       <p className="text-green-800 text-sm">
                         Energy: {Math.round(result.metadata.energy * 100)}% • 
@@ -984,7 +1047,7 @@ function MetadataResultModal({ result, onClose }: { result: any; onClose: () => 
             <div className="mb-4 p-4 bg-red-50 rounded-lg border border-red-200">
               <h4 className="font-semibold text-red-900 mb-2">😔 No Results Found</h4>
               <p className="text-red-800 mb-3">
-                {result.error || 'Could not find this song on Spotify'}
+                {result.error || 'Could not find this song on Spotify or OpenAI'}
               </p>
               
               <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 text-sm text-yellow-800">
@@ -994,6 +1057,7 @@ function MetadataResultModal({ result, onClose }: { result: any; onClose: () => 
                   <li>Try searching with just the main artist name</li>
                   <li>Some very new or very old songs might not be available</li>
                   <li>Live versions or remixes might need specific keywords</li>
+                  <li>We tried both Spotify and OpenAI - this song might not be in any database</li>
                 </ul>
               </div>
             </div>
