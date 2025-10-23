@@ -9,7 +9,7 @@ import {
   Music, LogOut, ArrowLeft, Search, Filter, Clock, 
   CheckCircle2, XCircle, Info, RotateCw, ChevronDown,
   TrendingUp, Users as UsersIcon, Plus, Send, AlertCircle, Play,
-  Flame
+  Flame, X
 } from 'lucide-react'
 import { NotificationCenter } from '@/components/NotificationCenter'
 import type { Request, Event } from '@/types'
