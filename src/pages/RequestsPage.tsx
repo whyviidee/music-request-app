@@ -27,6 +27,14 @@ export function RequestsPage() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [activeTab, setActiveTab] = useState<'my-requests' | 'community'>('my-requests')
   const [isValidatingAccess, setIsValidatingAccess] = useState(true)
+  
+  // 🆕 Quick Login State
+  const [showQuickLogin, setShowQuickLogin] = useState(false)
+  const [loginEmail, setLoginEmail] = useState('')
+  const [loginCode, setLoginCode] = useState('')
+  const [sentLoginCode, setSentLoginCode] = useState(false)
+  const [isLoggingIn, setIsLoggingIn] = useState(false)
+  const [loginError, setLoginError] = useState('')
 
   // Query user data to check if DJ/Admin
   const { data: userData } = db.useQuery(
@@ -47,17 +55,26 @@ export function RequestsPage() {
   const userRoles = userRecord?.roles || [userRecord?.role] || []
   const isDJOrAdmin = userRoles.includes('dj') || userRoles.includes('admin')
 
-  // 🔒 CRITICAL: Enforce event access (GUESTS ONLY - DJs/Admins can bypass)
+  // 🔒 Event Access Logic - Now accepts CODE from URL
   useEffect(() => {
+    const codeFromUrl = searchParams.get('code') // 🆕 Accept code directly
     const eventFromUrl = searchParams.get('event')
     const eventFromStorage = sessionStorage.getItem('eventId')
     const joinedViaCode = sessionStorage.getItem('joinedViaCode')
+    
+    // 🆕 If code in URL, we'll load event by code (handled by separate query below)
+    if (codeFromUrl) {
+      sessionStorage.setItem('eventCode', codeFromUrl.toUpperCase())
+      sessionStorage.setItem('joinedViaCode', 'true')
+      setIsValidatingAccess(false)
+      // eventId will be set by the event query below
+      return
+    }
     
     const foundEventId = eventFromUrl || eventFromStorage
     
     // DJs and Admins can access any event without code
     if (isDJOrAdmin && foundEventId) {
-      // DJ/Admin access granted to event
       setEventId(foundEventId)
       if (eventFromUrl) {
         sessionStorage.setItem('eventId', eventFromUrl)
@@ -66,23 +83,51 @@ export function RequestsPage() {
       return
     }
     
-    // GUESTS: STRICT CHECK - Must have event AND must have joined via code
+    // GUESTS: Must have event AND must have joined via code
     if (!foundEventId || joinedViaCode !== 'true') {
-      // No valid event access - redirecting to /join
-      sessionStorage.clear() // Clear any stale data
+      // No valid event access
+      sessionStorage.clear()
       navigate('/join')
       return
     }
     
     setEventId(foundEventId)
     
-    // Store in session if from URL
     if (eventFromUrl) {
       sessionStorage.setItem('eventId', eventFromUrl)
     }
     
     setIsValidatingAccess(false)
   }, [searchParams, navigate, isDJOrAdmin])
+  
+  // 🆕 Query event by CODE if code is in URL
+  const codeFromUrl = searchParams.get('code')
+  const { data: eventByCodeData } = db.useQuery(
+    codeFromUrl
+      ? ({
+          events: {
+            $: {
+              where: {
+                access_code: codeFromUrl.toUpperCase(),
+                is_active: true,
+              },
+            },
+          },
+        } as any)
+      : null
+  )
+  
+  // Set eventId from code query
+  useEffect(() => {
+    if (eventByCodeData) {
+      const events = (eventByCodeData as any)?.events || []
+      if (events.length > 0) {
+        const event = events[0]
+        setEventId(event.id)
+        sessionStorage.setItem('eventId', event.id)
+      }
+    }
+  }, [eventByCodeData])
 
   // Query event details
   const { data: eventData } = db.useQuery(
@@ -144,9 +189,51 @@ export function RequestsPage() {
 
   // Debug logging removed for production
 
+  // 🆕 Quick Login Functions
+  const handleSendLoginCode = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setLoginError('')
+    setIsLoggingIn(true)
+
+    try {
+      await db.auth.sendMagicCode({ email: loginEmail })
+      setSentLoginCode(true)
+    } catch (err: any) {
+      setLoginError(err.message || 'Failed to send code')
+    } finally {
+      setIsLoggingIn(false)
+    }
+  }
+
+  const handleVerifyLoginCode = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setLoginError('')
+    setIsLoggingIn(true)
+
+    try {
+      await db.auth.signInWithMagicCode({ email: loginEmail, code: loginCode })
+      // After login, user will be authenticated and can make requests
+      setShowQuickLogin(false)
+      setSentLoginCode(false)
+      setLoginEmail('')
+      setLoginCode('')
+    } catch (err: any) {
+      setLoginError(err.message || 'Invalid code')
+    } finally {
+      setIsLoggingIn(false)
+    }
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!canSubmit || !user) return
+    
+    // 🆕 If no user, show quick login instead
+    if (!user) {
+      setShowQuickLogin(true)
+      return
+    }
+    
+    if (!canSubmit) return
 
     setIsSubmitting(true)
     try {
@@ -349,36 +436,167 @@ export function RequestsPage() {
             </div>
             <div className="flex items-center gap-2">
               <LanguageSwitcher />
-              <NotificationCenter userId={user?.id || ''} />
-              {!isDJOrAdmin && (
-                <button
-                  onClick={() => navigate('/home')}
-                  className="p-2 hover:bg-white/40 rounded-lg transition-colors"
-                  title="Back to Home"
-                >
-                  <Home className="w-5 h-5 text-gray-700" />
-                </button>
+              {user && (
+                <>
+                  <NotificationCenter userId={user.id} />
+                  {!isDJOrAdmin && (
+                    <button
+                      onClick={() => navigate('/home')}
+                      className="p-2 hover:bg-white/40 rounded-lg transition-colors"
+                      title="Back to Home"
+                    >
+                      <Home className="w-5 h-5 text-gray-700" />
+                    </button>
+                  )}
+                  <button
+                    onClick={() => navigate('/settings')}
+                    className="p-2 hover:bg-white/40 rounded-lg transition-colors"
+                    title="Settings"
+                  >
+                    <Settings className="w-5 h-5 text-gray-700" />
+                  </button>
+                  <button
+                    onClick={handleLogout}
+                    className="p-2 hover:bg-white/40 rounded-lg transition-colors"
+                    title="Logout"
+                  >
+                    <LogOut className="w-5 h-5 text-gray-700" />
+                  </button>
+                </>
               )}
-              <button
-                onClick={() => navigate('/settings')}
-                className="p-2 hover:bg-white/40 rounded-lg transition-colors"
-                title="Settings"
-              >
-                <Settings className="w-5 h-5 text-gray-700" />
-              </button>
-              <button
-                onClick={handleLogout}
-                className="p-2 hover:bg-white/40 rounded-lg transition-colors"
-                title="Logout"
-              >
-                <LogOut className="w-5 h-5 text-gray-700" />
-              </button>
             </div>
           </div>
         </header>
 
         {/* Main Content */}
         <main className="max-w-2xl mx-auto px-4 py-8 space-y-6">
+          {/* 🆕 Quick Login Banner (shown when not logged in) */}
+          {!user && (
+            <Card className="backdrop-blur-xl bg-gradient-to-r from-purple-500/40 to-blue-500/40 border-purple-300 shadow-2xl">
+              <CardContent className="pt-6 pb-6">
+                {!showQuickLogin ? (
+                  <div className="text-center">
+                    <h3 className="text-xl font-bold text-white mb-2">
+                      🎵 Welcome to {eventName}!
+                    </h3>
+                    <p className="text-white/90 mb-4">
+                      Request your favorite songs! Quick login below to get started.
+                    </p>
+                    <Button
+                      onClick={() => setShowQuickLogin(true)}
+                      className="bg-white text-purple-600 hover:bg-gray-100 font-semibold"
+                    >
+                      <Mail className="w-4 h-4 mr-2" />
+                      Quick Login (30 seconds)
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {!sentLoginCode ? (
+                      <form onSubmit={handleSendLoginCode} className="space-y-3">
+                        <div className="text-center mb-3">
+                          <h3 className="text-lg font-bold text-white mb-1">
+                            ⚡ Super Quick Login
+                          </h3>
+                          <p className="text-white/90 text-sm">
+                            Enter your email, we'll send you a magic code!
+                          </p>
+                        </div>
+                        
+                        <div className="relative">
+                          <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
+                          <Input
+                            type="email"
+                            placeholder="your@email.com"
+                            value={loginEmail}
+                            onChange={(e) => setLoginEmail(e.target.value)}
+                            className="pl-10 bg-white/90 border-white text-gray-800 h-12 text-base"
+                            required
+                            autoFocus
+                          />
+                        </div>
+                        
+                        {loginError && (
+                          <div className="p-2 rounded-lg bg-red-100 border border-red-200 text-red-700 text-sm">
+                            {loginError}
+                          </div>
+                        )}
+                        
+                        <div className="flex gap-2">
+                          <Button
+                            type="button"
+                            onClick={() => setShowQuickLogin(false)}
+                            variant="outline"
+                            className="flex-1 bg-white/20 text-white border-white/40 hover:bg-white/30"
+                          >
+                            Cancel
+                          </Button>
+                          <Button
+                            type="submit"
+                            disabled={isLoggingIn}
+                            className="flex-1 bg-white text-purple-600 hover:bg-gray-100 font-semibold"
+                          >
+                            {isLoggingIn ? 'Sending...' : 'Send Code →'}
+                          </Button>
+                        </div>
+                      </form>
+                    ) : (
+                      <form onSubmit={handleVerifyLoginCode} className="space-y-3">
+                        <div className="text-center mb-3 p-3 bg-white/20 rounded-lg">
+                          <p className="text-white font-semibold mb-1">
+                            ✅ Code Sent!
+                          </p>
+                          <p className="text-white/90 text-sm">
+                            Check <span className="font-bold">{loginEmail}</span>
+                          </p>
+                        </div>
+                        
+                        <Input
+                          type="text"
+                          placeholder="Enter 6-digit code"
+                          value={loginCode}
+                          onChange={(e) => setLoginCode(e.target.value)}
+                          className="text-center text-lg font-bold tracking-widest bg-white/90 border-white text-gray-800 h-12"
+                          maxLength={6}
+                          required
+                          autoFocus
+                        />
+                        
+                        {loginError && (
+                          <div className="p-2 rounded-lg bg-red-100 border border-red-200 text-red-700 text-sm">
+                            {loginError}
+                          </div>
+                        )}
+                        
+                        <div className="flex gap-2">
+                          <Button
+                            type="button"
+                            onClick={() => {
+                              setSentLoginCode(false)
+                              setLoginCode('')
+                              setLoginError('')
+                            }}
+                            variant="outline"
+                            className="flex-1 bg-white/20 text-white border-white/40 hover:bg-white/30"
+                          >
+                            Back
+                          </Button>
+                          <Button
+                            type="submit"
+                            disabled={isLoggingIn || loginCode.length !== 6}
+                            className="flex-1 bg-white text-purple-600 hover:bg-gray-100 font-semibold"
+                          >
+                            {isLoggingIn ? 'Verifying...' : 'Verify & Start →'}
+                          </Button>
+                        </div>
+                      </form>
+                    )}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          )}
+          
       {/* Request Form */}
           <section>
             <div className="flex items-center gap-2 mb-4">
@@ -449,12 +667,17 @@ export function RequestsPage() {
             type="submit"
                     className="w-full bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white font-semibold h-12 text-base shadow-lg touch-manipulation"
                     style={{ transition: 'background 0.3s ease, box-shadow 0.3s ease' }}
-                    disabled={!canSubmit || isSubmitting}
+                    disabled={!user ? false : (!canSubmit || isSubmitting)}
           >
             {isSubmitting ? (
               <>
                         <Send className="w-4 h-4 animate-pulse" />
                         Sending...
+              </>
+            ) : !user ? (
+              <>
+                        <Mail className="w-4 h-4" />
+                Quick Login to Request →
               </>
             ) : (
               <>
@@ -465,60 +688,74 @@ export function RequestsPage() {
           </Button>
 
                   <p className="text-xs text-center text-gray-600">
-                    {pendingCount}/3 pending requests
+                    {user ? `${pendingCount}/3 pending requests` : 'Login takes 30 seconds! 🚀'}
                   </p>
         </form>
               </CardContent>
             </Card>
           </section>
 
-          {/* Tabs */}
+          {/* Tabs - Only show "My Requests" if logged in */}
           <section>
-            <div className="flex gap-2 mb-6 backdrop-blur-xl bg-white/40 p-1 rounded-xl border border-white/40 shadow-lg">
-              <button
-                onClick={() => setActiveTab('my-requests')}
-                className={`flex-1 flex items-center justify-center gap-2 px-6 py-3 rounded-lg font-semibold transition-all ${
-                  activeTab === 'my-requests'
-                    ? 'bg-gradient-to-r from-purple-500 to-blue-500 text-white shadow-lg'
-                    : 'text-gray-700 hover:bg-white/60'
-                }`}
-              >
-                <User className="w-5 h-5" />
-                My Requests
-                {requests.length > 0 && (
-                  <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${
+            {user ? (
+              <div className="flex gap-2 mb-6 backdrop-blur-xl bg-white/40 p-1 rounded-xl border border-white/40 shadow-lg">
+                <button
+                  onClick={() => setActiveTab('my-requests')}
+                  className={`flex-1 flex items-center justify-center gap-2 px-6 py-3 rounded-lg font-semibold transition-all ${
                     activeTab === 'my-requests'
-                      ? 'bg-white/30 text-white'
-                      : 'bg-purple-100 text-purple-700'
-                  }`}>
-                    {requests.length}
-                  </span>
-                )}
-              </button>
-              <button
-                onClick={() => setActiveTab('community')}
-                className={`flex-1 flex items-center justify-center gap-2 px-6 py-3 rounded-lg font-semibold transition-all ${
-                  activeTab === 'community'
-                    ? 'bg-gradient-to-r from-purple-500 to-blue-500 text-white shadow-lg'
-                    : 'text-gray-700 hover:bg-white/60'
-                }`}
-              >
-                <Users className="w-5 h-5" />
-                Community
-                {communityRequests.length > 0 && (
-                  <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${
+                      ? 'bg-gradient-to-r from-purple-500 to-blue-500 text-white shadow-lg'
+                      : 'text-gray-700 hover:bg-white/60'
+                  }`}
+                >
+                  <User className="w-5 h-5" />
+                  My Requests
+                  {requests.length > 0 && (
+                    <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${
+                      activeTab === 'my-requests'
+                        ? 'bg-white/30 text-white'
+                        : 'bg-purple-100 text-purple-700'
+                    }`}>
+                      {requests.length}
+                    </span>
+                  )}
+                </button>
+                <button
+                  onClick={() => setActiveTab('community')}
+                  className={`flex-1 flex items-center justify-center gap-2 px-6 py-3 rounded-lg font-semibold transition-all ${
                     activeTab === 'community'
-                      ? 'bg-white/30 text-white'
-                      : 'bg-orange-100 text-orange-700'
-                  }`}>
-                    {communityRequests.length}
-                  </span>
-                )}
-              </button>
-      </div>
+                      ? 'bg-gradient-to-r from-purple-500 to-blue-500 text-white shadow-lg'
+                      : 'text-gray-700 hover:bg-white/60'
+                  }`}
+                >
+                  <Users className="w-5 h-5" />
+                  Community
+                  {communityRequests.length > 0 && (
+                    <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${
+                      activeTab === 'community'
+                        ? 'bg-white/30 text-white'
+                        : 'bg-orange-100 text-orange-700'
+                    }`}>
+                      {communityRequests.length}
+                    </span>
+                  )}
+                </button>
+              </div>
+            ) : (
+              <div className="mb-6 backdrop-blur-xl bg-white/40 p-1 rounded-xl border border-white/40 shadow-lg">
+                <div className="flex items-center justify-center gap-2 px-6 py-3 rounded-lg font-semibold bg-gradient-to-r from-purple-500 to-blue-500 text-white shadow-lg">
+                  <Users className="w-5 h-5" />
+                  Community Requests
+                  {communityRequests.length > 0 && (
+                    <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-white/30 text-white">
+                      {communityRequests.length}
+                    </span>
+                  )}
+                </div>
+              </div>
+            )}
 
-            {/* My Requests Tab Content */}
-            {activeTab === 'my-requests' && (
+            {/* My Requests Tab Content - Only for logged in users */}
+            {user && activeTab === 'my-requests' && (
         <div>
 
             {requests.length === 0 ? (
@@ -597,8 +834,8 @@ export function RequestsPage() {
           </div>
             )}
 
-            {/* Community Requests Tab Content */}
-            {activeTab === 'community' && (
+            {/* Community Requests Tab Content - Always show for non-logged users, show for logged users on community tab */}
+            {(!user || activeTab === 'community') && (
               <div>
 
             {isLoadingCommunity ? (
