@@ -39,15 +39,15 @@ export function DJDashboard() {
   const [liveUpdates, setLiveUpdates] = useState(true)
 
   // Fetch all requests for the event (or all events if no eventId)
-  const { data, isLoading, error } = db.useQuery(
-    eventId
-      ? {
-          requests: {
-            $: { where: { event_id: eventId } },
-          },
-        }
-      : { requests: {} }
-  )
+  const queryConfig = eventId
+    ? {
+        requests: {
+          $: { where: { event_id: eventId } },
+        },
+      }
+    : { requests: {} }
+  
+  const { data, isLoading, error } = db.useQuery(queryConfig as any)
 
   const allRequests = (data as any)?.requests || []
 
