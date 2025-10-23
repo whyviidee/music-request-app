@@ -133,7 +133,7 @@ function App() {
               {/* User routes */}
               <Route 
                 path="/" 
-                element={user ? <Navigate to={getDefaultRedirect()} replace /> : <Navigate to="/join" replace />} 
+                element={user ? <Navigate to={getDefaultRedirect()} replace /> : <Navigate to="/auth" replace />} 
               />
               <Route 
                 path="/home" 
