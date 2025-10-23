@@ -3,6 +3,8 @@
  * Uses GPT-4 to find BPM when Spotify and MusicBrainz fail
  */
 
+import { config } from '../config'
+
 export interface OpenAIBPMResult {
   bpm: number | null
   confidence: 'high' | 'medium' | 'low'
@@ -27,10 +29,10 @@ export async function fetchBPMFromOpenAI(
   }
 ): Promise<OpenAIBPMResult | null> {
   try {
-    const apiKey = import.meta.env.VITE_OPENAI_API_KEY
+    const apiKey = config.openaiApiKey
 
     if (!apiKey) {
-      console.warn('⚠️ OpenAI API key not set in .env file')
+      console.warn('⚠️ OpenAI API key not configured')
       return null
     }
 

@@ -3,6 +3,8 @@
  * Handles authentication and API calls to Spotify Web API
  */
 
+import { config } from '../config'
+
 interface SpotifyAuthResponse {
   access_token: string
   token_type: string
@@ -72,11 +74,11 @@ class SpotifyAPI {
   private tokenExpiry: number = 0
 
   constructor() {
-    this.clientId = import.meta.env.VITE_SPOTIFY_CLIENT_ID || ''
-    this.clientSecret = import.meta.env.VITE_SPOTIFY_CLIENT_SECRET || ''
+    this.clientId = config.spotifyClientId
+    this.clientSecret = config.spotifyClientSecret
 
     if (!this.clientId || !this.clientSecret) {
-      console.error('Spotify credentials not found in environment variables')
+      console.error('Spotify credentials not configured')
     }
   }
 

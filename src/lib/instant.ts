@@ -1,5 +1,6 @@
 import { init } from '@instantdb/react';
 import type { User, Event, Request, Notification, Vote } from '../types';
+import { config } from '../config';
 
 // InstantDB Schema
 interface Schema {
@@ -10,11 +11,9 @@ interface Schema {
   votes: Vote;
 }
 
-const APP_ID = import.meta.env.VITE_INSTANT_APP_ID || 'demo-app-id';
+const APP_ID = config.instantAppId;
 
-if (!import.meta.env.VITE_INSTANT_APP_ID) {
-  console.warn('VITE_INSTANT_APP_ID is not defined in environment variables. Using demo mode.');
-}
+console.log('🔧 InstantDB App ID:', APP_ID);
 
 // Initialize InstantDB
 // @ts-ignore - Schema type compatibility issue
