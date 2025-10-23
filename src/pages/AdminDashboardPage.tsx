@@ -5,21 +5,12 @@ import { db } from '@/lib/instant'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { 
-  Shield, LogOut, Users, Music, Crown, 
+  LogOut, Users, Music, Crown, 
   CheckCircle2, XCircle, UserCheck, UserX, Search, MoreVertical
 } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Modal } from '@/components/ui/modal'
 import { getUserRoles, addRole, removeRole, formatRoles, getPrimaryRole, hasRole } from '@/lib/roles'
-import { fixAnonymousUsers } from '@/lib/userMigration'
-import { checkUsersWithoutDisplayName } from '@/lib/userUtils'
-import { 
-  cleanupOldNotifications, 
-  cleanupOrphanedVotes, 
-  getSystemHealthStats, 
-  resetAllUserRoles, 
-  archiveOldEvents 
-} from '@/lib/debugUtils'
 import type { Role } from '@/lib/roles'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 
@@ -27,8 +18,6 @@ export function AdminDashboardPage() {
   const navigate = useNavigate()
   const { user } = db.useAuth()
   const [searchQuery, setSearchQuery] = useState('')
-  const [showDebugArea, setShowDebugArea] = useState(false)
-  const [debugMessage, setDebugMessage] = useState('')
   const [errorMessage, setErrorMessage] = useState('')
   const [showErrorModal, setShowErrorModal] = useState(false)
   const [successMessage, setSuccessMessage] = useState('')
@@ -180,14 +169,6 @@ export function AdminDashboardPage() {
             </div>
             <div className="flex items-center gap-2">
               <LanguageSwitcher />
-              <Button
-                onClick={() => setShowDebugArea(!showDebugArea)}
-                variant="outline"
-                size="sm"
-                className="bg-gray-100 hover:bg-gray-200 text-gray-700 border-gray-300"
-              >
-                {showDebugArea ? 'Hide Debug' : 'Show Debug'}
-              </Button>
               {currentUserIsDJ && (
                 <Button
                   variant="ghost"
@@ -285,252 +266,6 @@ export function AdminDashboardPage() {
           </div>
         </div>
 
-        {/* Debug Area */}
-        {showDebugArea && (
-          <div className="max-w-7xl mx-auto px-4 pb-4">
-            <Card className="backdrop-blur-xl bg-yellow-50/40 border-yellow-200/40 shadow-lg">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-yellow-800">
-                  <Shield className="w-5 h-5" />
-                  Debug Tools
-                </CardTitle>
-                <p className="text-sm text-yellow-700">
-                  Development and maintenance tools for administrators
-                </p>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {/* Fix Anonymous Users */}
-                  <div className="space-y-2">
-                    <h4 className="font-semibold text-gray-800">User Management</h4>
-                    <Button
-                      onClick={async () => {
-                        if (confirm('This will clear display_name for users with "Anonymous" so they go through onboarding. Continue?')) {
-                          try {
-                            setDebugMessage('Running migration...')
-                            const result = await fixAnonymousUsers()
-                            setDebugMessage(`✅ Migration completed! ${result?.length || 0} users will now go through onboarding.`)
-                          } catch (error) {
-                            setDebugMessage('❌ Migration failed. Check console for details.')
-                          }
-                        }
-                      }}
-                      variant="outline"
-                      className="w-full bg-yellow-100 hover:bg-yellow-200 text-yellow-800 border-yellow-300"
-                    >
-                      Fix Anonymous Users
-                    </Button>
-                  </div>
-
-                  {/* Check Users Without Display Name */}
-                  <div className="space-y-2">
-                    <h4 className="font-semibold text-gray-800">User Analysis</h4>
-                    <Button
-                      onClick={async () => {
-                        try {
-                          setDebugMessage('Checking users...')
-                          const users = await checkUsersWithoutDisplayName()
-                          setDebugMessage(`Found ${users.length} users without display_name`)
-                        } catch (error) {
-                          setDebugMessage('❌ Check failed. Check console for details.')
-                        }
-                      }}
-                      variant="outline"
-                      className="w-full bg-blue-100 hover:bg-blue-200 text-blue-800 border-blue-300"
-                    >
-                      Check Users Without Names
-                    </Button>
-                  </div>
-
-                  {/* Clear Debug Message */}
-                  <div className="space-y-2">
-                    <h4 className="font-semibold text-gray-800">Debug Output</h4>
-                    <Button
-                      onClick={() => setDebugMessage('')}
-                      variant="outline"
-                      className="w-full bg-gray-100 hover:bg-gray-200 text-gray-800 border-gray-300"
-                    >
-                      Clear Messages
-                    </Button>
-                  </div>
-
-                  {/* Database Stats */}
-                  <div className="space-y-2">
-                    <h4 className="font-semibold text-gray-800">Database Info</h4>
-                    <Button
-                      onClick={() => {
-                        const stats = {
-                          totalUsers: allUsers.length,
-                          usersWithNames: allUsers.filter(u => u.display_name && u.display_name.trim() !== '').length,
-                          usersWithoutNames: allUsers.filter(u => !u.display_name || u.display_name.trim() === '').length,
-                          djs: allUsers.filter(u => hasRole(u, 'dj')).length,
-                          admins: allUsers.filter(u => hasRole(u, 'admin')).length,
-                        }
-                        setDebugMessage(`📊 Database Stats:\n• Total Users: ${stats.totalUsers}\n• With Names: ${stats.usersWithNames}\n• Without Names: ${stats.usersWithoutNames}\n• DJs: ${stats.djs}\n• Admins: ${stats.admins}`)
-                      }}
-                      variant="outline"
-                      className="w-full bg-green-100 hover:bg-green-200 text-green-800 border-green-300"
-                    >
-                      Show Database Stats
-                    </Button>
-                  </div>
-
-                  {/* Export User Data */}
-                  <div className="space-y-2">
-                    <h4 className="font-semibold text-gray-800">Data Export</h4>
-                    <Button
-                      onClick={() => {
-                        const userData = allUsers.map(user => ({
-                          id: user.id,
-                          email: user.email,
-                          display_name: user.display_name || 'Not Set',
-                          roles: getUserRoles(user),
-                          created_at: user.created_at,
-                          updated_at: user.updated_at,
-                        }))
-                        
-                        const dataStr = JSON.stringify(userData, null, 2)
-                        const dataBlob = new Blob([dataStr], { type: 'application/json' })
-                        const url = URL.createObjectURL(dataBlob)
-                        const link = document.createElement('a')
-                        link.href = url
-                        link.download = `users-export-${new Date().toISOString().split('T')[0]}.json`
-                        link.click()
-                        URL.revokeObjectURL(url)
-                        
-                        setDebugMessage(`✅ Exported ${userData.length} users to JSON file`)
-                      }}
-                      variant="outline"
-                      className="w-full bg-purple-100 hover:bg-purple-200 text-purple-800 border-purple-300"
-                    >
-                      Export User Data
-                    </Button>
-                  </div>
-
-                  {/* System Health */}
-                  <div className="space-y-2">
-                    <h4 className="font-semibold text-gray-800">System Health</h4>
-                    <Button
-                      onClick={async () => {
-                        try {
-                          setDebugMessage('Checking system health...')
-                          const stats = await getSystemHealthStats()
-                          setDebugMessage(`🏥 System Health Report:\n\nUsers: ${stats.users.total} (${stats.users.withNames} with names, ${stats.users.withoutNames} without)\nEvents: ${stats.events.total} (${stats.events.active} active, ${stats.events.private} private)\nRequests: ${stats.requests.total} (${stats.requests.pending} pending, ${stats.requests.accepted} accepted)\nVotes: ${stats.votes.total} (${stats.votes.uniqueVoters} unique voters)\nNotifications: ${stats.notifications.total} (${stats.notifications.unread} unread)`)
-                        } catch (error) {
-                          setDebugMessage('❌ Health check failed. Check console for details.')
-                        }
-                      }}
-                      variant="outline"
-                      className="w-full bg-green-100 hover:bg-green-200 text-green-800 border-green-300"
-                    >
-                      System Health Check
-                    </Button>
-                  </div>
-
-                  {/* Cleanup Tools */}
-                  <div className="space-y-2">
-                    <h4 className="font-semibold text-gray-800">Cleanup Tools</h4>
-                    <Button
-                      onClick={async () => {
-                        try {
-                          setDebugMessage('Cleaning up old notifications...')
-                          const result = await cleanupOldNotifications()
-                          setDebugMessage(`🧹 ${result.message}`)
-                        } catch (error) {
-                          setDebugMessage('❌ Cleanup failed. Check console for details.')
-                        }
-                      }}
-                      variant="outline"
-                      className="w-full bg-blue-100 hover:bg-blue-200 text-blue-800 border-blue-300"
-                    >
-                      Clean Old Notifications
-                    </Button>
-                  </div>
-
-                  {/* Archive Old Events */}
-                  <div className="space-y-2">
-                    <h4 className="font-semibold text-gray-800">Event Management</h4>
-                    <Button
-                      onClick={async () => {
-                        try {
-                          setDebugMessage('Archiving old events...')
-                          const result = await archiveOldEvents()
-                          setDebugMessage(`📦 ${result.message}`)
-                        } catch (error) {
-                          setDebugMessage('❌ Archive failed. Check console for details.')
-                        }
-                      }}
-                      variant="outline"
-                      className="w-full bg-indigo-100 hover:bg-indigo-200 text-indigo-800 border-indigo-300"
-                    >
-                      Archive Old Events
-                    </Button>
-                  </div>
-                </div>
-
-                {/* Dangerous Actions Section */}
-                <div className="mt-6 p-4 bg-red-50 rounded-lg border border-red-200">
-                  <h4 className="font-semibold text-red-800 mb-3 flex items-center gap-2">
-                    <Shield className="w-4 h-4" />
-                    ⚠️ Dangerous Actions
-                  </h4>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <Button
-                      onClick={async () => {
-                        if (confirm('⚠️ DANGER: This will clear ALL user display_names, forcing everyone to go through onboarding. Are you absolutely sure?')) {
-                          if (confirm('This action cannot be undone. Type "RESET" to confirm:')) {
-                            try {
-                              setDebugMessage('Clearing all user names...')
-                              const updates = allUsers.map(user => 
-                                (db.tx as any).users[user.id].update({
-                                  display_name: null,
-                                  updated_at: new Date().toISOString(),
-                                })
-                              )
-                              await db.transact(updates)
-                              setDebugMessage(`⚠️ Cleared display_name for ${allUsers.length} users!`)
-                            } catch (error) {
-                              setDebugMessage('❌ Reset failed. Check console for details.')
-                            }
-                          }
-                        }
-                      }}
-                      variant="outline"
-                      className="w-full bg-red-100 hover:bg-red-200 text-red-800 border-red-300"
-                    >
-                      Reset All User Names
-                    </Button>
-                    <Button
-                      onClick={async () => {
-                        if (confirm('⚠️ DANGER: This will reset ALL user roles to guest. Are you absolutely sure?')) {
-                          try {
-                            setDebugMessage('Resetting all user roles...')
-                            const result = await resetAllUserRoles()
-                            setDebugMessage(`⚠️ ${result.message}`)
-                          } catch (error) {
-                            setDebugMessage('❌ Role reset failed. Check console for details.')
-                          }
-                        }
-                      }}
-                      variant="outline"
-                      className="w-full bg-red-100 hover:bg-red-200 text-red-800 border-red-300"
-                    >
-                      Reset All User Roles
-                    </Button>
-                  </div>
-                </div>
-
-                {/* Debug Message Display */}
-                {debugMessage && (
-                  <div className="mt-4 p-3 bg-gray-100 rounded-lg">
-                    <pre className="text-sm text-gray-800 whitespace-pre-wrap">{debugMessage}</pre>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </div>
-        )}
-
         {/* All Users */}
         <main className="max-w-7xl mx-auto px-4 pb-8">
           <section>
@@ -568,72 +303,6 @@ export function AdminDashboardPage() {
             </Card>
           </section>
 
-          {/* Debug Section */}
-          <section className="mt-8">
-            <Card className="backdrop-blur-xl bg-yellow-50/40 border-yellow-200/40 shadow-lg">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-yellow-800">
-                  <Shield className="w-5 h-5" />
-                  Debug Information
-                </CardTitle>
-                <p className="text-sm text-yellow-700">
-                  Development and debugging tools for administrators
-                </p>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="p-4 bg-white/60 rounded-lg">
-                      <h4 className="font-semibold text-gray-800 mb-2">User Roles Debug</h4>
-                      <Button
-                        onClick={() => {
-                          console.log('=== USER ROLES DEBUG ===')
-                          console.log('Current User:', user)
-                          console.log('User Record:', currentUser)
-                          console.log('User Roles:', currentUser?.roles || [currentUser?.role] || [])
-                          console.log('Is DJ:', currentUser?.roles?.includes('dj') || currentUser?.role === 'dj')
-                          console.log('Is Admin:', currentUser?.roles?.includes('admin') || currentUser?.role === 'admin')
-                          console.log('========================')
-                          alert('Debug information logged to console. Check Developer Tools (F12)')
-                        }}
-                        variant="outline"
-                        className="w-full"
-                      >
-                        Show User Roles Debug
-                      </Button>
-                    </div>
-                    <div className="p-4 bg-white/60 rounded-lg">
-                      <h4 className="font-semibold text-gray-800 mb-2">System Health</h4>
-                      <Button
-                        onClick={async () => {
-                          try {
-                            // Note: Direct query not available, using existing data
-                            const usersData = allUsers
-                            const eventsData: any[] = []
-                            const requestsData: any[] = []
-                            
-                            console.log('=== SYSTEM HEALTH ===')
-                            console.log('Users:', usersData?.length || 0)
-                            console.log('Events:', eventsData?.length || 0)
-                            console.log('Requests:', requestsData?.length || 0)
-                            console.log('====================')
-                            alert('System health logged to console. Check Developer Tools (F12)')
-                          } catch (error) {
-                            console.error('Error checking system health:', error)
-                            alert('Error checking system health. Check console for details.')
-                          }
-                        }}
-                        variant="outline"
-                        className="w-full"
-                      >
-                        Check System Health
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </section>
         </main>
       </div>
 
