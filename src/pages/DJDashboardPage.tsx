@@ -306,7 +306,7 @@ export function DJDashboardPage() {
       <div className="min-h-screen bg-gradient-to-br from-purple-200 via-blue-200 to-indigo-300 flex items-center justify-center p-4">
         <Card className="backdrop-blur-xl bg-white/40 border-white/40 shadow-2xl max-w-md">
           <CardContent className="pt-12 pb-12 text-center">
-            <h2 className="text-2xl font-bold text-gray-800 mb-4">Event Not Found</h2>
+            <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-4">Event Not Found</h2>
             <p className="text-gray-600 mb-6">This event doesn't exist or has been removed.</p>
             <Button onClick={() => navigate('/dj/events')}>Back to Events</Button>
           </CardContent>
@@ -885,7 +885,7 @@ function MetadataResultModal({ result, onClose }: { result: any; onClose: () => 
       <Card className="backdrop-blur-xl bg-white/90 border-white/60 shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
         <CardContent className="pt-6">
           <div className="flex items-start justify-between mb-4">
-            <h3 className="text-2xl font-bold text-gray-800">
+            <h3 className="text-xl sm:text-2xl font-bold text-gray-800">
               {result.success ? '✅ Metadata Found!' : '❌ Metadata Not Found'}
             </h3>
             <button

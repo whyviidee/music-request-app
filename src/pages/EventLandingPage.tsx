@@ -144,8 +144,8 @@ export function EventLandingPage() {
                     <span className="font-semibold">LIVE NOW</span>
                   </div>
                 )}
-                <h1 className="text-4xl font-bold text-gray-800 mb-2">{event.name}</h1>
-                <p className="text-lg text-gray-600">Request your favorite tracks!</p>
+                <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-800 mb-2">{event.name}</h1>
+                <p className="text-base sm:text-lg text-gray-600">Request your favorite tracks!</p>
               </div>
 
               {/* Event Details */}

@@ -484,7 +484,7 @@ export function RequestsPage() {
                 <Music className="w-5 h-5 text-white" />
               </div>
               <div>
-                <h1 className="text-lg font-bold text-gray-800">{eventName}</h1>
+                <h1 className="text-base sm:text-lg font-bold text-gray-800">{eventName}</h1>
                 <p className="text-xs text-gray-600">Request your favorite tracks</p>
               </div>
             </div>
@@ -530,7 +530,7 @@ export function RequestsPage() {
               <CardContent className="pt-6 pb-6">
                 {!showQuickLogin ? (
                   <div className="text-center">
-                    <h3 className="text-xl font-bold text-white mb-2">
+                    <h3 className="text-lg sm:text-xl font-bold text-white mb-2">
                       🎵 Welcome to {eventName}!
                     </h3>
                     <p className="text-white/90 mb-4">
@@ -654,8 +654,8 @@ export function RequestsPage() {
       {/* Request Form */}
           <section>
             <div className="flex items-center gap-2 mb-4">
-              <Music className="w-6 h-6 text-purple-600" />
-              <h2 className="text-2xl font-bold text-gray-800">Request a Song</h2>
+              <Music className="w-5 h-5 sm:w-6 sm:h-6 text-purple-600" />
+              <h2 className="text-xl sm:text-2xl font-bold text-gray-800">Request a Song</h2>
         </div>
 
             <Card className="backdrop-blur-xl bg-white/40 border-white/40 shadow-2xl">

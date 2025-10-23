@@ -70,7 +70,7 @@ export function AuthPage() {
           <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-purple-500 to-blue-500 rounded-3xl mb-4 shadow-2xl">
             <Music className="w-10 h-10 text-white" />
           </div>
-          <h1 className="text-4xl font-bold font-display text-gradient">
+          <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold font-display text-gradient">
             {t('auth', 'title', language)}
           </h1>
           <p className="text-gray-700 mt-2 font-medium">{t('auth', 'subtitle', language)}</p>
@@ -79,7 +79,7 @@ export function AuthPage() {
         {/* Auth Card */}
         <Card className="backdrop-blur-xl bg-white/40 border-white/40 shadow-2xl">
           <CardHeader>
-            <CardTitle className="text-2xl font-display text-gray-800">
+            <CardTitle className="text-xl sm:text-2xl font-display text-gray-800">
               {sentCode ? t('auth', 'enterCode', language) : t('auth', 'welcome', language)}
             </CardTitle>
             <CardDescription className="text-gray-600">

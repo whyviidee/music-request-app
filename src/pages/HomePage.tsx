@@ -212,8 +212,8 @@ export function HomePage() {
                 <Music className="w-6 h-6 text-white" />
               </div>
               <div>
-                <h1 className="text-2xl font-bold text-gray-800">{t('home', 'title', language)}</h1>
-                <p className="text-xs text-gray-600">{t('home', 'subtitle', language)}</p>
+                <h1 className="text-lg sm:text-xl md:text-2xl font-bold text-gray-800">{t('home', 'title', language)}</h1>
+                <p className="text-xs sm:text-sm text-gray-600">{t('home', 'subtitle', language)}</p>
               </div>
             </div>
             <div className="flex items-center gap-1 sm:gap-2">
