@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { db } from '@/lib/instant'
 import { Button } from '@/components/ui/button'
@@ -54,6 +54,93 @@ export function RequestsPage() {
   const userRecord = ((userData as any)?.users?.[0] || null) as any
   const userRoles = userRecord?.roles || [userRecord?.role] || []
   const isDJOrAdmin = userRoles.includes('dj') || userRoles.includes('admin')
+  
+  // 🎵 Submit Request Function (using useCallback to avoid dependency issues)
+  const submitRequest = useCallback(async (title: string, artistName: string, noteText: string) => {
+    if (!user || !eventId) return { success: false, error: 'Missing user or event' }
+    
+    setIsSubmitting(true)
+    try {
+      const now = new Date().toISOString()
+      const requestId = id()
+      
+      // Create request in InstantDB
+      await db.transact([
+        (db.tx as any).requests[requestId].update({
+          user_id: user.id,
+          event_id: eventId,
+          input_title: title,
+          input_artist: artistName,
+          note: noteText || null,
+          title: title,
+          artist: artistName,
+          status: 'pending',
+          metadata_status: 'none',
+          bpm_source: 'unknown',
+          bpm_confidence: 'low',
+          bpm_flags: [],
+          external_ids: {},
+          vote_count: 1,
+          created_at: now,
+          updated_at: now,
+        }),
+      ])
+
+      // Reset form
+      setSongTitle('')
+      setArtist('')
+      setNote('')
+      setIsSubmitting(false)
+
+      // Fetch metadata in the background
+      fetchSongMetadata(title, artistName, { requestId }).then(result => {
+        if (result.success) {
+          console.log('✅ Metadata fetched successfully')
+        } else {
+          console.warn('⚠️ Metadata not found:', result.error)
+        }
+      }).catch(err => {
+        console.error('❌ Metadata fetch error:', err)
+      })
+      
+      return { success: true }
+    } catch (error) {
+      console.error('Failed to submit request:', error)
+      setIsSubmitting(false)
+      return { success: false, error }
+    }
+  }, [user, eventId])
+  
+  // 🎵 AUTO-SUBMIT: Check for pending request after login
+  useEffect(() => {
+    if (user && eventId && !isSubmitting) {
+      const pendingRequestData = sessionStorage.getItem('pendingRequest')
+      if (pendingRequestData) {
+        try {
+          const pending = JSON.parse(pendingRequestData)
+          
+          // Verify it's for the same event
+          if (pending.eventId === eventId) {
+            // Submit automatically
+            submitRequest(pending.songTitle, pending.artist, pending.note).then(result => {
+              if (result.success) {
+                sessionStorage.removeItem('pendingRequest')
+                alert('✅ Your song request has been submitted!')
+              } else {
+                console.error('Failed to submit pending request')
+              }
+            })
+          } else {
+            // Different event, clear old pending request
+            sessionStorage.removeItem('pendingRequest')
+          }
+        } catch (error) {
+          console.error('Error processing pending request:', error)
+          sessionStorage.removeItem('pendingRequest')
+        }
+      }
+    }
+  }, [user, eventId, isSubmitting, submitRequest])
 
   // 🔒 Event Access Logic - Now accepts CODE from URL
   useEffect(() => {
@@ -212,11 +299,14 @@ export function RequestsPage() {
 
     try {
       await db.auth.signInWithMagicCode({ email: loginEmail, code: loginCode })
-      // After login, user will be authenticated and can make requests
+      
+      // Close quick login
       setShowQuickLogin(false)
       setSentLoginCode(false)
       setLoginEmail('')
       setLoginCode('')
+      
+      // The useEffect will automatically detect the user and submit the pending request
     } catch (err: any) {
       setLoginError(err.message || 'Invalid code')
     } finally {
@@ -224,65 +314,29 @@ export function RequestsPage() {
     }
   }
 
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     
-    // 🆕 If no user, show quick login instead
+    // 🆕 If no user, save data and show quick login
     if (!user) {
+      // Save pending request data to sessionStorage
+      sessionStorage.setItem('pendingRequest', JSON.stringify({
+        songTitle,
+        artist,
+        note,
+        eventId,
+      }))
       setShowQuickLogin(true)
       return
     }
     
     if (!canSubmit) return
 
-    setIsSubmitting(true)
-    try {
-      const now = new Date().toISOString()
-      const requestId = id()
-      
-      // Create request in InstantDB
-      await db.transact([
-        (db.tx as any).requests[requestId].update({
-          user_id: user.id,
-          event_id: eventId, // Use actual event ID
-          input_title: songTitle,
-          input_artist: artist,
-          note: note || null,
-          title: songTitle,
-          artist: artist,
-          status: 'pending',
-          metadata_status: 'none',
-          bpm_source: 'unknown',
-          bpm_confidence: 'low',
-          bpm_flags: [],
-          external_ids: {},
-          vote_count: 1, // Own request = 1 vote automatically
-          created_at: now,
-          updated_at: now,
-        }),
-      ])
-
-      // Reset form and show success immediately
-      setSongTitle('')
-      setArtist('')
-      setNote('')
-      setIsSubmitting(false)
-
-      // Fetch metadata in the background (non-blocking)
-      fetchSongMetadata(songTitle, artist, { requestId }).then(result => {
-        if (result.success) {
-          console.log('✅ Metadata fetched successfully')
-        } else {
-          console.warn('⚠️ Metadata not found:', result.error)
-        }
-      }).catch(err => {
-        console.error('❌ Metadata fetch error:', err)
-      })
-      
-    } catch (error) {
-      console.error('Failed to submit request:', error)
+    // User is logged in, submit directly
+    const result = await submitRequest(songTitle, artist, note)
+    if (!result.success) {
       alert('Failed to submit request. Please try again.')
-      setIsSubmitting(false)
     }
   }
 
