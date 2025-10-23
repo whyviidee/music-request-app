@@ -65,18 +65,18 @@ export function EventLandingPage() {
     sessionStorage.setItem('eventCode', code?.toUpperCase() || event.access_code)
     sessionStorage.setItem('joinedViaCode', 'true')
     
-    // 🚀 ALWAYS go directly to requests page (simplified flow)
-    // Users can login inline if needed
+    // 🚀 Go directly to requests page (no login required)
+    // Users can login inline when they try to submit a request
     navigate(`/requests?code=${code?.toUpperCase() || event.access_code}`)
   }
   
-  // 🎯 AUTO-REDIRECT: If user scans QR code, skip landing page and go straight to requests
+  // 🎯 AUTO-REDIRECT: Quick redirect to requests (no login required)
   useEffect(() => {
     if (event && code) {
-      // Auto-join after a brief moment (shows event info for 1.5s, then redirects)
+      // Show event info briefly (800ms), then go to requests
       const timer = setTimeout(() => {
         handleJoinEvent()
-      }, 1500)
+      }, 800)
       
       return () => clearTimeout(timer)
     }
@@ -200,11 +200,11 @@ export function EventLandingPage() {
                 className="w-full bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white font-semibold h-14 text-lg shadow-xl"
                 style={{ transition: 'background 0.3s ease' }}
               >
-                {user ? 'Request Songs →' : 'Sign In to Request Songs →'}
+                View Song Requests →
               </Button>
 
               <p className="text-center text-sm text-gray-600 mt-4">
-                🎵 Make the DJ play your favorite tracks!
+                🎵 See what others are requesting & vote on your favorites!
               </p>
             </CardContent>
           </Card>

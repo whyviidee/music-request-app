@@ -148,7 +148,7 @@ function App() {
               />
               <Route 
                 path="/requests" 
-                element={user ? <RequestsPage /> : <Navigate to="/auth" replace />} 
+                element={<RequestsPage />} 
               />
               
               {/* Onboarding & Settings */}
