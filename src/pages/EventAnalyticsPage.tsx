@@ -31,7 +31,6 @@ export function EventAnalyticsPage() {
                 event_id: eventId,
               },
             },
-            user: {}, // Include user data
           },
         } as any)
       : null

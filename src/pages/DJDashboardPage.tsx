@@ -57,7 +57,6 @@ export function DJDashboardPage() {
                 event_id: eventId,
               },
             },
-            user: {}, // Join user data
           },
         } as any)
       : null

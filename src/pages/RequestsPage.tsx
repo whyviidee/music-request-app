@@ -132,7 +132,6 @@ export function RequestsPage() {
                 status: 'pending',
               },
             },
-            user: {}, // Include user data
           },
         } as any)
       : null
