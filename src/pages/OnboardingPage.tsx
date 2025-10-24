@@ -89,7 +89,7 @@ export function OnboardingPage() {
               <Input
                 id="name"
                 type="text"
-                placeholder="Ex: João Silva (ou apenas João)"
+                placeholder="Primeiro e último nome"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 className="theme-input"
