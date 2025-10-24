@@ -56,17 +56,17 @@ export function Modal({ isOpen, onClose, title, children, size = 'md' }: ModalPr
               className={`w-full ${sizeClasses[size]} pointer-events-auto`}
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="backdrop-blur-xl bg-white/90 border border-white/60 rounded-2xl shadow-2xl overflow-hidden">
+              <div className="backdrop-blur-xl theme-card-enhanced border theme-border rounded-2xl shadow-2xl overflow-hidden">
                 {/* Header */}
                 {title && (
-                  <div className="flex items-center justify-between px-6 py-4 border-b border-white/40">
-                    <h2 className="text-xl font-bold text-gray-800">{title}</h2>
+                  <div className="flex items-center justify-between px-6 py-4 border-b theme-border">
+                    <h2 className="text-xl font-bold theme-text-high-contrast">{title}</h2>
                     <button
                       onClick={onClose}
-                      className="p-2 hover:bg-white/60 rounded-lg transition-colors"
+                      className="p-2 hover:bg-white/60 dark:hover:bg-white/20 rounded-lg transition-colors"
                       aria-label="Close"
                     >
-                      <X className="w-5 h-5 text-gray-600" />
+                      <X className="w-5 h-5 theme-text-medium-contrast" />
                     </button>
                   </div>
                 )}
