@@ -12,6 +12,7 @@ import { createBrandedEvent, getAllBrands, isValidBrandCode, normalizeBrandCode 
 import { calculateEventTimes } from '@/lib/eventTimeUtils'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
+import Logo from '@/components/Logo'
 
 export function CreateEventPage() {
   const navigate = useNavigate()
@@ -321,7 +322,7 @@ export function CreateEventPage() {
     }}>
 
       <div className="relative z-10 min-h-screen flex items-center justify-center p-4">
-        <Card className="backdrop-blur-xl bg-white/40 border-white/40 shadow-2xl max-w-2xl w-full">
+        <Card className="backdrop-blur-xl theme-card-enhanced shadow-2xl max-w-2xl w-full">
           <CardHeader>
             <div className="flex items-center gap-4 mb-4">
               <button
@@ -330,11 +331,12 @@ export function CreateEventPage() {
               >
                 <ArrowLeft className="w-5 h-5 theme-text-medium-contrast" />
               </button>
+              <Logo size="md" onClick={() => navigate('/home')} />
               <div className="flex-1">
-                <CardTitle className="text-2xl font-bold text-gray-800">
+                <CardTitle className="text-2xl font-bold theme-text-high-contrast">
                   Create New Event
                 </CardTitle>
-                <CardDescription className="text-gray-600">
+                <CardDescription className="theme-text-medium-contrast">
                   Set up your party and generate an access code
                 </CardDescription>
               </div>
@@ -347,7 +349,7 @@ export function CreateEventPage() {
             <form onSubmit={handleSubmit} className="space-y-6">
               {/* Event Name */}
               <div className="space-y-2">
-                <label htmlFor="eventName" className="text-sm font-medium text-gray-700 flex items-center gap-2">
+                <label htmlFor="eventName" className="text-sm font-medium theme-text-medium-contrast flex items-center gap-2">
                   <Sparkles className="w-4 h-4" />
                   Event Name *
                 </label>
@@ -357,14 +359,14 @@ export function CreateEventPage() {
                   placeholder="e.g., Summer Party 2025"
                   value={eventName}
                   onChange={(e) => setEventName(e.target.value)}
-                  className="bg-white/60 border-white/60 text-gray-800"
+                  className="theme-input"
                   required
                 />
               </div>
 
               {/* Venue */}
               <div className="space-y-2">
-                <label htmlFor="venue" className="text-sm font-medium text-gray-700 flex items-center gap-2">
+                <label htmlFor="venue" className="text-sm font-medium theme-text-medium-contrast flex items-center gap-2">
                   <MapPin className="w-4 h-4" />
                   Venue *
                 </label>
@@ -374,7 +376,7 @@ export function CreateEventPage() {
                   placeholder="e.g., Club XYZ"
                   value={venue}
                   onChange={(e) => setVenue(e.target.value)}
-                  className="bg-white/60 border-white/60 text-gray-800"
+                  className="theme-input"
                   required
                 />
               </div>
