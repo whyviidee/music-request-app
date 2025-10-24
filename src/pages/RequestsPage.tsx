@@ -326,7 +326,20 @@ export function RequestsPage() {
   const filteredCommunityRequests = isEventActiveAndVisible ? communityRequests : []
   
   const pendingCount = filteredRequests.filter(r => r.status === 'pending').length
-  const canSubmit = pendingCount < 3 && songTitle.trim() && artist.trim()
+  
+  // Check for duplicate requests
+  const isDuplicateRequest = (title: string, artist: string) => {
+    const normalizedTitle = title.toLowerCase().trim()
+    const normalizedArtist = artist.toLowerCase().trim()
+    
+    return filteredRequests.some(request => 
+      request.title.toLowerCase().trim() === normalizedTitle &&
+      request.artist.toLowerCase().trim() === normalizedArtist &&
+      request.status === 'pending'
+    )
+  }
+  
+  const canSubmit = pendingCount < 3 && songTitle.trim() && artist.trim() && !isDuplicateRequest(songTitle, artist)
 
   // Debug logging removed for production
 
@@ -783,6 +796,13 @@ export function RequestsPage() {
                     </div>
                   )}
 
+                  {/* Duplicate Request Warning */}
+                  {songTitle.trim() && artist.trim() && isDuplicateRequest(songTitle, artist) && (
+                    <div className="p-3 rounded-lg bg-orange-100/80 border border-orange-200 text-orange-800 text-sm">
+                      🎵 This song is already in the queue! Please choose a different song.
+                    </div>
+                  )}
+
           {/* Submit Button */}
           <Button
             type="submit"
@@ -799,6 +819,11 @@ export function RequestsPage() {
               <>
                         <Mail className="w-4 h-4" />
                 Quick Login to Request →
+              </>
+            ) : isDuplicateRequest(songTitle, artist) ? (
+              <>
+                        <XCircle className="w-4 h-4" />
+                Song Already in Queue
               </>
             ) : (
               <>
