@@ -664,7 +664,7 @@ export function AdminDashboardPage() {
             </div>
 
             {/* Remove Roles Section */}
-            {(getUserRoles(selectedUserForActions).includes('dj') || getUserRoles(selectedUserForActions).includes('admin')) && (
+            {(getUserRoles(selectedUserForActions).includes('dj') || getUserRoles(selectedUserForActions).includes('admin')) && selectedUserForActions.email !== 'ydagot@gmail.com' && (
               <div className="space-y-3">
                 <h4 className="font-semibold theme-text-high-contrast text-lg">Remove Roles</h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -736,7 +736,7 @@ export function AdminDashboardPage() {
                   <span className="font-medium text-yellow-800 dark:text-yellow-200">Protected Admin</span>
                 </div>
                 <p className="text-sm text-yellow-700 dark:text-yellow-300 mt-1">
-                  This is the main administrator account and cannot be deleted for security reasons.
+                  This is the main administrator account. Roles and account cannot be modified for security reasons.
                 </p>
               </div>
             )}
