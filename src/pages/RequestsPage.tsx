@@ -227,12 +227,14 @@ export function RequestsPage() {
   useEffect(() => {
     if (eventByCodeData) {
       const events = (eventByCodeData as any)?.events || []
+      console.log('🔍 Events found for code:', events.length, events.map(e => ({ id: e.id, name: e.name, starts_at: e.starts_at })))
       if (events.length > 0) {
         // Sort by starts_at descending and take the most recent
         const sortedEvents = events.sort((a: any, b: any) => 
           new Date(b.starts_at).getTime() - new Date(a.starts_at).getTime()
         )
         const event = sortedEvents[0]
+        console.log('🎯 Selected event:', { id: event.id, name: event.name, starts_at: event.starts_at })
         setEventId(event.id)
         sessionStorage.setItem('eventId', event.id)
       }
@@ -296,6 +298,12 @@ export function RequestsPage() {
 
   const requests = ((data as any)?.requests || []) as Request[]
   const communityRequests = ((communityData as any)?.requests || []) as (Request & { user?: any })[]
+  
+  // Debug logging
+  console.log('🎵 Current eventId:', eventId)
+  console.log('🎵 User requests:', requests.length, requests.map(r => ({ id: r.id, title: r.title, event_id: r.event_id })))
+  console.log('🎵 Community requests:', communityRequests.length, communityRequests.map(r => ({ id: r.id, title: r.title, event_id: r.event_id })))
+  
   const pendingCount = requests.filter(r => r.status === 'pending').length
   const canSubmit = pendingCount < 3 && songTitle.trim() && artist.trim()
 
