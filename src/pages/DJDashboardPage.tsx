@@ -234,7 +234,6 @@ export function DJDashboardPage() {
       // First, check if we already have similar metadata in our database
       const existingRequest = findSimilarRequestInDatabase(request.title, request.artist)
       if (existingRequest && existingRequest.bpm) {
-        console.log('✅ Found similar request in database with BPM:', existingRequest.bpm)
         
         // Update the current request with the found BPM
         await db.transact([
@@ -429,7 +428,7 @@ export function DJDashboardPage() {
         await saveBPMToCache(request.title, request.artist, bpm, 'dj_manual')
       }
       
-      console.log('✅ BPM saved successfully:', { requestId, bpm })
+      console.log('✅ BPM saved successfully')
     } catch (error) {
       console.error('Failed to save BPM:', error)
       setErrorMessage('Failed to save BPM. Please try again.')

@@ -6,8 +6,6 @@ import { config } from '../config';
 // Obter ID da aplicação InstantDB
 const APP_ID = config.instantAppId;
 
-console.log('🔧 InstantDB App ID:', APP_ID);
-
 // Definir esquema da base de dados usando o construtor de esquemas do InstantDB
 const schema = i.schema({
   entities: {

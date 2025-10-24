@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent } from '@/components/ui/card'
 // Ícones
-import { Music, User, LogOut, Send, Clock, CheckCircle2, XCircle, Trash2, Flame, Users, Settings, Home, Mail } from 'lucide-react'
+import { Music, User, LogOut, Send, Clock, CheckCircle2, XCircle, Trash2, Flame, Users, Settings, Home, Mail, Share2, Copy } from 'lucide-react'
 // Componentes de skeleton para loading
 import { SkeletonRequestCard } from '@/components/ui/skeleton'
 // Componentes personalizados
@@ -35,6 +35,7 @@ export function RequestsPage() {
   // Estados para o formulário de pedido de música
   const [eventId, setEventId] = useState<string | null>(null)
   const [eventName, setEventName] = useState<string>('Event')
+  const [eventCode, setEventCode] = useState<string>('')
   const [songTitle, setSongTitle] = useState('')
   const [artist, setArtist] = useState('')
   const [note, setNote] = useState('')
@@ -250,7 +251,9 @@ export function RequestsPage() {
 
   useEffect(() => {
     if ((eventData as any)?.events?.length > 0) {
-      setEventName((eventData as any).events[0].name)
+      const event = (eventData as any).events[0]
+      setEventName(event.name)
+      setEventCode(event.access_code)
     }
   }, [eventData])
 
@@ -360,6 +363,42 @@ export function RequestsPage() {
   const handleLogout = async () => {
     await db.auth.signOut()
     navigate('/auth')
+  }
+
+  const handleShareEvent = async () => {
+    const shareData = {
+      title: `${eventName} - Music Request App`,
+      text: `Join the party! Use code: ${eventCode}`,
+      url: window.location.origin + `/join?code=${eventCode}`
+    }
+
+    try {
+      if (navigator.share && navigator.canShare(shareData)) {
+        await navigator.share(shareData)
+      } else {
+        // Fallback: copy to clipboard
+        await navigator.clipboard.writeText(`${shareData.text}\n${shareData.url}`)
+        alert('Event code copied to clipboard!')
+      }
+    } catch (error) {
+      console.error('Error sharing:', error)
+      // Fallback: copy to clipboard
+      try {
+        await navigator.clipboard.writeText(`${shareData.text}\n${shareData.url}`)
+        alert('Event code copied to clipboard!')
+      } catch (clipboardError) {
+        console.error('Clipboard error:', clipboardError)
+      }
+    }
+  }
+
+  const copyEventCode = async () => {
+    try {
+      await navigator.clipboard.writeText(eventCode)
+      alert('Event code copied to clipboard!')
+    } catch (error) {
+      console.error('Error copying code:', error)
+    }
   }
 
   const handleDeleteRequest = async (requestId: string) => {
@@ -497,11 +536,33 @@ export function RequestsPage() {
               <div>
                 <h1 className="text-lg sm:text-xl md:text-2xl font-bold theme-text-high-contrast">{eventName}</h1>
                 <p className="text-xs sm:text-sm theme-text-medium-contrast">Request your favorite tracks</p>
+                {eventCode && (
+                  <div className="flex items-center gap-2 mt-1">
+                    <span className="text-xs theme-text-low-contrast">Code:</span>
+                    <button
+                      onClick={copyEventCode}
+                      className="text-xs font-mono bg-white/20 px-2 py-1 rounded theme-text-high-contrast hover:bg-white/30 transition-colors flex items-center gap-1"
+                      title="Click to copy"
+                    >
+                      {eventCode}
+                      <Copy className="w-3 h-3" />
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
             <div className="flex items-center gap-1 sm:gap-2">
               <ThemeToggle />
               <LanguageSwitcher />
+              {eventCode && (
+                <button
+                  onClick={handleShareEvent}
+                  className="p-2 hover:bg-white/40 rounded-lg transition-colors touch-manipulation min-h-[44px] min-w-[44px] flex items-center justify-center"
+                  title="Share Event"
+                >
+                  <Share2 className="w-5 h-5 theme-text-medium-contrast" />
+                </button>
+              )}
               {user && (
                 <>
                   <NotificationCenter userId={user.id} />

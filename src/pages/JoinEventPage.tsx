@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { db } from '@/lib/instant'
 import { Button } from '@/components/ui/button'
@@ -19,6 +19,44 @@ export function JoinEventPage() {
   const [code, setCode] = useState('')
   const [error, setError] = useState('')
   const [showQRScanner, setShowQRScanner] = useState(false)
+  const [isCheckingSavedCode, setIsCheckingSavedCode] = useState(true)
+
+  // Helper functions for localStorage
+  const getSavedEventCode = () => {
+    if (!user?.id) return null
+    const saved = localStorage.getItem(`eventCode_${user.id}`)
+    return saved ? JSON.parse(saved) : null
+  }
+
+  const saveEventCode = (eventCode: string) => {
+    if (!user?.id) return
+    const eventData = {
+      code: eventCode,
+      timestamp: new Date().toISOString(),
+      userId: user.id
+    }
+    localStorage.setItem(`eventCode_${user.id}`, JSON.stringify(eventData))
+  }
+
+  const clearSavedEventCode = () => {
+    if (!user?.id) return
+    localStorage.removeItem(`eventCode_${user.id}`)
+  }
+
+  // Check for saved event code on component mount
+  useEffect(() => {
+    if (user?.id) {
+      const savedEventData = getSavedEventCode()
+      if (savedEventData && savedEventData.code) {
+        // Auto-redirect to the saved event
+        sessionStorage.setItem('eventCode', savedEventData.code)
+        sessionStorage.setItem('joinedViaCode', 'true')
+        navigate(`/requests?code=${savedEventData.code}`)
+        return
+      }
+    }
+    setIsCheckingSavedCode(false)
+  }, [user?.id, navigate])
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -38,12 +76,18 @@ export function JoinEventPage() {
     sessionStorage.setItem('eventCode', normalizedCode)
     sessionStorage.setItem('joinedViaCode', 'true')
     
+    // Save the event code for future use (if user is logged in)
+    if (user?.id) {
+      saveEventCode(normalizedCode)
+    }
+    
     // Go directly to requests page (skip intermediate page)
     navigate(`/requests?code=${normalizedCode}`)
   }
 
   const handleLogout = async () => {
     sessionStorage.clear()
+    clearSavedEventCode() // Clear saved event code on logout
     await db.auth.signOut()
     navigate('/auth')
   }
@@ -58,12 +102,19 @@ export function JoinEventPage() {
       eventCode = parts[parts.length - 1]
     }
     
+    const normalizedCode = eventCode.toUpperCase()
+    
     // Store the event code for validation in requests page
-    sessionStorage.setItem('eventCode', eventCode.toUpperCase())
+    sessionStorage.setItem('eventCode', normalizedCode)
     sessionStorage.setItem('joinedViaCode', 'true')
     
+    // Save the event code for future use (if user is logged in)
+    if (user?.id) {
+      saveEventCode(normalizedCode)
+    }
+    
     // Go directly to requests page (skip intermediate page)
-    navigate(`/requests?code=${eventCode.toUpperCase()}`)
+    navigate(`/requests?code=${normalizedCode}`)
   }
 
   return (
@@ -99,8 +150,17 @@ export function JoinEventPage() {
           </div>
         </header>
 
-        {/* Main Content */}
-        <main className="max-w-7xl mx-auto px-4 py-8 flex items-center justify-center min-h-[calc(100vh-80px)]">
+        {/* Loading State */}
+        {isCheckingSavedCode ? (
+          <main className="max-w-7xl mx-auto px-4 py-8 flex items-center justify-center min-h-[calc(100vh-80px)]">
+            <div className="text-center">
+              <div className="w-16 h-16 border-4 border-purple-500 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+              <p className="theme-text-medium-contrast font-medium">Checking saved event...</p>
+            </div>
+          </main>
+        ) : (
+          /* Main Content */
+          <main className="max-w-7xl mx-auto px-4 py-8 flex items-center justify-center min-h-[calc(100vh-80px)]">
           <div className="w-full max-w-md">
             {/* Logo */}
             <div className="text-center mb-8">
@@ -202,6 +262,7 @@ export function JoinEventPage() {
             </div>
           </div>
         </main>
+        )}
       </div>
 
       {/* QR Scanner Modal */}
