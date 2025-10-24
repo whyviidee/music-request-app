@@ -139,13 +139,28 @@ export function CreateEventPage() {
       let eventId: string
 
       if (isBranded && brandCode) {
-        // Create branded event
+        // Create branded event with unique access code
         const normalizedBrandCode = normalizeBrandCode(brandCode)
+        
+        // First, deactivate all previous events for this brand
+        const previousEvents = ((brandData as any)?.events || []).filter((e: any) => 
+          e.brand_code === normalizedBrandCode && e.is_active
+        )
+        
+        if (previousEvents.length > 0) {
+          console.log('🔄 Deactivating', previousEvents.length, 'previous events for brand:', normalizedBrandCode)
+          await db.transact(
+            previousEvents.map((event: any) => 
+              (db.tx as any).events[event.id].update({ is_active: false })
+            )
+          )
+        }
+        
         eventId = await createBrandedEvent({
           dj_id: user?.id || '',
           name: eventName,
           venue: venue,
-          access_code: accessCode,
+          access_code: accessCode, // This should be unique due to our validation
           qr_slug: accessCode,
           starts_at: startsAt,
           ends_at: endsAt,

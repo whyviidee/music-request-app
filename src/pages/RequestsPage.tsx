@@ -24,6 +24,7 @@ import { isIntelligentDuplicate } from '@/services/songMatchingService'
 // Contextos e utilitários
 import { useLanguage } from '@/contexts/LanguageContext'
 import { t } from '@/lib/i18n'
+import { getUserDisplayName } from '@/lib/userUtils'
 
 // Componente principal da página de pedidos de música
 export function RequestsPage() {

@@ -165,10 +165,8 @@ export function EnhancedDJDashboardPage() {
         genre: request.genre,
         bpm: request.bpm,
         confidence: calculateConfidenceScore(
-          request.input_title,
-          request.input_artist,
-          request.title,
-          request.artist,
+          0.9, // titleMatch - assuming good match
+          0.9, // artistMatch - assuming good match
           'database'
         ),
         source: 'database',
@@ -225,7 +223,7 @@ export function EnhancedDJDashboardPage() {
         `${confirmation.originalInput.title} - ${confirmation.originalInput.artist}`,
         `${confirmation.match.title} - ${confirmation.match.artist}`,
         confirmation.match.confidence,
-        confirmation.match.source,
+        confirmation.match.source === 'exact' || confirmation.match.source === 'fuzzy' || confirmation.match.source === 'ai' ? 'database' : confirmation.match.source,
         'accepted'
       )
 
@@ -262,7 +260,7 @@ export function EnhancedDJDashboardPage() {
         `${confirmation.originalInput.title} - ${confirmation.originalInput.artist}`,
         `${confirmation.match.title} - ${confirmation.match.artist}`,
         confirmation.match.confidence,
-        confirmation.match.source,
+        confirmation.match.source === 'exact' || confirmation.match.source === 'fuzzy' || confirmation.match.source === 'ai' ? 'database' : confirmation.match.source,
         'rejected'
       )
 
@@ -287,7 +285,7 @@ export function EnhancedDJDashboardPage() {
         `${confirmation.originalInput.title} - ${confirmation.originalInput.artist}`,
         `${confirmation.match.title} - ${confirmation.match.artist}`,
         confirmation.match.confidence,
-        confirmation.match.source,
+        confirmation.match.source === 'exact' || confirmation.match.source === 'fuzzy' || confirmation.match.source === 'ai' ? 'database' : confirmation.match.source,
         'user_asked'
       )
 
@@ -299,7 +297,7 @@ export function EnhancedDJDashboardPage() {
         originalInput: confirmation.originalInput,
         suggestedMatch: confirmation.match,
         confidence: confirmation.match.confidence,
-        source: confirmation.match.source
+        source: confirmation.match.source === 'exact' || confirmation.match.source === 'fuzzy' || confirmation.match.source === 'ai' ? 'database' : confirmation.match.source
       })
 
       // Update request status

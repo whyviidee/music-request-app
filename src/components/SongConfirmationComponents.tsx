@@ -11,7 +11,7 @@ import {
   TrendingUp, Info, Sparkles
 } from 'lucide-react'
 import type { SongMatch } from '@/services/songMatchingService'
-import { getConfidenceLevel } from '@/services/songMatchingService'
+import { getConfidenceLevel, getConfidenceLevelProperties } from '@/services/songMatchingService'
 
 export interface SongConfirmationCardProps {
   match: SongMatch
@@ -43,6 +43,7 @@ export function SongConfirmationCard({
 }: SongConfirmationCardProps) {
   const [isPreviewing, setIsPreviewing] = useState(false)
   const confidenceLevel = getConfidenceLevel(match.confidence)
+  const confidenceProps = getConfidenceLevelProperties(confidenceLevel)
 
   const handlePreview = () => {
     setIsPreviewing(true)
@@ -69,8 +70,8 @@ export function SongConfirmationCard({
               {match.artist}
             </p>
             <div className="flex items-center gap-2 mt-1">
-              <span className={`text-xs font-medium ${confidenceLevel.color}`}>
-                {confidenceLevel.icon} {Math.round(match.confidence)}%
+              <span className={`text-xs font-medium ${confidenceProps.color}`}>
+                {confidenceProps.icon} {Math.round(match.confidence)}%
               </span>
               <span className="text-xs text-gray-500">
                 {match.source}
@@ -150,8 +151,8 @@ export function SongConfirmationCard({
 
               {/* Confidence Score */}
               <div className="flex-shrink-0">
-                <div className={`px-3 py-1 rounded-full text-sm font-bold ${confidenceLevel.color} bg-gray-50`}>
-                  {confidenceLevel.icon} {Math.round(match.confidence)}%
+                <div className={`px-3 py-1 rounded-full text-sm font-bold ${confidenceProps.color} bg-gray-50`}>
+                  {confidenceProps.icon} {Math.round(match.confidence)}%
                 </div>
                 <p className="text-xs text-gray-500 mt-1 text-center">
                   {match.source}
@@ -376,7 +377,7 @@ export function BatchConfirmationModal({
                 </div>
                 
                 <div className="flex-shrink-0 text-right">
-                  <div className={`text-sm font-bold ${getConfidenceLevel(confirmation.match.confidence).color}`}>
+                  <div className={`text-sm font-bold ${getConfidenceLevelProperties(getConfidenceLevel(confirmation.match.confidence)).color}`}>
                     {Math.round(confirmation.match.confidence)}%
                   </div>
                   <div className="text-xs text-gray-500">

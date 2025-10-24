@@ -14,6 +14,23 @@ interface SongMatchRequest {
   }>;
 }
 
+export interface SongMatch {
+  id?: string;
+  title: string;
+  artist: string;
+  confidence: number;
+  source: 'exact' | 'fuzzy' | 'ai' | 'spotify' | 'openai' | 'database';
+  requestCount: number;
+  originalTitle?: string;
+  originalArtist?: string;
+  albumArt?: string;
+  year?: number;
+  bpm?: number;
+  genre?: string;
+  album?: string;
+  spotifyUrl?: string;
+}
+
 interface SongMatchResponse {
   isDuplicate: boolean;
   confidence: number;
@@ -146,8 +163,8 @@ Respond with JSON only, no additional text.`;
  * Enhanced duplicate check that uses AI for intelligent matching
  */
 export async function isIntelligentDuplicate(
-  title: string, 
-  artist: string, 
+  title: string,
+  artist: string,
   note: string, 
   existingRequests: Array<{ title: string; artist: string; status: string }>
 ): Promise<{ isDuplicate: boolean; confidence: number; matchedSong?: any; reasoning: string }> {
@@ -185,4 +202,103 @@ export async function isIntelligentDuplicate(
   });
   
   return aiResult;
+}
+
+/**
+ * Calculate confidence score based on match quality
+ */
+export function calculateConfidenceScore(
+  titleMatch: number,
+  artistMatch: number,
+  source: 'exact' | 'fuzzy' | 'ai' | 'spotify' | 'openai' | 'database'
+): number {
+  const baseScore = (titleMatch + artistMatch) / 2;
+  
+  // Adjust based on source reliability
+  const sourceMultiplier = {
+    exact: 1.0,
+    fuzzy: 0.8,
+    ai: 0.9,
+    spotify: 0.95,
+    openai: 0.9,
+    database: 0.85
+  };
+  
+  return Math.min(baseScore * sourceMultiplier[source], 1.0);
+}
+
+/**
+ * Generate suggestions based on confidence score
+ */
+export function generateSuggestions(
+  confidence: number,
+  source: 'exact' | 'fuzzy' | 'ai' | 'spotify' | 'openai' | 'database',
+  requestCount: number
+): string[] {
+  const suggestions: string[] = [];
+  
+  if (confidence > 0.9) {
+    suggestions.push('High confidence match');
+  } else if (confidence > 0.7) {
+    suggestions.push('Good match with minor differences');
+  } else if (confidence > 0.5) {
+    suggestions.push('Possible match, review carefully');
+  } else {
+    suggestions.push('Low confidence, likely different song');
+  }
+  
+  if (requestCount > 1) {
+    suggestions.push(`Requested ${requestCount} times`);
+  }
+  
+  return suggestions;
+}
+
+/**
+ * Format confidence score for display
+ */
+export function formatConfidenceScore(confidence: number): string {
+  const percentage = Math.round(confidence * 100);
+  
+  if (percentage >= 90) return `${percentage}% (Excellent)`;
+  if (percentage >= 70) return `${percentage}% (Good)`;
+  if (percentage >= 50) return `${percentage}% (Fair)`;
+  return `${percentage}% (Poor)`;
+}
+
+/**
+ * Get confidence level category
+ */
+export function getConfidenceLevel(confidence: number): 'high' | 'medium' | 'low' {
+  if (confidence >= 0.8) return 'high';
+  if (confidence >= 0.5) return 'medium';
+  return 'low';
+}
+
+/**
+ * Get confidence level properties for UI display
+ */
+export function getConfidenceLevelProperties(level: 'high' | 'medium' | 'low') {
+  const properties = {
+    high: {
+      color: 'text-green-600',
+      bgColor: 'bg-green-100',
+      icon: '✅',
+      label: 'High Confidence'
+    },
+    medium: {
+      color: 'text-yellow-600',
+      bgColor: 'bg-yellow-100',
+      icon: '⚠️',
+      label: 'Medium Confidence'
+    },
+    low: {
+      color: 'text-red-600',
+      bgColor: 'bg-red-100',
+      icon: '❌',
+      label: 'Low Confidence'
+    }
+  };
+  
+  return properties[level];
 }
