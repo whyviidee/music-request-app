@@ -26,6 +26,10 @@ export function EventLandingPage() {
                 access_code: code.toUpperCase(),
                 is_active: true,
               },
+              orderBy: {
+                starts_at: 'desc' // Get the most recent event for this access code
+              },
+              limit: 1 // Only get one event
             },
           },
         } as any)

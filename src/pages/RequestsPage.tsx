@@ -217,6 +217,10 @@ export function RequestsPage() {
                 access_code: codeFromUrl.toUpperCase(),
                 is_active: true,
               },
+              orderBy: {
+                starts_at: 'desc' // Get the most recent event for this access code
+              },
+              limit: 1 // Only get one event
             },
           },
         } as any)
