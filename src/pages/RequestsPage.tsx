@@ -16,7 +16,7 @@ import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import Logo from '@/components/Logo'
 // Tipos e serviços
-import type { Request } from '@/types'
+import type { Request, Event } from '@/types'
 import { id } from '@instantdb/react'
 import { fetchSongMetadata } from '@/services/metadataService'
 import { toggleVote, useHasVoted } from '@/services/votingService'
@@ -227,14 +227,12 @@ export function RequestsPage() {
   useEffect(() => {
     if (eventByCodeData) {
       const events = (eventByCodeData as any)?.events || []
-      console.log('🔍 Events found for code:', events.length, events.map(e => ({ id: e.id, name: e.name, starts_at: e.starts_at })))
       if (events.length > 0) {
         // Sort by starts_at descending and take the most recent
         const sortedEvents = events.sort((a: any, b: any) => 
           new Date(b.starts_at).getTime() - new Date(a.starts_at).getTime()
         )
         const event = sortedEvents[0]
-        console.log('🎯 Selected event:', { id: event.id, name: event.name, starts_at: event.starts_at })
         setEventId(event.id)
         sessionStorage.setItem('eventId', event.id)
       }
@@ -264,7 +262,7 @@ export function RequestsPage() {
     }
   }, [eventData])
 
-  // Query user's requests from InstantDB (only for THIS event)
+  // Query user's requests from InstantDB (only for THIS active event)
   const { data, isLoading: isLoadingRequests } = db.useQuery(
     user?.id && eventId
       ? ({
@@ -276,19 +274,37 @@ export function RequestsPage() {
               },
             },
           },
+          events: {
+            $: {
+              where: {
+                id: eventId,
+                is_active: true,
+                is_visible: { $ne: false }, // Show if undefined/null (default visible) or true
+              },
+            },
+          },
         } as any)
       : null
   )
 
-  // Query ALL pending requests for this event (community view)
+  // Query ALL pending requests for this event (community view) - only if event is active and visible
   const { data: communityData, isLoading: isLoadingCommunity } = db.useQuery(
     eventId
       ? ({
-    requests: {
-      $: {
-        where: {
-          event_id: eventId,
+          requests: {
+            $: {
+              where: {
+                event_id: eventId,
                 status: 'pending',
+              },
+            },
+          },
+          events: {
+            $: {
+              where: {
+                id: eventId,
+                is_active: true,
+                is_visible: { $ne: false }, // Show if undefined/null (default visible) or true
               },
             },
           },
@@ -299,12 +315,17 @@ export function RequestsPage() {
   const requests = ((data as any)?.requests || []) as Request[]
   const communityRequests = ((communityData as any)?.requests || []) as (Request & { user?: any })[]
   
-  // Debug logging
-  console.log('🎵 Current eventId:', eventId)
-  console.log('🎵 User requests:', requests.length, requests.map(r => ({ id: r.id, title: r.title, event_id: r.event_id })))
-  console.log('🎵 Community requests:', communityRequests.length, communityRequests.map(r => ({ id: r.id, title: r.title, event_id: r.event_id })))
+  // Check if the current event is active and visible
+  const dataEvents = (data as any)?.events || []
+  const communityEvents = (communityData as any)?.events || []
+  const currentEvent = (dataEvents[0] || communityEvents[0]) as Event | null
+  const isEventActiveAndVisible = currentEvent ? (currentEvent.is_active === true && currentEvent.is_visible !== false) : false
   
-  const pendingCount = requests.filter(r => r.status === 'pending').length
+  // Only show requests if the event is active and visible
+  const filteredRequests = isEventActiveAndVisible ? requests : []
+  const filteredCommunityRequests = isEventActiveAndVisible ? communityRequests : []
+  
+  const pendingCount = filteredRequests.filter(r => r.status === 'pending').length
   const canSubmit = pendingCount < 3 && songTitle.trim() && artist.trim()
 
   // Debug logging removed for production
@@ -809,13 +830,13 @@ export function RequestsPage() {
                 >
                   <User className="w-5 h-5" />
                   My Requests
-                  {requests.length > 0 && (
+                  {filteredRequests.length > 0 && (
                     <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${
                       activeTab === 'my-requests'
                         ? 'bg-white/30 text-white'
                         : 'bg-purple-100 text-purple-700'
                     }`}>
-                      {requests.length}
+                      {filteredRequests.length}
                     </span>
                   )}
                 </button>
@@ -829,13 +850,13 @@ export function RequestsPage() {
                 >
                   <Users className="w-5 h-5" />
                   Community
-                  {communityRequests.length > 0 && (
+                  {filteredCommunityRequests.length > 0 && (
                     <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${
                       activeTab === 'community'
                         ? 'bg-white/30 text-white'
                         : 'bg-orange-100 text-orange-700'
                     }`}>
-                      {communityRequests.length}
+                      {filteredCommunityRequests.length}
                     </span>
                   )}
                 </button>
@@ -845,9 +866,9 @@ export function RequestsPage() {
                 <div className="flex items-center justify-center gap-2 px-6 py-3 rounded-lg font-semibold bg-gradient-to-r from-purple-500 to-blue-500 text-white shadow-lg">
                   <Users className="w-5 h-5" />
                   Community Requests
-                  {communityRequests.length > 0 && (
+                  {filteredCommunityRequests.length > 0 && (
                     <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-white/30 text-white">
-                      {communityRequests.length}
+                      {filteredCommunityRequests.length}
                     </span>
                   )}
                 </div>
@@ -858,7 +879,7 @@ export function RequestsPage() {
             {user && activeTab === 'my-requests' && (
         <div>
 
-            {requests.length === 0 ? (
+            {filteredRequests.length === 0 ? (
               <Card className="backdrop-blur-xl theme-card-enhanced shadow-2xl">
                 <CardContent className="pt-6 pb-6 text-center">
                   <Music className="w-12 h-12 theme-text-low-contrast mx-auto mb-3" />
@@ -868,7 +889,7 @@ export function RequestsPage() {
               </Card>
             ) : (
               <div className="space-y-3">
-                {requests.map((request) => (
+                {filteredRequests.map((request) => (
                   <Card key={request.id} className="backdrop-blur-xl theme-card-enhanced shadow-lg">
                     <CardContent className="pt-4 pb-4">
                       <div className="flex items-start justify-between gap-3">
@@ -944,7 +965,7 @@ export function RequestsPage() {
                 <SkeletonRequestCard />
                 <SkeletonRequestCard />
               </div>
-            ) : communityRequests.length === 0 ? (
+            ) : filteredCommunityRequests.length === 0 ? (
               <Card className="backdrop-blur-xl theme-card-enhanced shadow-2xl">
                 <CardContent className="pt-6 pb-6 text-center">
                   <Music className="w-12 h-12 theme-text-low-contrast mx-auto mb-3" />
@@ -954,7 +975,7 @@ export function RequestsPage() {
               </Card>
         ) : (
           <div className="space-y-3">
-                {communityRequests
+                {filteredCommunityRequests
                   .sort((a, b) => b.vote_count - a.vote_count) // Sort by votes (most voted first)
                   .map((request) => (
                     <CommunityRequestCard
