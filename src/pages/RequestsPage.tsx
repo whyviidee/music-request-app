@@ -44,7 +44,7 @@ export function RequestsPage() {
   
   // Estados para controlar as abas (meus pedidos vs comunidade)
   const [activeTab, setActiveTab] = useState<'my-requests' | 'community'>('my-requests')
-  const [isValidatingAccess, setIsValidatingAccess] = useState(true)
+  const [isValidatingAccess, setIsValidatingAccess] = useState(false)
   
   // Estados para o sistema de login rápido inline
   const [showQuickLogin, setShowQuickLogin] = useState(false)
@@ -468,55 +468,17 @@ export function RequestsPage() {
     return date.toLocaleDateString()
   }
 
-  // Show loading screen while validating access
+  // Show minimal loading screen while validating access
   if (isValidatingAccess || !eventId) {
     return (
-      <div className="min-h-screen relative overflow-hidden" style={{
+      <div className="min-h-screen relative overflow-hidden flex items-center justify-center" style={{
         background: 'var(--gradient-primary)'
       }}>
-
-        {/* Header Skeleton */}
-        <header className="relative z-10 max-w-4xl mx-auto px-4 py-6">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 bg-gray-200/60 rounded-2xl animate-pulse" />
-              <div>
-                <div className="w-32 h-6 bg-gray-200/60 rounded animate-pulse mb-2" />
-                <div className="w-24 h-4 bg-gray-200/60 rounded animate-pulse" />
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 bg-gray-200/60 rounded-lg animate-pulse" />
-              <div className="w-8 h-8 bg-gray-200/60 rounded-lg animate-pulse" />
-              <div className="w-8 h-8 bg-gray-200/60 rounded-lg animate-pulse" />
-            </div>
-          </div>
-        </header>
-
-        {/* Main Content Skeleton */}
-        <main className="relative z-10 max-w-4xl mx-auto px-4 pb-8">
-          {/* Form Skeleton */}
-          <div className="mb-8">
-            <div className="backdrop-blur-xl bg-white/40 border-white/40 shadow-lg rounded-xl p-6">
-              <div className="space-y-4">
-                <div className="w-48 h-6 bg-gray-200/60 rounded animate-pulse" />
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="w-full h-12 bg-gray-200/60 rounded-lg animate-pulse" />
-                  <div className="w-full h-12 bg-gray-200/60 rounded-lg animate-pulse" />
-                </div>
-                <div className="w-full h-12 bg-gray-200/60 rounded-lg animate-pulse" />
-                <div className="w-32 h-10 bg-gray-200/60 rounded-lg animate-pulse" />
-              </div>
-            </div>
-          </div>
-
-          {/* Requests List Skeleton */}
-          <div className="space-y-4">
-            <SkeletonRequestCard />
-            <SkeletonRequestCard />
-            <SkeletonRequestCard />
-          </div>
-        </main>
+        <div className="text-center space-y-4">
+          <Logo size="lg" />
+          <div className="w-8 h-8 border-2 border-white border-t-transparent rounded-full animate-spin mx-auto" />
+          <p className="theme-text-medium-contrast font-medium">Loading event...</p>
+        </div>
       </div>
     )
   }
