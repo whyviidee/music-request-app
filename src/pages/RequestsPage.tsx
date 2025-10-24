@@ -334,6 +334,15 @@ export function RequestsPage() {
   
   const pendingCount = filteredRequests.filter(r => r.status === 'pending').length
   
+  // Accept AI correction and update form fields
+  const acceptAICorrection = useCallback(() => {
+    if (duplicateCheckResult?.matchedSong) {
+      setSongTitle(duplicateCheckResult.matchedSong.title);
+      setArtist(duplicateCheckResult.matchedSong.artist);
+      setDuplicateCheckResult(null); // Clear the duplicate warning
+    }
+  }, [duplicateCheckResult]);
+
   // Check for intelligent duplicates using AI
   const checkIntelligentDuplicate = useCallback(async () => {
     if (!songTitle.trim() || !artist.trim() || filteredRequests.length === 0) {
@@ -386,7 +395,8 @@ export function RequestsPage() {
   }
   
   const canSubmit = pendingCount < 3 && songTitle.trim() && artist.trim() && 
-    !(duplicateCheckResult?.isDuplicate && duplicateCheckResult.confidence > 0.7)
+    !(duplicateCheckResult?.isDuplicate && duplicateCheckResult.confidence > 0.7) &&
+    !isCheckingDuplicate
 
   // Debug logging removed for production
 
@@ -851,13 +861,70 @@ export function RequestsPage() {
                         <div className="p-3 rounded-lg bg-orange-100/80 border border-orange-200 text-orange-800 text-sm">
                           <div className="flex items-start gap-2">
                             <span className="text-orange-600">🎵</span>
-                            <div>
+                            <div className="flex-1">
                               <div className="font-medium">This song is already in the queue!</div>
                               <div className="text-xs mt-1 opacity-80">
                                 Matched: "{duplicateCheckResult.matchedSong?.title}" by "{duplicateCheckResult.matchedSong?.artist}"
                               </div>
                               <div className="text-xs mt-1 opacity-70">
                                 Confidence: {Math.round(duplicateCheckResult.confidence * 100)}% • {duplicateCheckResult.reasoning}
+                              </div>
+                              
+                              {/* Accept Correction Button */}
+                              {duplicateCheckResult.matchedSong && (
+                                <div className="mt-3 flex gap-2">
+                                  <Button
+                                    onClick={acceptAICorrection}
+                                    size="sm"
+                                    className="bg-green-600 hover:bg-green-700 text-white text-xs px-3 py-1 h-auto"
+                                  >
+                                    ✅ Accept Correction
+                                  </Button>
+                                  <Button
+                                    onClick={() => setDuplicateCheckResult(null)}
+                                    size="sm"
+                                    variant="outline"
+                                    className="text-xs px-3 py-1 h-auto border-orange-300 text-orange-700 hover:bg-orange-50"
+                                  >
+                                    ✏️ Keep My Version
+                                  </Button>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                      
+                      {/* AI suggestion for corrections (not duplicates) */}
+                      {duplicateCheckResult?.isDuplicate === false && duplicateCheckResult.confidence > 0.5 && duplicateCheckResult.matchedSong && (
+                        <div className="p-3 rounded-lg bg-blue-100/80 border border-blue-200 text-blue-800 text-sm">
+                          <div className="flex items-start gap-2">
+                            <span className="text-blue-600">🤖</span>
+                            <div className="flex-1">
+                              <div className="font-medium">AI Suggestion</div>
+                              <div className="text-xs mt-1 opacity-80">
+                                Did you mean: "{duplicateCheckResult.matchedSong.title}" by "{duplicateCheckResult.matchedSong.artist}"?
+                              </div>
+                              <div className="text-xs mt-1 opacity-70">
+                                Confidence: {Math.round(duplicateCheckResult.confidence * 100)}% • {duplicateCheckResult.reasoning}
+                              </div>
+                              
+                              <div className="mt-3 flex gap-2">
+                                <Button
+                                  onClick={acceptAICorrection}
+                                  size="sm"
+                                  className="bg-blue-600 hover:bg-blue-700 text-white text-xs px-3 py-1 h-auto"
+                                >
+                                  ✅ Use Suggestion
+                                </Button>
+                                <Button
+                                  onClick={() => setDuplicateCheckResult(null)}
+                                  size="sm"
+                                  variant="outline"
+                                  className="text-xs px-3 py-1 h-auto border-blue-300 text-blue-700 hover:bg-blue-50"
+                                >
+                                  ✏️ Keep Original
+                                </Button>
                               </div>
                             </div>
                           </div>
@@ -892,6 +959,11 @@ export function RequestsPage() {
               <>
                         <Mail className="w-4 h-4" />
                 Quick Login to Request →
+              </>
+            ) : isCheckingDuplicate ? (
+              <>
+                        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                Checking...
               </>
             ) : (duplicateCheckResult?.isDuplicate && duplicateCheckResult.confidence > 0.7) ? (
               <>
