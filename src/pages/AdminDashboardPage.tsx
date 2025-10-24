@@ -30,6 +30,8 @@ export function AdminDashboardPage() {
   const [roleToAdd, setRoleToAdd] = useState<Role | null>(null)
   const [roleToRemove, setRoleToRemove] = useState<Role | null>(null)
   const [confirmDeleteUser, setConfirmDeleteUser] = useState<any | null>(null)
+  const [showUserActionsModal, setShowUserActionsModal] = useState(false)
+  const [selectedUserForActions, setSelectedUserForActions] = useState<any | null>(null)
 
   // Query all users
   const { data: usersData, isLoading } = db.useQuery({
@@ -137,6 +139,16 @@ export function AdminDashboardPage() {
       setShowErrorModal(true)
       setConfirmDeleteUser(null)
     }
+  }
+
+  const handleOpenUserActionsModal = (user: any) => {
+    setSelectedUserForActions(user)
+    setShowUserActionsModal(true)
+  }
+
+  const handleCloseUserActionsModal = () => {
+    setShowUserActionsModal(false)
+    setSelectedUserForActions(null)
   }
 
   if (isLoading) {
@@ -300,6 +312,7 @@ export function AdminDashboardPage() {
                           }
                         }}
                         onDelete={() => setConfirmDeleteUser(u)}
+                        onOpenActionsModal={handleOpenUserActionsModal}
                       />
                     ))}
                   </div>
@@ -565,6 +578,171 @@ export function AdminDashboardPage() {
           </Button>
         </div>
       </Modal>
+
+      {/* User Actions Modal */}
+      <Modal
+        isOpen={showUserActionsModal}
+        onClose={handleCloseUserActionsModal}
+        title={`Manage ${selectedUserForActions?.display_name || 'User'}`}
+        size="md"
+      >
+        {selectedUserForActions && (
+          <div className="space-y-6">
+            {/* User Info */}
+            <div className="flex items-center gap-4 p-4 rounded-xl theme-card-secondary">
+              <div className={`w-12 h-12 rounded-full flex items-center justify-center text-white font-bold bg-gradient-to-br ${
+                getUserRoles(selectedUserForActions).includes('admin') ? 'from-yellow-500 to-orange-500' :
+                getUserRoles(selectedUserForActions).includes('dj') ? 'from-blue-400 to-blue-600' :
+                'from-gray-400 to-gray-600'
+              }`}>
+                {getUserRoles(selectedUserForActions).includes('admin') ? <Crown className="w-6 h-6" /> : 
+                 getUserRoles(selectedUserForActions).includes('dj') ? <Music className="w-6 h-6" /> : 
+                 <Users className="w-6 h-6" />}
+              </div>
+              <div className="flex-1">
+                <h3 className="font-semibold theme-text-high-contrast text-lg">
+                  {selectedUserForActions.display_name || 'Anonymous'}
+                </h3>
+                <p className="theme-text-medium-contrast">{selectedUserForActions.email}</p>
+                <div className="flex flex-wrap gap-1 mt-2">
+                  {getUserRoles(selectedUserForActions).map((role) => (
+                    <span
+                      key={role}
+                      className={`px-2 py-1 rounded-full text-xs font-bold border ${
+                        role === 'admin' ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300 border-yellow-200 dark:border-yellow-700' :
+                        role === 'dj' ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-700' :
+                        'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-600'
+                      }`}
+                    >
+                      {role.toUpperCase()}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Add Roles Section */}
+            <div className="space-y-3">
+              <h4 className="font-semibold theme-text-high-contrast">Add Roles</h4>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {!getUserRoles(selectedUserForActions).includes('dj') && (
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      setSelectedUserForRoleChange(selectedUserForActions)
+                      setRoleToAdd('dj')
+                      handleCloseUserActionsModal()
+                    }}
+                    className="flex items-center gap-2 justify-start p-4 h-auto"
+                  >
+                    <Music className="w-5 h-5 text-blue-600" />
+                    <div className="text-left">
+                      <div className="font-medium">Add DJ Role</div>
+                      <div className="text-xs theme-text-low-contrast">Manage events & requests</div>
+                    </div>
+                  </Button>
+                )}
+                
+                {!getUserRoles(selectedUserForActions).includes('admin') && (
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      setSelectedUserForRoleChange(selectedUserForActions)
+                      setRoleToAdd('admin')
+                      handleCloseUserActionsModal()
+                    }}
+                    className="flex items-center gap-2 justify-start p-4 h-auto"
+                  >
+                    <Crown className="w-5 h-5 text-yellow-600" />
+                    <div className="text-left">
+                      <div className="font-medium">Add Admin Role</div>
+                      <div className="text-xs theme-text-low-contrast">Full system access</div>
+                    </div>
+                  </Button>
+                )}
+              </div>
+            </div>
+
+            {/* Remove Roles Section */}
+            {(getUserRoles(selectedUserForActions).includes('dj') || getUserRoles(selectedUserForActions).includes('admin')) && (
+              <div className="space-y-3">
+                <h4 className="font-semibold theme-text-high-contrast">Remove Roles</h4>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {getUserRoles(selectedUserForActions).includes('dj') && (
+                    <Button
+                      variant="outline"
+                      onClick={() => {
+                        setSelectedUserForRoleChange(selectedUserForActions)
+                        setRoleToRemove('dj')
+                        handleCloseUserActionsModal()
+                      }}
+                      className="flex items-center gap-2 justify-start p-4 h-auto border-red-200 hover:border-red-300 hover:bg-red-50"
+                    >
+                      <Music className="w-5 h-5 text-red-600" />
+                      <div className="text-left">
+                        <div className="font-medium text-red-700">Remove DJ Role</div>
+                        <div className="text-xs text-red-500">Revoke event management</div>
+                      </div>
+                    </Button>
+                  )}
+                  
+                  {getUserRoles(selectedUserForActions).includes('admin') && (
+                    <Button
+                      variant="outline"
+                      onClick={() => {
+                        setSelectedUserForRoleChange(selectedUserForActions)
+                        setRoleToRemove('admin')
+                        handleCloseUserActionsModal()
+                      }}
+                      className="flex items-center gap-2 justify-start p-4 h-auto border-red-200 hover:border-red-300 hover:bg-red-50"
+                    >
+                      <Crown className="w-5 h-5 text-red-600" />
+                      <div className="text-left">
+                        <div className="font-medium text-red-700">Remove Admin Role</div>
+                        <div className="text-xs text-red-500">Revoke admin privileges</div>
+                      </div>
+                    </Button>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Delete User Section */}
+            {selectedUserForActions.email !== 'ydagot@gmail.com' && (
+              <div className="space-y-3 pt-4 border-t theme-border">
+                <h4 className="font-semibold theme-text-high-contrast text-red-700">Danger Zone</h4>
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setConfirmDeleteUser(selectedUserForActions)
+                    handleCloseUserActionsModal()
+                  }}
+                  className="w-full flex items-center gap-2 justify-start p-4 h-auto border-red-200 hover:border-red-300 hover:bg-red-50"
+                >
+                  <XCircle className="w-5 h-5 text-red-600" />
+                  <div className="text-left">
+                    <div className="font-medium text-red-700">Delete User</div>
+                    <div className="text-xs text-red-500">Permanently remove this user</div>
+                  </div>
+                </Button>
+              </div>
+            )}
+
+            {/* Protection notice for main admin */}
+            {selectedUserForActions.email === 'ydagot@gmail.com' && (
+              <div className="p-4 rounded-xl bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-700">
+                <div className="flex items-center gap-2">
+                  <Crown className="w-5 h-5 text-yellow-600" />
+                  <span className="font-medium text-yellow-800 dark:text-yellow-200">Protected Admin</span>
+                </div>
+                <p className="text-sm text-yellow-700 dark:text-yellow-300 mt-1">
+                  This is the main administrator account and cannot be deleted for security reasons.
+                </p>
+              </div>
+            )}
+          </div>
+        )}
+      </Modal>
     </div>
   )
 }
@@ -573,42 +751,17 @@ function UserCard({
   user,
   onRoleChange,
   onDelete,
+  onOpenActionsModal,
 }: {
   user: any
   onRoleChange?: (role: Role, isAdd: boolean) => void
   onDelete?: () => void
+  onOpenActionsModal?: (user: any) => void
 }) {
-  const [showDropdown, setShowDropdown] = useState(false)
-  const dropdownRef = React.useRef<HTMLDivElement>(null)
   const userRoles = getUserRoles(user)
   const primaryRole = getPrimaryRole(user)
   const hasDJ = userRoles.includes('dj')
   const hasAdmin = userRoles.includes('admin')
-  
-  // Update dropdown position when it opens
-  React.useEffect(() => {
-    if (showDropdown && dropdownRef.current) {
-      const dropdown = dropdownRef.current
-      const rect = dropdown.getBoundingClientRect()
-      
-      // Check if dropdown goes off bottom of screen
-      if (rect.bottom > window.innerHeight) {
-        dropdown.style.top = 'auto'
-        dropdown.style.bottom = '100%'
-        dropdown.style.marginBottom = '8px'
-      } else {
-        dropdown.style.top = '100%'
-        dropdown.style.bottom = 'auto'
-        dropdown.style.marginTop = '8px'
-      }
-      
-      // Check if dropdown goes off right of screen
-      if (rect.right > window.innerWidth) {
-        dropdown.style.right = '0'
-        dropdown.style.left = 'auto'
-      }
-    }
-  }, [showDropdown])
   
   return (
     <div className="flex items-center justify-between p-4 rounded-xl theme-card-secondary hover:theme-card-enhanced transition-colors">
@@ -649,115 +802,11 @@ function UserCard({
         <Button
           size="sm"
           variant="outline"
-          onClick={() => setShowDropdown(!showDropdown)}
+          onClick={() => onOpenActionsModal?.(user)}
           className="text-gray-700 hover:bg-gray-100"
         >
           <MoreVertical className="w-4 h-4" />
         </Button>
-        
-        {showDropdown && (
-          <>
-            {/* Backdrop to close dropdown when clicking outside */}
-            <div 
-              className="fixed inset-0 z-[1002]" 
-              onClick={() => setShowDropdown(false)}
-            />
-            
-            {/* Dropdown Menu - Absolute positioning with smart placement */}
-            <div 
-              ref={dropdownRef}
-              className="absolute right-0 w-56 rounded-xl theme-card-enhanced border theme-border shadow-2xl overflow-hidden z-[1003]"
-            >
-              <div className="p-2">
-                <p className="px-2 py-1 text-xs font-semibold theme-text-low-contrast uppercase">Add Roles</p>
-                
-                {/* Add DJ Role */}
-                {!hasDJ && onRoleChange && (
-                  <button
-                    onClick={() => {
-                      onRoleChange('dj', true)
-                      setShowDropdown(false)
-                    }}
-                    className="w-full px-3 py-2 text-left text-sm font-medium text-blue-600 hover:bg-blue-50 rounded-lg transition-colors flex items-center gap-2"
-                  >
-                    <Music className="w-4 h-4" />
-                    Add DJ Role
-                  </button>
-                )}
-                
-                {/* Add Admin Role */}
-                {!hasAdmin && onRoleChange && (
-                  <button
-                    onClick={() => {
-                      onRoleChange('admin', true)
-                      setShowDropdown(false)
-                    }}
-                    className="w-full px-3 py-2 text-left text-sm font-medium text-yellow-600 hover:bg-yellow-50 rounded-lg transition-colors flex items-center gap-2"
-                  >
-                    <Crown className="w-4 h-4" />
-                    Add Admin Role
-                  </button>
-                )}
-              </div>
-              
-              {(hasDJ || hasAdmin) && (
-                <>
-                  <div className="border-t border-gray-200" />
-                  <div className="p-2">
-                    <p className="px-2 py-1 text-xs font-semibold text-gray-500 uppercase">Remove Roles</p>
-                    
-                    {/* Remove DJ Role */}
-                    {hasDJ && onRoleChange && (
-                      <button
-                        onClick={() => {
-                          onRoleChange('dj', false)
-                          setShowDropdown(false)
-                        }}
-                        className="w-full px-3 py-2 text-left text-sm font-medium text-gray-700 hover:bg-gray-50 rounded-lg transition-colors flex items-center gap-2"
-                      >
-                        <UserX className="w-4 h-4" />
-                        Remove DJ Role
-                      </button>
-                    )}
-                    
-                    {/* Remove Admin Role */}
-                    {hasAdmin && onRoleChange && (
-                      <button
-                        onClick={() => {
-                          onRoleChange('admin', false)
-                          setShowDropdown(false)
-                        }}
-                        className="w-full px-3 py-2 text-left text-sm font-medium text-gray-700 hover:bg-gray-50 rounded-lg transition-colors flex items-center gap-2"
-                      >
-                        <UserX className="w-4 h-4" />
-                        Remove Admin Role
-                      </button>
-                    )}
-                  </div>
-                </>
-              )}
-              
-              {/* Delete User */}
-              {onDelete && (
-                <>
-                  <div className="border-t border-gray-200" />
-                  <div className="p-2">
-                    <button
-                      onClick={() => {
-                        onDelete()
-                        setShowDropdown(false)
-                      }}
-                      className="w-full px-3 py-2 text-left text-sm font-medium text-red-600 hover:bg-red-50 rounded-lg transition-colors flex items-center gap-2"
-                    >
-                      <XCircle className="w-4 h-4" />
-                      Delete User
-                    </button>
-                  </div>
-                </>
-              )}
-            </div>
-          </>
-        )}
       </div>
     </div>
   )
