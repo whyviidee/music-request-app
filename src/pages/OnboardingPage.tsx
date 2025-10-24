@@ -29,8 +29,11 @@ export function OnboardingPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!user || !name.trim() || name.trim().length < 2) {
-      alert(t('onboarding', 'nameError', language))
+    
+    // Validate that name has at least first and last name (at least 2 words)
+    const nameParts = name.trim().split(/\s+/)
+    if (!user || !name.trim() || nameParts.length < 2) {
+      alert('Por favor insere o teu primeiro e último nome (ex: João Silva)')
       return
     }
 
@@ -82,19 +85,22 @@ export function OnboardingPage() {
             {/* Name Input */}
             <div className="space-y-2">
               <label htmlFor="name" className="text-sm font-medium theme-text-medium-contrast">
-                {t('onboarding', 'whatsYourName', language)}
+                {t('onboarding', 'whatsYourName', language)} *
               </label>
               <Input
                 id="name"
                 type="text"
-                placeholder={t('onboarding', 'enterName', language)}
+                placeholder="Ex: João Silva, Maria Santos, Pedro Costa"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 className="theme-input"
                 required
-                maxLength={30}
+                maxLength={50}
               />
-              <p className="text-xs theme-text-low-contrast">{name.length}/30 {t('requests', 'characters', language)}</p>
+              <p className="text-xs theme-text-low-contrast">{name.length}/50 {t('requests', 'characters', language)}</p>
+              <p className="text-xs theme-text-low-contrast italic">
+                💡 Insere o teu primeiro e último nome para te distinguirmos melhor
+              </p>
             </div>
 
             {/* Emoji Picker */}
