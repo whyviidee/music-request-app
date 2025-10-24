@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { db } from '@/lib/instant'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import { Music, LogOut, Calendar, MapPin, Plus, QrCode, Ticket, Edit, Trash2, BarChart3, Crown, Lock } from 'lucide-react'
+import { Music, LogOut, Calendar, MapPin, Plus, QrCode, Ticket, Edit, Trash2, BarChart3, Crown, Lock, Download, RotateCcw } from 'lucide-react'
 import { QRCodeModal } from '@/components/QRCodeModal'
 import Logo from '@/components/Logo'
 import type { Event } from '@/types'
@@ -68,6 +68,56 @@ export function DJEventsPage() {
     } catch (error) {
       console.error('Failed to delete event:', error)
       alert('Failed to delete event. Please try again.')
+    }
+  }
+
+  const handleRestoreEvent = async (eventId: string) => {
+    try {
+      await db.transact([
+        (db.tx as any).events[eventId].update({
+          is_active: true,
+        }),
+      ])
+      alert('Event restored successfully!')
+    } catch (error) {
+      console.error('Failed to restore event:', error)
+      alert('Failed to restore event. Please try again.')
+    }
+  }
+
+  const handleDownloadRequests = async (eventId: string) => {
+    try {
+      const eventRequests = allRequests.filter(r => r.event_id === eventId)
+      
+      // Create CSV content
+      const csvContent = [
+        ['Song Title', 'Artist', 'Requested By', 'Note', 'Votes', 'Status', 'Requested At'],
+        ...eventRequests.map(request => [
+          request.song_title || '',
+          request.artist || '',
+          request.user_display_name || 'Anonymous',
+          request.note || '',
+          request.votes || 0,
+          request.status || 'pending',
+          new Date(request.created_at).toLocaleString()
+        ])
+      ].map(row => row.map(field => `"${field}"`).join(',')).join('\n')
+
+      // Create and download file
+      const blob = new Blob([csvContent], { type: 'text/csv' })
+      const url = window.URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = `event-requests-${eventId}.csv`
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+      window.URL.revokeObjectURL(url)
+      
+      alert('Requests downloaded successfully!')
+    } catch (error) {
+      console.error('Failed to download requests:', error)
+      alert('Failed to download requests. Please try again.')
     }
   }
 
@@ -180,17 +230,45 @@ export function DJEventsPage() {
               >
                 <QrCode className="w-4 h-4" />
               </Button>
-              <Button 
-                variant="outline"
-                className="flex-shrink-0"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  navigate(`/dj/events/${event.id}/edit`)
-                }}
-                title="Edit Event"
-              >
-                <Edit className="w-4 h-4" />
-              </Button>
+              {status !== 'past' && (
+                <Button 
+                  variant="outline"
+                  className="flex-shrink-0"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    navigate(`/dj/events/${event.id}/edit`)
+                  }}
+                  title="Edit Event"
+                >
+                  <Edit className="w-4 h-4" />
+                </Button>
+              )}
+              {status === 'past' && (
+                <Button 
+                  variant="outline"
+                  className="flex-shrink-0 text-green-600 hover:text-green-700"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    handleRestoreEvent(event.id)
+                  }}
+                  title="Restore Event"
+                >
+                  <RotateCcw className="w-4 h-4" />
+                </Button>
+              )}
+              {status === 'past' && (
+                <Button 
+                  variant="outline"
+                  className="flex-shrink-0 text-blue-600 hover:text-blue-700"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    handleDownloadRequests(event.id)
+                  }}
+                  title="Download Requests"
+                >
+                  <Download className="w-4 h-4" />
+                </Button>
+              )}
               <Button 
                 variant="outline"
                 className="flex-shrink-0 text-red-600 hover:text-red-700"
