@@ -16,6 +16,30 @@ export function generateEventCode(): string {
 }
 
 /**
+ * Generates a unique 4-digit event access code that doesn't exist in the database
+ * @param existingCodes Array of existing access codes to avoid
+ * @returns A unique 4-digit code
+ */
+export function generateUniqueEventCode(existingCodes: string[]): string {
+  let attempts = 0
+  const maxAttempts = 100 // Prevent infinite loops
+  
+  while (attempts < maxAttempts) {
+    const code = generateEventCode()
+    
+    // Check if this code already exists
+    if (!existingCodes.includes(code)) {
+      return code
+    }
+    
+    attempts++
+  }
+  
+  // If we can't find a unique code after maxAttempts, throw an error
+  throw new Error('Unable to generate unique access code. Please try again.')
+}
+
+/**
  * Validates an event code format
  */
 export function isValidEventCode(code: string): boolean {

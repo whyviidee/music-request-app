@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { ArrowLeft, Calendar, MapPin, Clock, Sparkles, Copy, Download, Lock, Globe, Tag, ChevronDown, X } from 'lucide-react'
-import { generateEventCode } from '@/lib/eventCodeGenerator'
+import { generateEventCode, generateUniqueEventCode, isValidEventCode } from '@/lib/eventCodeGenerator'
 import { id } from '@instantdb/react'
 import QRCode from 'react-qr-code'
 import { createBrandedEvent, getAllBrands, isValidBrandCode, normalizeBrandCode } from '@/services/brandService'
@@ -23,7 +23,7 @@ export function CreateEventPage() {
   const [venue, setVenue] = useState('')
   const [eventDate, setEventDate] = useState('')
   const [startTime, setStartTime] = useState('00:00')
-  const [accessCode, setAccessCode] = useState(generateEventCode())
+  const [accessCode, setAccessCode] = useState('')
   const [isPrivate, setIsPrivate] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState('')
@@ -37,34 +37,99 @@ export function CreateEventPage() {
   const [filteredBrands, setFilteredBrands] = useState<string[]>([])
   const [isBrandSelected, setIsBrandSelected] = useState(false)
   const [createdEvent, setCreatedEvent] = useState<any>(null)
+  const [existingAccessCodes, setExistingAccessCodes] = useState<string[]>([])
+  const [codeError, setCodeError] = useState('')
 
   const handleGenerateCode = () => {
-    setAccessCode(generateEventCode())
+    try {
+      const newCode = generateUniqueEventCode(existingAccessCodes)
+      setAccessCode(newCode)
+      setCodeError('')
+    } catch (error) {
+      setCodeError('Unable to generate unique code. Please try again.')
+    }
   }
 
-  // Load existing brand codes using useQuery
+  const handleAccessCodeChange = (newCode: string) => {
+    setAccessCode(newCode)
+    
+    // Validate format
+    if (newCode && !isValidEventCode(newCode)) {
+      setCodeError('Access code must be exactly 4 digits')
+      return
+    }
+    
+    // Check for duplicates
+    if (newCode && existingAccessCodes.includes(newCode)) {
+      setCodeError('This access code is already in use. Please choose a different one.')
+      return
+    }
+    
+    setCodeError('')
+  }
+
+  // Load existing brand codes and access codes using useQuery
   const { data: brandData } = db.useQuery({
     events: {
       $: {}
     }
   })
 
-  // Extract unique brand codes from the data
+  // Extract unique brand codes and access codes from the data
   useEffect(() => {
     if (brandData) {
       const events = (brandData as any)?.events || []
+      
+      // Extract brand codes
       const brands = [...new Set(events
         .map((e: any) => e.brand_code)
         .filter((code: any) => code && typeof code === 'string')
       )].sort() as string[]
       setAvailableBrands(brands)
+      
+      // Extract access codes
+      const accessCodes = events
+        .map((e: any) => e.access_code)
+        .filter((code: any) => code && typeof code === 'string')
+      setExistingAccessCodes(accessCodes)
     }
   }, [brandData])
+
+  // Generate initial unique access code when existing codes are loaded
+  useEffect(() => {
+    if (existingAccessCodes.length > 0 && !accessCode) {
+      // Generate initial unique code when we have existing codes and no current code
+      try {
+        const newCode = generateUniqueEventCode(existingAccessCodes)
+        setAccessCode(newCode)
+      } catch (error) {
+        // If we can't generate a unique code, use a random one
+        setAccessCode(generateEventCode())
+        console.warn('Could not generate unique initial access code')
+      }
+    } else if (existingAccessCodes.length === 0 && !accessCode) {
+      // If no existing codes, just generate a random one
+      setAccessCode(generateEventCode())
+    }
+  }, [existingAccessCodes]) // Removed accessCode from dependencies to prevent infinite loop
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
     setIsSubmitting(true)
+
+    // Validate access code
+    if (!isValidEventCode(accessCode)) {
+      setError('Access code must be exactly 4 digits')
+      setIsSubmitting(false)
+      return
+    }
+
+    if (existingAccessCodes.includes(accessCode)) {
+      setError('This access code is already in use. Please choose a different one.')
+      setIsSubmitting(false)
+      return
+    }
 
     try {
       // Calculate event times (handles overnight events, always 6 hours duration)
@@ -609,7 +674,7 @@ export function CreateEventPage() {
                   <Input
                     type="text"
                     value={accessCode}
-                    onChange={(e) => setAccessCode(e.target.value)}
+                    onChange={(e) => handleAccessCodeChange(e.target.value)}
                     className="bg-white/60 border-white/60 text-gray-800 font-mono text-lg font-bold"
                     maxLength={4}
                     required
@@ -626,6 +691,11 @@ export function CreateEventPage() {
                 <p className="text-xs text-gray-600">
                   4 digits - guests will use this to join the event
                 </p>
+                {codeError && (
+                  <p className="text-xs text-red-600 mt-1">
+                    {codeError}
+                  </p>
+                )}
               </div>
 
               {/* Event Date */}
