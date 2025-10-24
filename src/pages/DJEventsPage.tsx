@@ -99,6 +99,42 @@ export function DJEventsPage() {
     }
   }
 
+  const handleDownloadRequests = async (eventId: string) => {
+    try {
+      const eventRequests = allRequests.filter(r => r.event_id === eventId)
+      
+      // Create CSV content
+      const csvContent = [
+        ['Song Title', 'Artist', 'Requested By', 'Note', 'Votes', 'Status', 'Requested At'],
+        ...eventRequests.map(request => [
+          request.song_title || '',
+          request.artist || '',
+          request.user_display_name || 'Anonymous',
+          request.note || '',
+          request.votes || 0,
+          request.status || 'pending',
+          new Date(request.created_at).toLocaleString()
+        ])
+      ].map(row => row.map(field => `"${field}"`).join(',')).join('\n')
+
+      // Create and download file
+      const blob = new Blob([csvContent], { type: 'text/csv' })
+      const url = window.URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = `event-requests-${eventId}.csv`
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+      window.URL.revokeObjectURL(url)
+      
+      alert('Requests downloaded successfully!')
+    } catch (error) {
+      console.error('Failed to download requests:', error)
+      alert('Failed to download requests. Please try again.')
+    }
+  }
+
   function isEventLive(event: Event): boolean {
     const now = new Date()
     const starts = new Date(event.starts_at)
