@@ -96,7 +96,6 @@ export function OnboardingPage() {
                 required
                 maxLength={50}
               />
-              <p className="text-xs theme-text-low-contrast">{name.length}/50 {t('requests', 'characters', language)}</p>
             </div>
 
             {/* Emoji Picker */}
