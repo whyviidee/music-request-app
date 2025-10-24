@@ -21,7 +21,7 @@ const Logo: React.FC<LogoProps> = ({
   return (
     <div className={`${sizeClasses[size]} ${className}`}>
       <img 
-        src="/src/assets/logo/LOGOAPP.png" 
+        src="/logo.png" 
         alt="Music Request Logo" 
         className={`${sizeClasses[size]} ${animated ? 'animate-pulse' : ''}`}
         style={{ objectFit: 'contain' }}

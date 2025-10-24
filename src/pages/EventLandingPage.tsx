@@ -146,7 +146,9 @@ export function EventLandingPage() {
 
           {/* Logo */}
           <div className="text-center">
-            <Logo size="xl" />
+            <div className="flex justify-center">
+              <Logo size="xl" />
+            </div>
           </div>
 
           {/* Event Card */}

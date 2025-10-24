@@ -66,20 +66,22 @@ export function AuthPage() {
       <div className="w-full max-w-md relative z-10">
         {/* Logo */}
         <div className="text-center mb-8">
-          <Logo size="xl" />
+          <div className="flex justify-center mb-4">
+            <Logo size="xl" />
+          </div>
           <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold font-display text-gradient">
             {t('auth', 'title', language)}
           </h1>
-          <p className="text-gray-700 mt-2 font-medium">{t('auth', 'subtitle', language)}</p>
+          <p className="theme-text-medium-contrast mt-2 font-medium">{t('auth', 'subtitle', language)}</p>
         </div>
 
         {/* Auth Card */}
-        <Card className="backdrop-blur-xl bg-white/40 border-white/40 shadow-2xl">
+        <Card className="backdrop-blur-xl theme-card-enhanced shadow-2xl">
           <CardHeader>
-            <CardTitle className="text-xl sm:text-2xl font-display text-gray-800">
+            <CardTitle className="text-xl sm:text-2xl font-display theme-text-high-contrast">
               {sentCode ? t('auth', 'enterCode', language) : t('auth', 'welcome', language)}
             </CardTitle>
-            <CardDescription className="text-gray-600">
+            <CardDescription className="theme-text-medium-contrast">
               {sentCode 
                 ? t('auth', 'codeSentMessage', language)
                 : t('auth', 'welcomeMessage', language)}
@@ -98,7 +100,7 @@ export function AuthPage() {
 
                 {/* Code Input */}
                 <div className="space-y-2">
-                  <label htmlFor="code" className="text-sm font-medium text-gray-700">
+                  <label htmlFor="code" className="text-sm font-medium theme-text-medium-contrast">
                     {t('auth', 'verificationCode', language)}
                   </label>
                   <Input
@@ -107,7 +109,7 @@ export function AuthPage() {
                     placeholder={t('auth', 'enterCode', language)}
                     value={code}
                     onChange={(e) => setCode(e.target.value)}
-                    className="text-center text-lg font-bold tracking-widest bg-white/60 border-white/60 text-gray-800 placeholder:text-gray-400"
+                    className="text-center text-lg font-bold tracking-widest theme-input"
                     maxLength={6}
                     required
                     autoFocus
@@ -140,15 +142,15 @@ export function AuthPage() {
                   )}
                 </Button>
 
-                <p className="text-xs text-center text-gray-600">
+                <p className="text-xs text-center theme-text-low-contrast">
                   {t('auth', 'didntReceive', language)}{' '}
                   <button
                     type="button"
                     onClick={() => {
                       setSentCode(false)
                       setCode('')
-              setError('')
-            }}
+                      setError('')
+                    }}
                     className="text-purple-600 hover:underline font-semibold"
                   >
                     {t('auth', 'tryAgain', language)}
@@ -159,19 +161,19 @@ export function AuthPage() {
               <form onSubmit={handleSendCode} className="space-y-4">
             {/* Email */}
                 <div className="space-y-2">
-                  <label htmlFor="email" className="text-sm font-medium text-gray-700">
+                  <label htmlFor="email" className="text-sm font-medium theme-text-medium-contrast">
                     {t('auth', 'email', language)}
                   </label>
                   <div className="relative">
-                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
-              <Input
-                id="email"
-                type="email"
-                placeholder={t('auth', 'emailPlaceholder', language)}
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                      className="pl-10 bg-white/60 border-white/60 text-gray-800 placeholder:text-gray-500"
-                required
+                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 theme-text-low-contrast" />
+                    <Input
+                      id="email"
+                      type="email"
+                      placeholder={t('auth', 'emailPlaceholder', language)}
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className="pl-10 theme-input"
+                      required
                       autoFocus
                     />
                   </div>
@@ -204,7 +206,7 @@ export function AuthPage() {
               )}
             </Button>
 
-                <p className="text-xs text-center text-gray-600">
+                <p className="text-xs text-center theme-text-low-contrast">
                   🪄 {t('auth', 'noPassword', language)}
                 </p>
           </form>
@@ -214,10 +216,10 @@ export function AuthPage() {
 
         {/* Footer */}
         <div className="text-center mt-6 space-y-2">
-          <p className="text-sm text-gray-700 font-medium">
+          <p className="text-sm theme-text-medium-contrast font-medium">
             By continuing, you agree to our party vibes and good music taste 🎵
           </p>
-          <p className="text-xs text-gray-600">
+          <p className="text-xs theme-text-low-contrast">
             Developed by{' '}
             <a 
               href="https://instagram.com/deejay.dago" 

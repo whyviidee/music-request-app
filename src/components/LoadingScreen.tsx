@@ -12,50 +12,29 @@ const LoadingScreen: React.FC<LoadingScreenProps> = ({
   return (
     <div className="fixed inset-0 bg-gradient-to-br from-purple-900 via-purple-800 to-purple-700 flex items-center justify-center z-50">
       <div className="text-center">
-        {/* Logo with animation */}
-        <motion.div
-          initial={{ scale: 0.8, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ duration: 0.6, ease: "easeOut" }}
-          className="mb-8"
-        >
-          <Logo size="xl" animated={true} />
-        </motion.div>
+        {/* Logo */}
+        <div className="mb-6">
+          <Logo size="xl" />
+        </div>
 
         {/* Loading message */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1.2, duration: 0.5 }}
-          className="text-white"
-        >
+        <div className="text-white mb-6">
           <h2 className="text-2xl font-bold mb-2">Music Request</h2>
           <p className="text-purple-200 text-lg">{message}</p>
-        </motion.div>
+        </div>
 
-        {/* Loading dots */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.5, duration: 0.3 }}
-          className="flex justify-center space-x-2 mt-6"
-        >
-          {[0, 1, 2].map((i) => (
-            <motion.div
-              key={i}
-              className="w-2 h-2 bg-white rounded-full"
-              animate={{
-                scale: [1, 1.2, 1],
-                opacity: [0.5, 1, 0.5],
-              }}
-              transition={{
-                duration: 1.5,
-                repeat: Infinity,
-                delay: i * 0.2,
-              }}
-            />
-          ))}
-        </motion.div>
+        {/* Simple loading spinner */}
+        <div className="flex justify-center">
+          <motion.div
+            className="w-8 h-8 border-2 border-white border-t-transparent rounded-full"
+            animate={{ rotate: 360 }}
+            transition={{
+              duration: 1,
+              repeat: Infinity,
+              ease: "linear"
+            }}
+          />
+        </div>
       </div>
     </div>
   );

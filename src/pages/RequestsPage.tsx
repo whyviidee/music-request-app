@@ -14,6 +14,7 @@ import { SkeletonRequestCard } from '@/components/ui/skeleton'
 import { NotificationCenter } from '@/components/NotificationCenter'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 import { ThemeToggle } from '@/components/ThemeToggle'
+import Logo from '@/components/Logo'
 // Tipos e serviços
 import type { Request } from '@/types'
 import { id } from '@instantdb/react'
@@ -530,9 +531,7 @@ export function RequestsPage() {
         <header className="backdrop-blur-xl theme-card-secondary border-b shadow-lg sticky top-0 z-20">
           <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-blue-500 rounded-2xl flex items-center justify-center shadow-lg">
-                <Music className="w-6 h-6 text-white" />
-              </div>
+              <Logo size="md" />
               <div>
                 <h1 className="text-lg sm:text-xl md:text-2xl font-bold theme-text-high-contrast">{eventName}</h1>
                 <p className="text-xs sm:text-sm theme-text-medium-contrast">Request your favorite tracks</p>
@@ -547,6 +546,13 @@ export function RequestsPage() {
                       {eventCode}
                       <Copy className="w-3 h-3" />
                     </button>
+                    <button
+                      onClick={handleShareEvent}
+                      className="p-1 hover:bg-white/30 rounded transition-colors flex items-center justify-center"
+                      title="Share Event"
+                    >
+                      <Share2 className="w-3 h-3 theme-text-medium-contrast" />
+                    </button>
                   </div>
                 )}
               </div>
@@ -554,15 +560,6 @@ export function RequestsPage() {
             <div className="flex items-center gap-1 sm:gap-2">
               <ThemeToggle />
               <LanguageSwitcher />
-              {eventCode && (
-                <button
-                  onClick={handleShareEvent}
-                  className="p-2 hover:bg-white/40 rounded-lg transition-colors touch-manipulation min-h-[44px] min-w-[44px] flex items-center justify-center"
-                  title="Share Event"
-                >
-                  <Share2 className="w-5 h-5 theme-text-medium-contrast" />
-                </button>
-              )}
               {user && (
                 <>
                   <NotificationCenter userId={user.id} />
