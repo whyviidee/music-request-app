@@ -204,28 +204,28 @@ export function HomePage() {
               <NotificationCenter userId={user?.id || ''} />
               <button
                 onClick={() => setShowQRScanner(true)}
-                className="p-2 hover:bg-white/40 rounded-lg transition-colors touch-manipulation min-h-[44px] min-w-[44px] flex items-center justify-center"
+                className="p-2 hover:bg-white/20 dark:hover:bg-white/10 rounded-lg transition-colors touch-manipulation min-h-[44px] min-w-[44px] flex items-center justify-center"
                 title={t('home', 'scanQRCode', language)}
               >
                 <QrCode className="w-5 h-5 theme-text-medium-contrast" />
               </button>
               <button
                 onClick={() => navigate('/join')}
-                className="p-2 hover:bg-white/40 rounded-lg transition-colors touch-manipulation min-h-[44px] min-w-[44px] flex items-center justify-center"
+                className="p-2 hover:bg-white/20 dark:hover:bg-white/10 rounded-lg transition-colors touch-manipulation min-h-[44px] min-w-[44px] flex items-center justify-center"
                 title={t('home', 'enterEventCode', language)}
               >
                 <Search className="w-5 h-5 theme-text-medium-contrast" />
               </button>
               <button
                 onClick={() => navigate('/settings')}
-                className="p-2 hover:bg-white/40 rounded-lg transition-colors touch-manipulation min-h-[44px] min-w-[44px] flex items-center justify-center"
+                className="p-2 hover:bg-white/20 dark:hover:bg-white/10 rounded-lg transition-colors touch-manipulation min-h-[44px] min-w-[44px] flex items-center justify-center"
                 title={t('home', 'settings', language)}
               >
                 <Settings className="w-5 h-5 theme-text-medium-contrast" />
               </button>
               <button
                 onClick={handleLogout}
-                className="p-2 hover:bg-white/40 rounded-lg transition-colors touch-manipulation min-h-[44px] min-w-[44px] flex items-center justify-center"
+                className="p-2 hover:bg-white/20 dark:hover:bg-white/10 rounded-lg transition-colors touch-manipulation min-h-[44px] min-w-[44px] flex items-center justify-center"
                 title={t('home', 'logout', language)}
               >
                 <LogOut className="w-5 h-5 theme-text-medium-contrast" />
@@ -336,7 +336,7 @@ export function HomePage() {
                 <Button
                   onClick={() => navigate('/join')}
                   variant="outline"
-                  className="bg-white/60"
+                  className="theme-card-secondary hover:theme-card-enhanced border theme-border"
                 >
                   {t('home', 'enterEventCode', language)}
                 </Button>

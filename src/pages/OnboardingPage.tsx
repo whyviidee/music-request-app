@@ -30,10 +30,9 @@ export function OnboardingPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     
-    // Validate that name has at least first and last name (at least 2 words)
-    const nameParts = name.trim().split(/\s+/)
-    if (!user || !name.trim() || nameParts.length < 2) {
-      alert('Por favor insere o teu primeiro e último nome (ex: João Silva)')
+    // Basic validation - just check if name is not empty
+    if (!user || !name.trim()) {
+      alert('Por favor insere o teu nome')
       return
     }
 
@@ -90,7 +89,7 @@ export function OnboardingPage() {
               <Input
                 id="name"
                 type="text"
-                placeholder="Ex: João Silva, Maria Santos, Pedro Costa"
+                placeholder="Ex: João Silva (ou apenas João)"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 className="theme-input"
@@ -99,7 +98,7 @@ export function OnboardingPage() {
               />
               <p className="text-xs theme-text-low-contrast">{name.length}/50 {t('requests', 'characters', language)}</p>
               <p className="text-xs theme-text-low-contrast italic">
-                💡 Insere o teu primeiro e último nome para te distinguirmos melhor
+                💡 Sugestão: Insere primeiro e último nome para te distinguirmos melhor
               </p>
             </div>
 
