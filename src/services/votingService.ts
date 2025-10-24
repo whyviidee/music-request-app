@@ -5,6 +5,7 @@
 
 import { db } from '@/lib/instant'
 import { id } from '@instantdb/react'
+import { notifyVoteReceived } from './notificationService'
 
 export interface VoteResult {
   success: boolean
@@ -21,7 +22,8 @@ export async function toggleVote(
   userId: string,
   hasVoted: boolean,
   currentVoteCount: number,
-  existingVoteId?: string
+  existingVoteId?: string,
+  requestData?: any // Add request data for notifications
 ): Promise<VoteResult> {
   try {
     console.log('🗳️ Toggling vote:', { requestId, userId, hasVoted, currentVoteCount })
@@ -57,6 +59,15 @@ export async function toggleVote(
       // Note: Notification logic would need to be implemented with hooks
       // to query request data in InstantDB
       console.log('Vote registered for request:', requestId)
+      
+      // Create notification for the request owner (if not the same user)
+      if (requestData && requestData.user_id !== userId) {
+        try {
+          await notifyVoteReceived(requestData, newCount)
+        } catch (error) {
+          console.error('Failed to create vote notification:', error)
+        }
+      }
     }
 
     return { success: true }

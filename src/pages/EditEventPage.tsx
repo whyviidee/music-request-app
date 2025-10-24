@@ -3,10 +3,12 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { db } from '@/lib/instant'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { ArrowLeft, Calendar, MapPin, Clock, Save, AlertCircle } from 'lucide-react'
 import { useLanguage } from '@/contexts/LanguageContext'
 import { t } from '@/lib/i18n'
+import { parseEventTimes, calculateEventTimes } from '@/lib/eventTimeUtils'
+import { ThemeToggle } from '@/components/ThemeToggle'
 import type { Event } from '@/types'
 
 export function EditEventPage() {
@@ -20,7 +22,6 @@ export function EditEventPage() {
   const [venue, setVenue] = useState('')
   const [eventDate, setEventDate] = useState('')
   const [startTime, setStartTime] = useState('00:00')
-  const [endTime, setEndTime] = useState('06:00')
   const [isPrivate, setIsPrivate] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState('')
@@ -49,16 +50,11 @@ export function EditEventPage() {
       setEventName(event.name || '')
       setVenue(event.venue || '')
       
-      // Parse date and time from ISO string
-      if (event.starts_at) {
-        const startDate = new Date(event.starts_at)
-        setEventDate(startDate.toISOString().split('T')[0])
-        setStartTime(startDate.toTimeString().slice(0, 5))
-      }
-      
-      if (event.ends_at) {
-        const endDate = new Date(event.ends_at)
-        setEndTime(endDate.toTimeString().slice(0, 5))
+      // Parse date and time from ISO string using our utility function
+      if (event.starts_at && event.ends_at) {
+        const { eventDate, startTime } = parseEventTimes(event.starts_at, event.ends_at)
+        setEventDate(eventDate)
+        setStartTime(startTime)
       }
       
       setIsPrivate(event.is_private || false)
@@ -97,9 +93,9 @@ export function EditEventPage() {
         return
       }
 
-      // Combine date and time
-      const startsAt = `${eventDate}T${startTime}:00`
-      const endsAt = `${eventDate}T${endTime}:00`
+      // Calculate event times (handles overnight events, always 6 hours duration)
+      const { startsAt, endsAt } = calculateEventTimes(eventDate, startTime)
+      
       const now = new Date().toISOString()
 
       // Update event in InstantDB
@@ -125,10 +121,10 @@ export function EditEventPage() {
 
   if (isLoading || eventLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-200 via-blue-200 to-indigo-300 flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--gradient-primary)' }}>
         <div className="text-center space-y-4">
           <div className="w-16 h-16 border-4 border-purple-500 border-t-transparent rounded-full animate-spin mx-auto" />
-          <p className="text-gray-700 font-medium">Loading event...</p>
+          <p className="theme-text-medium-contrast font-medium">Loading event...</p>
         </div>
       </div>
     )
@@ -136,12 +132,12 @@ export function EditEventPage() {
 
   if (!event) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-200 via-blue-200 to-indigo-300 flex items-center justify-center">
-        <Card className="backdrop-blur-xl bg-white/40 border-white/40 shadow-2xl max-w-md w-full mx-4">
+      <div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--gradient-primary)' }}>
+        <Card className="backdrop-blur-xl theme-card-enhanced shadow-2xl max-w-md w-full mx-4">
           <CardContent className="p-6 text-center">
             <AlertCircle className="w-16 h-16 text-red-500 mx-auto mb-4" />
-            <h2 className="text-xl font-bold text-gray-800 mb-2">Event Not Found</h2>
-            <p className="text-gray-600 mb-4">The event you're trying to edit doesn't exist or you don't have permission to edit it.</p>
+            <h2 className="text-xl font-bold theme-text-high-contrast mb-2">Event Not Found</h2>
+            <p className="theme-text-medium-contrast mb-4">The event you're trying to edit doesn't exist or you don't have permission to edit it.</p>
             <Button onClick={() => navigate('/dj/events')} className="w-full">
               Back to Events
             </Button>
@@ -152,40 +148,39 @@ export function EditEventPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-200 via-blue-200 to-indigo-300 relative overflow-hidden">
-      {/* Background elements */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-purple-300/40 rounded-full blur-3xl" />
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-blue-300/40 rounded-full blur-3xl" />
-      </div>
-
+    <div className="min-h-screen relative overflow-hidden" style={{ background: 'var(--gradient-primary)' }}>
       <div className="relative z-10">
         {/* Header */}
-        <header className="backdrop-blur-xl bg-white/30 border-b border-white/40 shadow-lg sticky top-0 z-20">
+        <header className="backdrop-blur-xl theme-card-enhanced border-b border-white/40 shadow-lg sticky top-0 z-20">
           <div className="max-w-2xl mx-auto px-4 py-4 flex items-center justify-between">
             <button
               onClick={() => navigate('/dj/events')}
-              className="flex items-center gap-2 text-gray-700 hover:text-gray-900 transition-colors"
+              className="flex items-center gap-2 theme-text-medium-contrast hover:theme-text-high-contrast transition-colors"
             >
               <ArrowLeft className="w-5 h-5" />
               <span className="font-medium">Back to Events</span>
             </button>
-            <h1 className="text-2xl font-bold text-gray-800">Edit Event</h1>
+            <h1 className="text-2xl font-bold theme-text-high-contrast">Edit Event</h1>
             <div className="w-10" /> {/* Spacer for centering */}
           </div>
         </header>
 
         {/* Main Content */}
         <main className="max-w-2xl mx-auto px-4 py-8">
-          <Card className="backdrop-blur-xl bg-white/40 border-white/40 shadow-2xl">
+          <Card className="backdrop-blur-xl theme-card-enhanced shadow-2xl">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Calendar className="w-5 h-5 text-purple-600" />
-                Edit Event Details
-              </CardTitle>
-              <CardDescription>
-                Update your event information. The access code cannot be changed.
-              </CardDescription>
+              <div className="flex items-center justify-between">
+                <div>
+                  <CardTitle className="flex items-center gap-2 theme-text-high-contrast">
+                    <Calendar className="w-5 h-5 text-purple-600" />
+                    Edit Event Details
+                  </CardTitle>
+                  <CardDescription className="theme-text-medium-contrast">
+                    Update your event information. The access code cannot be changed.
+                  </CardDescription>
+                </div>
+                <ThemeToggle />
+              </div>
             </CardHeader>
             <CardContent>
               {error && (
@@ -257,19 +252,6 @@ export function EditEventPage() {
                       type="time"
                       value={startTime}
                       onChange={(e) => setStartTime(e.target.value)}
-                      className="bg-white/60 border-white/60 text-gray-800"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="endTime" className="block text-sm font-semibold text-gray-700 mb-2">
-                      <Clock className="w-4 h-4 inline mr-1" />
-                      End Time
-                    </label>
-                    <Input
-                      id="endTime"
-                      type="time"
-                      value={endTime}
-                      onChange={(e) => setEndTime(e.target.value)}
                       className="bg-white/60 border-white/60 text-gray-800"
                     />
                   </div>

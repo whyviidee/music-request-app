@@ -22,8 +22,13 @@ export interface Event {
   is_active: boolean;
   is_private: boolean; // Private events are hidden from home page listing
   venue: string;
-  access_code: string; // Short code like "REM90K"
+  access_code: string; // Short code like "1234"
   qr_slug: string;
+  
+  // Branded events system
+  brand_code?: string;  // e.g., "REMEMBER", "SUMMER", "WINTER"
+  is_recurring?: boolean;  // true for branded events
+  
   created_at: string;
   updated_at: string;
 }
@@ -47,7 +52,7 @@ export interface Request {
 
   // BPM & dados técnicos
   bpm?: number;
-  bpm_source: 'spotify' | 'getsongbpm' | 'acousticbrainz' | 'openai' | 'estimated' | 'unknown';
+  bpm_source: 'spotify' | 'getsongbpm' | 'acousticbrainz' | 'openai' | 'estimated' | 'dj_manual' | 'unknown';
   bpm_confidence: 'high' | 'medium' | 'low';
   bpm_flags: string[];
   bpm_alternatives?: number[];

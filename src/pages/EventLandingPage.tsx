@@ -4,6 +4,8 @@ import { db } from '@/lib/instant'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Music, Calendar, MapPin, Clock, Users } from 'lucide-react'
+import { ThemeToggle } from '@/components/ThemeToggle'
+import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 import type { Event } from '@/types'
 
 export function EventLandingPage() {
@@ -84,10 +86,12 @@ export function EventLandingPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-200 via-blue-200 to-indigo-300 flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center" style={{
+        background: 'var(--gradient-primary)'
+      }}>
         <div className="text-center space-y-4">
           <div className="w-16 h-16 border-4 border-purple-500 border-t-transparent rounded-full animate-spin mx-auto" />
-          <p className="text-gray-700 font-medium">Loading event...</p>
+          <p className="theme-text-primary font-medium">Loading event...</p>
         </div>
       </div>
     )
@@ -95,14 +99,16 @@ export function EventLandingPage() {
 
   if (error || !event) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-200 via-blue-200 to-indigo-300 flex items-center justify-center p-4">
-        <Card className="backdrop-blur-xl bg-white/40 border-white/40 shadow-2xl max-w-md">
+      <div className="min-h-screen flex items-center justify-center p-4" style={{
+        background: 'var(--gradient-primary)'
+      }}>
+        <Card className="backdrop-blur-xl theme-card shadow-2xl max-w-md">
           <CardContent className="pt-12 pb-12 text-center">
             <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
               <span className="text-3xl">❌</span>
             </div>
-            <h2 className="text-2xl font-bold text-gray-800 mb-4">Event Not Found</h2>
-            <p className="text-gray-600 mb-6">{error}</p>
+            <h2 className="text-2xl font-bold theme-text-primary mb-4">Event Not Found</h2>
+            <p className="theme-text-secondary mb-6">{error}</p>
             <Button onClick={() => navigate('/join')}>
               Try Another Code
             </Button>
@@ -117,15 +123,28 @@ export function EventLandingPage() {
   const isLive = new Date() >= startDate && new Date() <= endDate
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-200 via-blue-200 to-indigo-300 relative overflow-hidden">
-      {/* Background elements */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-purple-300/40 rounded-full blur-3xl" />
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-blue-300/40 rounded-full blur-3xl" />
-      </div>
-
+    <div className="min-h-screen relative overflow-hidden" style={{
+      background: 'var(--gradient-primary)'
+    }}>
       <div className="relative z-10 min-h-screen flex items-center justify-center p-4">
         <div className="w-full max-w-2xl space-y-6">
+          {/* Header with controls */}
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-blue-500 rounded-2xl flex items-center justify-center shadow-lg">
+                <Music className="w-6 h-6 text-white" />
+              </div>
+              <div>
+                <h1 className="text-lg font-bold theme-text-primary">Music Request App</h1>
+                <p className="text-xs theme-text-secondary">Event Portal</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <ThemeToggle />
+              <LanguageSwitcher />
+            </div>
+          </div>
+
           {/* Logo */}
           <div className="text-center">
             <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-purple-500 to-blue-500 rounded-3xl mb-4 shadow-2xl">
@@ -134,7 +153,7 @@ export function EventLandingPage() {
           </div>
 
           {/* Event Card */}
-          <Card className="backdrop-blur-xl bg-white/40 border-white/40 shadow-2xl">
+          <Card className="backdrop-blur-xl theme-card shadow-2xl">
             <CardContent className="pt-8 pb-8">
               {/* Event Header */}
               <div className="text-center mb-8">
@@ -144,25 +163,25 @@ export function EventLandingPage() {
                     <span className="font-semibold">LIVE NOW</span>
                   </div>
                 )}
-                <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-800 mb-2">{event.name}</h1>
-                <p className="text-base sm:text-lg text-gray-600">Request your favorite tracks!</p>
+                <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold theme-text-primary mb-2">{event.name}</h1>
+                <p className="text-base sm:text-lg theme-text-secondary">Request your favorite tracks!</p>
               </div>
 
               {/* Event Details */}
               <div className="space-y-4 mb-8">
-                <div className="flex items-center gap-3 p-4 bg-white/40 rounded-xl">
+                <div className="flex items-center gap-3 p-4 theme-card-secondary rounded-xl">
                   <MapPin className="w-5 h-5 text-purple-600" />
                   <div>
-                    <p className="text-sm text-gray-600">Venue</p>
-                    <p className="font-semibold text-gray-800">{event.venue}</p>
+                    <p className="text-sm theme-text-secondary">Venue</p>
+                    <p className="font-semibold theme-text-primary">{event.venue}</p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3 p-4 bg-white/40 rounded-xl">
+                <div className="flex items-center gap-3 p-4 theme-card-secondary rounded-xl">
                   <Calendar className="w-5 h-5 text-purple-600" />
                   <div>
-                    <p className="text-sm text-gray-600">Date</p>
-                    <p className="font-semibold text-gray-800">
+                    <p className="text-sm theme-text-secondary">Date</p>
+                    <p className="font-semibold theme-text-primary">
                       {startDate.toLocaleDateString('en-US', { 
                         weekday: 'long',
                         month: 'long', 
@@ -173,11 +192,11 @@ export function EventLandingPage() {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3 p-4 bg-white/40 rounded-xl">
+                <div className="flex items-center gap-3 p-4 theme-card-secondary rounded-xl">
                   <Clock className="w-5 h-5 text-purple-600" />
                   <div>
-                    <p className="text-sm text-gray-600">Time</p>
-                    <p className="font-semibold text-gray-800">
+                    <p className="text-sm theme-text-secondary">Time</p>
+                    <p className="font-semibold theme-text-primary">
                       {startDate.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })} 
                       {' - '}
                       {endDate.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
@@ -203,7 +222,7 @@ export function EventLandingPage() {
                 View Song Requests →
               </Button>
 
-              <p className="text-center text-sm text-gray-600 mt-4">
+              <p className="text-center text-sm theme-text-secondary mt-4">
                 🎵 See what others are requesting & vote on your favorites!
               </p>
             </CardContent>

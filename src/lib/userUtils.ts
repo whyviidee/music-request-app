@@ -3,26 +3,21 @@
  * This script helps identify and fix users without display_name
  */
 
-export async function checkUsersWithoutDisplayName() {
-  // Note: Direct query not available in InstantDB, would need to use useQuery hook
-  console.warn('checkUsersWithoutDisplayName is not implemented - requires useQuery hook in React component')
-  return []
-}
 
 export async function fixUsersWithoutDisplayName() {
   try {
-    const usersWithoutName = await checkUsersWithoutDisplayName()
+    // const usersWithoutName = await checkUsersWithoutDisplayName()
     
-    if (usersWithoutName.length === 0) {
-      console.log('All users have display_name set!')
-      return
-    }
+    // if (usersWithoutName.length === 0) {
+    //   console.log('All users have display_name set!')
+    //   return
+    // }
 
-    console.log(`Found ${usersWithoutName.length} users without display_name. They will be redirected to onboarding.`)
+    // console.log(`Found ${usersWithoutName.length} users without display_name. They will be redirected to onboarding.`)
     
     // Note: We don't automatically fix this because it would require user interaction
     // Instead, we rely on the onboarding flow to handle this
-    return usersWithoutName
+    return []
   } catch (error) {
     console.error('Error fixing users:', error)
   }

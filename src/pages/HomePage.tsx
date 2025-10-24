@@ -3,14 +3,15 @@ import { useNavigate } from 'react-router-dom'
 import { db } from '@/lib/instant'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
-import { Music, LogOut, Calendar, MapPin, Clock, Users, Settings, Search, QrCode } from 'lucide-react'
-import { SkeletonEventCard, SkeletonList, SkeletonCard } from '@/components/ui/skeleton'
+import { Music, LogOut, Calendar, MapPin, Users, Settings, Search, QrCode } from 'lucide-react'
+import { SkeletonEventCard, SkeletonCard } from '@/components/ui/skeleton'
 import { NotificationCenter } from '@/components/NotificationCenter'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
+import { ThemeToggle } from '@/components/ThemeToggle'
 import { QRCodeScanner } from '@/components/QRCodeScanner'
 import { useLanguage } from '@/contexts/LanguageContext'
 import { t } from '@/lib/i18n'
+import { formatEventDateForDisplay } from '@/lib/eventTimeUtils'
 import type { Event } from '@/types'
 
 export function HomePage() {
@@ -130,25 +131,12 @@ export function HomePage() {
     return now >= starts && now <= ends
   }
 
-  function formatDate(dateStr: string): string {
-    const date = new Date(dateStr)
-    return date.toLocaleDateString('en-US', { 
-      month: 'short', 
-      day: 'numeric', 
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    })
-  }
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-200 via-blue-200 to-indigo-300 relative overflow-hidden">
-        {/* Background elements */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-purple-300/40 rounded-full blur-3xl" />
-          <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-blue-300/40 rounded-full blur-3xl" />
-        </div>
+      <div className="min-h-screen relative overflow-hidden" style={{
+        background: 'var(--gradient-primary)'
+      }}>
 
         {/* Header */}
         <header className="relative z-10 max-w-6xl mx-auto px-4 py-6">
@@ -158,8 +146,8 @@ export function HomePage() {
                 <Music className="w-6 h-6 text-white" />
               </div>
               <div>
-                <h1 className="text-2xl font-bold text-gray-800">{t('home', 'title', language)}</h1>
-                <p className="text-sm text-gray-600">{t('home', 'subtitle', language)}</p>
+                <h1 className="text-2xl font-bold theme-text-high-contrast">{t('home', 'title', language)}</h1>
+                <p className="text-sm theme-text-medium-contrast">{t('home', 'subtitle', language)}</p>
               </div>
             </div>
             <div className="flex items-center gap-2">
@@ -196,27 +184,25 @@ export function HomePage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-200 via-blue-200 to-indigo-300 relative overflow-hidden">
-      {/* Background elements */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-purple-300/40 rounded-full blur-3xl" />
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-blue-300/40 rounded-full blur-3xl" />
-      </div>
+    <div className="min-h-screen relative overflow-hidden" style={{
+      background: 'var(--gradient-primary)'
+    }}>
 
       <div className="relative z-10">
         {/* Header */}
-        <header className="backdrop-blur-xl bg-white/30 border-b border-white/40 shadow-lg sticky top-0 z-20">
+        <header className="backdrop-blur-xl theme-card-secondary border-b shadow-lg sticky top-0 z-20">
           <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-blue-500 rounded-2xl flex items-center justify-center shadow-lg">
                 <Music className="w-6 h-6 text-white" />
               </div>
               <div>
-                <h1 className="text-lg sm:text-xl md:text-2xl font-bold text-gray-800">{t('home', 'title', language)}</h1>
-                <p className="text-xs sm:text-sm text-gray-600">{t('home', 'subtitle', language)}</p>
+                <h1 className="text-lg sm:text-xl md:text-2xl font-bold theme-text-high-contrast">{t('home', 'title', language)}</h1>
+                <p className="text-xs sm:text-sm theme-text-medium-contrast">{t('home', 'subtitle', language)}</p>
               </div>
             </div>
             <div className="flex items-center gap-1 sm:gap-2">
+              <ThemeToggle />
               <LanguageSwitcher />
               <NotificationCenter userId={user?.id || ''} />
               <button
@@ -224,28 +210,28 @@ export function HomePage() {
                 className="p-2 hover:bg-white/40 rounded-lg transition-colors touch-manipulation min-h-[44px] min-w-[44px] flex items-center justify-center"
                 title={t('home', 'scanQRCode', language)}
               >
-                <QrCode className="w-5 h-5 text-gray-700" />
+                <QrCode className="w-5 h-5 theme-text-medium-contrast" />
               </button>
               <button
                 onClick={() => navigate('/join')}
                 className="p-2 hover:bg-white/40 rounded-lg transition-colors touch-manipulation min-h-[44px] min-w-[44px] flex items-center justify-center"
                 title={t('home', 'enterEventCode', language)}
               >
-                <Search className="w-5 h-5 text-gray-700" />
+                <Search className="w-5 h-5 theme-text-medium-contrast" />
               </button>
               <button
                 onClick={() => navigate('/settings')}
                 className="p-2 hover:bg-white/40 rounded-lg transition-colors touch-manipulation min-h-[44px] min-w-[44px] flex items-center justify-center"
                 title={t('home', 'settings', language)}
               >
-                <Settings className="w-5 h-5 text-gray-700" />
+                <Settings className="w-5 h-5 theme-text-medium-contrast" />
               </button>
               <button
                 onClick={handleLogout}
                 className="p-2 hover:bg-white/40 rounded-lg transition-colors touch-manipulation min-h-[44px] min-w-[44px] flex items-center justify-center"
                 title={t('home', 'logout', language)}
               >
-                <LogOut className="w-5 h-5 text-gray-700" />
+                <LogOut className="w-5 h-5 theme-text-medium-contrast" />
               </button>
             </div>
           </div>
@@ -253,29 +239,15 @@ export function HomePage() {
 
         {/* Main Content */}
         <main className="max-w-6xl mx-auto px-4 py-8 space-y-6">
-          {/* Search Bar */}
-          <div className="backdrop-blur-xl bg-white/40 rounded-xl p-4 border border-white/40 shadow-lg">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500" />
-              <Input
-                type="text"
-                placeholder={t('home', 'searchPlaceholder', language)}
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 bg-white/60 border-white/60 text-gray-800 placeholder:text-gray-500"
-              />
-            </div>
-          </div>
-
           {/* Events List */}
           {sortedEvents.length === 0 ? (
-            <Card className="backdrop-blur-xl bg-white/40 border-white/40 shadow-2xl">
+            <Card className="backdrop-blur-xl theme-card-enhanced shadow-2xl">
               <CardContent className="pt-12 pb-12 text-center">
-                <Music className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-                <h3 className="text-xl font-bold text-gray-800 mb-2">
+                <Music className="w-16 h-16 theme-text-low-contrast mx-auto mb-4" />
+                <h3 className="text-xl font-bold theme-text-high-contrast mb-2">
                   {searchQuery ? t('home', 'noEventsFound', language) : t('home', 'noEventsAvailable', language)}
                 </h3>
-                <p className="text-gray-600">
+                <p className="theme-text-medium-contrast">
                   {searchQuery 
                     ? t('home', 'tryDifferentSearch', language)
                     : t('home', 'checkBackLater', language)}
@@ -305,14 +277,14 @@ export function HomePage() {
                 return (
                   <Card 
                     key={event.id}
-                    className="backdrop-blur-xl bg-white/40 border-white/40 shadow-lg hover:shadow-xl transition-shadow"
+                    className="backdrop-blur-xl theme-card-enhanced shadow-lg hover:shadow-xl transition-shadow"
                   >
                     <CardContent className="pt-6">
                       <div className="space-y-4">
                         {/* Header */}
                         <div>
                           <div className="flex items-center gap-2 mb-2">
-                            <h3 className="text-xl font-bold text-gray-800 flex-1 line-clamp-1">
+                            <h3 className="text-xl font-bold theme-text-high-contrast flex-1 line-clamp-1">
                               {event.name}
                             </h3>
                             <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold text-white ${statusConfig.color}`}>
@@ -324,13 +296,13 @@ export function HomePage() {
 
                         {/* Details */}
                         <div className="space-y-2 text-sm">
-                          <div className="flex items-center gap-2 text-gray-600">
+                          <div className="flex items-center gap-2 theme-text-medium-contrast">
                             <MapPin className="w-4 h-4 flex-shrink-0" />
                             <span className="line-clamp-1">{event.venue}</span>
                           </div>
-                          <div className="flex items-center gap-2 text-gray-600">
+                          <div className="flex items-center gap-2 theme-text-medium-contrast">
                             <Calendar className="w-4 h-4 flex-shrink-0" />
-                            <span className="line-clamp-1">{formatDate(event.starts_at)}</span>
+                            <span className="line-clamp-1">{formatEventDateForDisplay(event.starts_at)}</span>
                           </div>
                           <div className="flex items-center gap-2 text-purple-700">
                             <Users className="w-4 h-4 flex-shrink-0" />
@@ -355,13 +327,13 @@ export function HomePage() {
           )}
 
           {/* Help Card */}
-          <Card className="backdrop-blur-xl bg-white/40 border-white/40 shadow-lg">
+          <Card className="backdrop-blur-xl theme-card-enhanced shadow-lg">
             <CardContent className="pt-6 pb-6">
               <div className="text-center space-y-3">
-                <p className="text-sm text-gray-700 font-medium">
+                <p className="text-sm theme-text-medium-contrast font-medium">
                   🔍 {t('home', 'cantFindEvent', language)}
                 </p>
-                <p className="text-xs text-gray-600">
+                <p className="text-xs theme-text-low-contrast">
                   {t('home', 'privateEventsNote', language)}
                 </p>
                 <Button
@@ -378,10 +350,10 @@ export function HomePage() {
 
         {/* Footer */}
         <footer className="max-w-6xl mx-auto px-4 py-6 text-center">
-          <p className="text-sm text-gray-700 font-medium">
+          <p className="text-sm theme-text-medium-contrast font-medium">
             🎵 Good vibes only! 🎉
           </p>
-          <p className="text-xs text-gray-600 mt-2">
+          <p className="text-xs theme-text-low-contrast mt-2">
             Developed by{' '}
             <a 
               href="https://instagram.com/deejay.dago" 

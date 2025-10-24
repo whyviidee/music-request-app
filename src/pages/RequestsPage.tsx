@@ -1,34 +1,50 @@
+// Página principal onde os utilizadores fazem pedidos de música
 import { useState, useEffect, useCallback } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { db } from '@/lib/instant'
+// Componentes de UI
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Music, User, LogOut, Send, Clock, CheckCircle2, XCircle, Trash2, ThumbsUp, Flame, Users, Settings, Home, Mail } from 'lucide-react'
-import { SkeletonRequestCard, SkeletonList } from '@/components/ui/skeleton'
+import { Card, CardContent } from '@/components/ui/card'
+// Ícones
+import { Music, User, LogOut, Send, Clock, CheckCircle2, XCircle, Trash2, Flame, Users, Settings, Home, Mail } from 'lucide-react'
+// Componentes de skeleton para loading
+import { SkeletonRequestCard } from '@/components/ui/skeleton'
+// Componentes personalizados
 import { NotificationCenter } from '@/components/NotificationCenter'
+import { LanguageSwitcher } from '@/components/LanguageSwitcher'
+import { ThemeToggle } from '@/components/ThemeToggle'
+// Tipos e serviços
 import type { Request } from '@/types'
 import { id } from '@instantdb/react'
 import { fetchSongMetadata } from '@/services/metadataService'
 import { toggleVote, useHasVoted } from '@/services/votingService'
 import { getUserDisplayName } from '@/lib/userUtils'
-import { LanguageSwitcher } from '@/components/LanguageSwitcher'
+// Contextos e utilitários
+import { useLanguage } from '@/contexts/LanguageContext'
+import { t } from '@/lib/i18n'
 
+// Componente principal da página de pedidos de música
 export function RequestsPage() {
+  // Hooks para navegação e autenticação
   const navigate = useNavigate()
   const { user } = db.useAuth()
   const [searchParams] = useSearchParams()
+  const { language } = useLanguage()
   
+  // Estados para o formulário de pedido de música
   const [eventId, setEventId] = useState<string | null>(null)
   const [eventName, setEventName] = useState<string>('Event')
   const [songTitle, setSongTitle] = useState('')
   const [artist, setArtist] = useState('')
   const [note, setNote] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
+  
+  // Estados para controlar as abas (meus pedidos vs comunidade)
   const [activeTab, setActiveTab] = useState<'my-requests' | 'community'>('my-requests')
   const [isValidatingAccess, setIsValidatingAccess] = useState(true)
   
-  // 🆕 Quick Login State
+  // Estados para o sistema de login rápido inline
   const [showQuickLogin, setShowQuickLogin] = useState(false)
   const [loginEmail, setLoginEmail] = useState('')
   const [loginCode, setLoginCode] = useState('')
@@ -55,8 +71,9 @@ export function RequestsPage() {
   const userRoles = userRecord?.roles || [userRecord?.role] || []
   const isDJOrAdmin = userRoles.includes('dj') || userRoles.includes('admin')
   
-  // 🎵 Submit Request Function (using useCallback to avoid dependency issues)
+  // Função para submeter pedido de música (usando useCallback para evitar problemas de dependências)
   const submitRequest = useCallback(async (title: string, artistName: string, noteText: string) => {
+    // Verificar se temos utilizador e evento
     if (!user || !eventId) return { success: false, error: 'Missing user or event' }
     
     setIsSubmitting(true)
@@ -64,48 +81,48 @@ export function RequestsPage() {
       const now = new Date().toISOString()
       const requestId = id()
       
-      // Create request in InstantDB
+      // Criar pedido na base de dados InstantDB
       await db.transact([
         (db.tx as any).requests[requestId].update({
-          user_id: user.id,
-          event_id: eventId,
-          input_title: title,
-          input_artist: artistName,
-          note: noteText || null,
-          title: title,
-          artist: artistName,
-          status: 'pending',
-          metadata_status: 'none',
-          bpm_source: 'unknown',
-          bpm_confidence: 'low',
-          bpm_flags: [],
-          external_ids: {},
-          vote_count: 1,
-          created_at: now,
-          updated_at: now,
+          user_id: user.id,                    // ID do utilizador
+          event_id: eventId,                   // ID do evento
+          input_title: title,                  // Título original inserido
+          input_artist: artistName,            // Artista original inserido
+          note: noteText || null,              // Nota opcional
+          title: title,                        // Título final
+          artist: artistName,                  // Artista final
+          status: 'pending',                   // Status inicial
+          metadata_status: 'none',             // Status dos metadados
+          bpm_source: 'unknown',               // Fonte do BPM
+          bpm_confidence: 'low',               // Confiança do BPM
+          bpm_flags: [],                       // Flags do BPM
+          external_ids: {},                    // IDs externos
+          vote_count: 1,                       // Contador de votos (inicia com 1)
+          created_at: now,                     // Data de criação
+          updated_at: now,                     // Data de atualização
         }),
       ])
 
-      // Reset form
+      // Limpar formulário após submissão bem-sucedida
       setSongTitle('')
       setArtist('')
       setNote('')
       setIsSubmitting(false)
 
-      // Fetch metadata in the background
+      // Buscar metadados em background (não bloqueia o utilizador)
       fetchSongMetadata(title, artistName, { requestId }).then(result => {
         if (result.success) {
-          console.log('✅ Metadata fetched successfully')
+          console.log('✅ Metadados obtidos com sucesso')
         } else {
-          console.warn('⚠️ Metadata not found:', result.error)
+          console.warn('⚠️ Metadados não encontrados:', result.error)
         }
       }).catch(err => {
-        console.error('❌ Metadata fetch error:', err)
+        console.error('❌ Erro ao obter metadados:', err)
       })
       
       return { success: true }
     } catch (error) {
-      console.error('Failed to submit request:', error)
+      console.error('Falha ao submeter pedido:', error)
       setIsSubmitting(false)
       return { success: false, error }
     }
@@ -414,12 +431,9 @@ export function RequestsPage() {
   // Show loading screen while validating access
   if (isValidatingAccess || !eventId) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-200 via-blue-200 to-indigo-300 relative overflow-hidden">
-        {/* Background elements */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-purple-300/40 rounded-full blur-3xl" />
-          <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-blue-300/40 rounded-full blur-3xl" />
-        </div>
+      <div className="min-h-screen relative overflow-hidden" style={{
+        background: 'var(--gradient-primary)'
+      }}>
 
         {/* Header Skeleton */}
         <header className="relative z-10 max-w-4xl mx-auto px-4 py-6">
@@ -468,27 +482,25 @@ export function RequestsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-200 via-blue-200 to-indigo-300 relative overflow-hidden">
-      {/* Background elements */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-purple-300/40 rounded-full blur-3xl" />
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-blue-300/40 rounded-full blur-3xl" />
-      </div>
+    <div className="min-h-screen relative overflow-hidden" style={{
+      background: 'var(--gradient-primary)'
+    }}>
 
       <div className="relative z-10">
         {/* Header */}
-        <header className="backdrop-blur-xl bg-white/30 border-b border-white/40 shadow-lg sticky top-0 z-20">
-          <div className="max-w-2xl mx-auto px-4 py-4 flex items-center justify-between">
+        <header className="backdrop-blur-xl theme-card-secondary border-b shadow-lg sticky top-0 z-20">
+          <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-blue-500 rounded-2xl flex items-center justify-center shadow-lg">
-                <Music className="w-5 h-5 text-white" />
+              <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-blue-500 rounded-2xl flex items-center justify-center shadow-lg">
+                <Music className="w-6 h-6 text-white" />
               </div>
               <div>
-                <h1 className="text-base sm:text-lg font-bold text-gray-800">{eventName}</h1>
-                <p className="text-xs text-gray-600">Request your favorite tracks</p>
+                <h1 className="text-lg sm:text-xl md:text-2xl font-bold theme-text-high-contrast">{eventName}</h1>
+                <p className="text-xs sm:text-sm theme-text-medium-contrast">Request your favorite tracks</p>
               </div>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1 sm:gap-2">
+              <ThemeToggle />
               <LanguageSwitcher />
               {user && (
                 <>
@@ -496,25 +508,25 @@ export function RequestsPage() {
                   {!isDJOrAdmin && (
                     <button
                       onClick={() => navigate('/home')}
-                      className="p-2 hover:bg-white/40 rounded-lg transition-colors"
+                      className="p-2 hover:bg-white/40 rounded-lg transition-colors touch-manipulation min-h-[44px] min-w-[44px] flex items-center justify-center"
                       title="Back to Home"
                     >
-                      <Home className="w-5 h-5 text-gray-700" />
+                      <Home className="w-5 h-5 theme-text-medium-contrast" />
                     </button>
                   )}
                   <button
                     onClick={() => navigate('/settings')}
-                    className="p-2 hover:bg-white/40 rounded-lg transition-colors"
+                    className="p-2 hover:bg-white/40 rounded-lg transition-colors touch-manipulation min-h-[44px] min-w-[44px] flex items-center justify-center"
                     title="Settings"
                   >
-                    <Settings className="w-5 h-5 text-gray-700" />
+                    <Settings className="w-5 h-5 theme-text-medium-contrast" />
                   </button>
                   <button
                     onClick={handleLogout}
-                    className="p-2 hover:bg-white/40 rounded-lg transition-colors"
+                    className="p-2 hover:bg-white/40 rounded-lg transition-colors touch-manipulation min-h-[44px] min-w-[44px] flex items-center justify-center"
                     title="Logout"
                   >
-                    <LogOut className="w-5 h-5 text-gray-700" />
+                    <LogOut className="w-5 h-5 theme-text-medium-contrast" />
                   </button>
                 </>
               )}
@@ -655,15 +667,15 @@ export function RequestsPage() {
           <section>
             <div className="flex items-center gap-2 mb-4">
               <Music className="w-5 h-5 sm:w-6 sm:h-6 text-purple-600" />
-              <h2 className="text-xl sm:text-2xl font-bold text-gray-800">Request a Song</h2>
+              <h2 className="text-xl sm:text-2xl font-bold theme-text-high-contrast">Request a Song</h2>
         </div>
 
-            <Card className="backdrop-blur-xl bg-white/40 border-white/40 shadow-2xl">
+            <Card className="backdrop-blur-xl theme-card-enhanced shadow-2xl">
               <CardContent className="pt-6">
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Song Title */}
                   <div className="space-y-2">
-                    <label htmlFor="songTitle" className="text-sm font-medium text-gray-700">
+                    <label htmlFor="songTitle" className="text-sm font-medium theme-text-medium-contrast">
                       Song Title *
                     </label>
             <Input
@@ -672,14 +684,14 @@ export function RequestsPage() {
                       placeholder="Enter song title"
                       value={songTitle}
                       onChange={(e) => setSongTitle(e.target.value)}
-                      className="bg-white/60 border-white/60 text-gray-800 placeholder:text-gray-500 h-12 text-base"
+                      className="theme-card-secondary theme-text-high-contrast placeholder:theme-text-low-contrast h-12 text-base"
               required
             />
           </div>
 
           {/* Artist */}
                   <div className="space-y-2">
-                    <label htmlFor="artist" className="text-sm font-medium text-gray-700">
+                    <label htmlFor="artist" className="text-sm font-medium theme-text-medium-contrast">
                       Artist *
                     </label>
             <Input
@@ -688,25 +700,25 @@ export function RequestsPage() {
                       placeholder="Enter artist name"
                       value={artist}
                       onChange={(e) => setArtist(e.target.value)}
-                      className="bg-white/60 border-white/60 text-gray-800 placeholder:text-gray-500 h-12 text-base"
+                      className="theme-card-secondary theme-text-high-contrast placeholder:theme-text-low-contrast h-12 text-base"
               required
             />
           </div>
 
                   {/* Note */}
-                  <div className="space-y-2">
-                    <label htmlFor="note" className="text-sm font-medium text-gray-700">
-                      Note (optional)
+                  <div className="space-y-3">
+                    <label htmlFor="note" className="text-sm font-medium theme-text-medium-contrast">
+                      {t('requests', 'noteOptional', language)}
                     </label>
                     <textarea
               id="note"
-                      placeholder="Add a message for the DJ..."
+                      placeholder={t('requests', 'addMessageForDJ', language)}
               value={note}
               onChange={(e) => setNote(e.target.value)}
-                      className="flex min-h-[80px] w-full rounded-lg border border-white/60 bg-white/60 px-3 py-2 text-sm text-gray-800 placeholder:text-gray-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 disabled:cursor-not-allowed disabled:opacity-50 transition-colors resize-none"
+                      className="flex min-h-[80px] w-full rounded-lg border theme-card-secondary theme-text-high-contrast placeholder:theme-text-low-contrast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 disabled:cursor-not-allowed disabled:opacity-50 transition-colors resize-none px-3 py-3"
                       maxLength={200}
             />
-                    <p className="text-xs text-gray-600">{note.length}/200 characters</p>
+                    <p className="text-xs theme-text-low-contrast">{note.length}/200 {t('requests', 'characters', language)}</p>
           </div>
 
                   {/* Request Limit Warning */}
@@ -741,7 +753,7 @@ export function RequestsPage() {
             )}
           </Button>
 
-                  <p className="text-xs text-center text-gray-600">
+                  <p className="text-xs text-center theme-text-low-contrast">
                     {user ? `${pendingCount}/3 pending requests` : 'Login takes 30 seconds! 🚀'}
                   </p>
         </form>
@@ -813,22 +825,22 @@ export function RequestsPage() {
         <div>
 
             {requests.length === 0 ? (
-              <Card className="backdrop-blur-xl bg-white/40 border-white/40 shadow-2xl">
+              <Card className="backdrop-blur-xl theme-card-enhanced shadow-2xl">
                 <CardContent className="pt-6 pb-6 text-center">
-                  <Music className="w-12 h-12 text-gray-400 mx-auto mb-3" />
-                  <p className="text-gray-600 font-medium">No requests yet</p>
-                  <p className="text-sm text-gray-500 mt-1">Submit your first song request above!</p>
+                  <Music className="w-12 h-12 theme-text-low-contrast mx-auto mb-3" />
+                  <p className="theme-text-medium-contrast font-medium">No requests yet</p>
+                  <p className="text-sm theme-text-low-contrast mt-1">Submit your first song request above!</p>
                 </CardContent>
               </Card>
             ) : (
               <div className="space-y-3">
                 {requests.map((request) => (
-                  <Card key={request.id} className="backdrop-blur-xl bg-white/40 border-white/40 shadow-lg">
+                  <Card key={request.id} className="backdrop-blur-xl theme-card-enhanced shadow-lg">
                     <CardContent className="pt-4 pb-4">
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex-1">
                           <div className="flex items-center gap-2 mb-1">
-                            <h3 className="font-semibold text-gray-800 text-lg">
+                            <h3 className="font-semibold theme-text-high-contrast text-lg">
                               {request.title}
                             </h3>
                             {/* Vote count badge */}
@@ -839,7 +851,7 @@ export function RequestsPage() {
                               </span>
                             )}
                           </div>
-                          <p className="text-sm text-gray-600 mt-0.5">{request.artist}</p>
+                          <p className="text-sm theme-text-medium-contrast mt-0.5">{request.artist}</p>
                           
                           {/* Metadata badges (NO BPM for guests) */}
                           {(request.genre || request.year) && (
@@ -850,14 +862,14 @@ export function RequestsPage() {
                                 </span>
                               )}
                               {request.year && (
-                                <span className="px-2 py-1 rounded-md bg-gray-100 text-gray-700 text-xs">
+                                <span className="px-2 py-1 rounded-md theme-card-secondary theme-text-medium-contrast text-xs">
                                   {request.year}
                                 </span>
                               )}
         </div>
                           )}
                           
-                          <p className="text-xs text-gray-500 mt-2">{getTimeAgo(new Date(request.created_at))}</p>
+                          <p className="text-xs theme-text-low-contrast mt-2">{getTimeAgo(new Date(request.created_at))}</p>
                         </div>
                         <div className="flex items-center gap-2 flex-shrink-0">
                           {getStatusBadge(request.status)}
@@ -899,11 +911,11 @@ export function RequestsPage() {
                 <SkeletonRequestCard />
               </div>
             ) : communityRequests.length === 0 ? (
-              <Card className="backdrop-blur-xl bg-white/40 border-white/40 shadow-2xl">
+              <Card className="backdrop-blur-xl theme-card-enhanced shadow-2xl">
                 <CardContent className="pt-6 pb-6 text-center">
-                  <Music className="w-12 h-12 text-gray-400 mx-auto mb-3" />
-                  <p className="text-gray-600 font-medium">No community requests yet</p>
-                  <p className="text-sm text-gray-500 mt-1">Be the first to request a song!</p>
+                  <Music className="w-12 h-12 theme-text-low-contrast mx-auto mb-3" />
+                  <p className="theme-text-medium-contrast font-medium">No community requests yet</p>
+                  <p className="text-sm theme-text-low-contrast mt-1">Be the first to request a song!</p>
                 </CardContent>
               </Card>
         ) : (
@@ -927,10 +939,10 @@ export function RequestsPage() {
 
                       {/* Footer */}
                       <footer className="max-w-2xl mx-auto px-4 py-6 text-center">
-                        <p className="text-sm text-gray-700 font-medium">
+                        <p className="text-sm theme-text-medium-contrast font-medium">
                           🎵 Good vibes only! 🎉
                         </p>
-                        <p className="text-xs text-gray-600 mt-2">
+                        <p className="text-xs theme-text-low-contrast mt-2">
                           Developed by{' '}
                           <a 
                             href="https://instagram.com/deejay.dago" 
@@ -940,6 +952,12 @@ export function RequestsPage() {
                           >
                             Yuri Dagot
                           </a>
+                        </p>
+                        <p className="text-xs theme-text-low-contrast mt-3 opacity-60">
+                          💡 Tip: Vote for songs you love! The DJ will play the most popular requests.
+                        </p>
+                        <p className="text-xs theme-text-low-contrast mt-1 opacity-40">
+                          Note: DJs have limited music libraries, so popular votes help prioritize songs.
                         </p>
                       </footer>
       </div>
@@ -968,7 +986,7 @@ function CommunityRequestCard({
 
     setIsVoting(true)
     try {
-      const result = await toggleVote(request.id, userId, hasVoted, request.vote_count || 0, voteId || undefined)
+      const result = await toggleVote(request.id, userId, hasVoted, request.vote_count || 0, voteId || undefined, request)
       if (!result.success) {
         console.error('Failed to vote:', result.error)
       }
@@ -980,10 +998,10 @@ function CommunityRequestCard({
   }
 
   return (
-    <Card className="backdrop-blur-xl bg-white/40 border-white/40 shadow-lg">
+    <Card className="backdrop-blur-xl theme-card-enhanced shadow-lg">
       <CardContent className="pt-4 pb-4">
         <div className="flex items-start gap-3">
-          {/* Upvote Button */}
+          {/* Vote Button */}
           <div className="flex flex-col items-center gap-1 flex-shrink-0">
             <button
               onClick={handleUpvote}
@@ -991,42 +1009,44 @@ function CommunityRequestCard({
               className={`
                 p-2 rounded-lg transition-all transform
                 ${isOwnRequest
-                  ? 'bg-gray-100 cursor-not-allowed opacity-50'
+                  ? 'theme-card-secondary cursor-not-allowed opacity-50'
                   : hasVoted
-                  ? 'bg-gradient-to-br from-orange-400 to-red-500 text-white shadow-lg scale-110'
-                  : 'bg-white/60 hover:bg-gradient-to-br hover:from-orange-400 hover:to-red-500 hover:text-white hover:scale-105'
+                  ? 'bg-gradient-to-br from-pink-400 to-red-500 text-white shadow-lg scale-110'
+                  : 'theme-card-secondary hover:bg-gradient-to-br hover:from-pink-400 hover:to-red-500 hover:text-white hover:scale-105'
                 }
                 ${isVoting ? 'opacity-50 cursor-wait' : ''}
               `}
-              title={isOwnRequest ? 'Your own request' : hasVoted ? 'Remove vote' : 'Upvote this request'}
+              title={isOwnRequest ? 'Your own request' : hasVoted ? 'Remove vote' : 'Vote for this song!'}
             >
-              <ThumbsUp className={`w-5 h-5 ${hasVoted ? 'fill-current' : ''}`} />
+              <span className="text-lg">
+                {hasVoted ? '❤️' : '🤍'}
+              </span>
             </button>
             {/* Vote Count */}
             <span
               className={`
-                text-sm font-bold px-2 py-0.5 rounded-full
+                text-sm font-bold px-2 py-0.5 rounded-full flex items-center gap-1
                 ${request.vote_count > 10
-                  ? 'bg-gradient-to-r from-orange-400 to-red-500 text-white'
+                  ? 'bg-gradient-to-r from-pink-400 to-red-500 text-white'
                   : request.vote_count > 5
-                  ? 'bg-orange-100 text-orange-700'
-                  : 'bg-gray-100 text-gray-700'
+                  ? 'theme-card-secondary theme-text-medium-contrast'
+                  : 'theme-card-secondary theme-text-low-contrast'
                 }
               `}
             >
-              {request.vote_count}
+              ❤️ {request.vote_count}
             </span>
           </div>
 
           {/* Song Info */}
           <div className="flex-1">
             <div className="flex items-center gap-2 mb-1">
-              <h3 className="font-semibold text-gray-800 text-lg">{request.title}</h3>
+              <h3 className="font-semibold theme-text-high-contrast text-lg">{request.title}</h3>
               {request.vote_count > 10 && (
                 <Flame className="w-5 h-5 text-orange-500 animate-pulse" fill="currentColor" />
               )}
             </div>
-            <p className="text-sm text-gray-600">{request.artist}</p>
+            <p className="text-sm theme-text-medium-contrast">{request.artist}</p>
 
             {/* Metadata badges (NO BPM for guests) */}
             {(request.genre || request.year) && (
@@ -1037,7 +1057,7 @@ function CommunityRequestCard({
                   </span>
                 )}
                 {request.year && (
-                  <span className="px-2 py-1 rounded-md bg-gray-100 text-gray-700 text-xs">
+                  <span className="px-2 py-1 rounded-md theme-card-secondary theme-text-medium-contrast text-xs">
                     {request.year}
                   </span>
                 )}
@@ -1045,7 +1065,7 @@ function CommunityRequestCard({
             )}
 
             {/* Requester & Time */}
-            <p className="text-xs text-gray-500 mt-2">
+            <p className="text-xs theme-text-low-contrast mt-2">
               {isOwnRequest ? (
                 <span className="font-semibold text-purple-600">Your request</span>
               ) : (

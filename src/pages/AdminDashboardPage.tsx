@@ -13,10 +13,13 @@ import { Modal } from '@/components/ui/modal'
 import { getUserRoles, addRole, removeRole, formatRoles, getPrimaryRole, hasRole } from '@/lib/roles'
 import type { Role } from '@/lib/roles'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
+import { ThemeToggle } from '@/components/ThemeToggle'
+import { useLanguage } from '@/contexts/LanguageContext'
 
 export function AdminDashboardPage() {
   const navigate = useNavigate()
   const { user } = db.useAuth()
+  const { language } = useLanguage()
   const [searchQuery, setSearchQuery] = useState('')
   const [errorMessage, setErrorMessage] = useState('')
   const [showErrorModal, setShowErrorModal] = useState(false)
@@ -137,38 +140,41 @@ export function AdminDashboardPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-200 via-blue-200 to-indigo-300 flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--gradient-primary)' }}>
         <div className="text-center space-y-4">
           <div className="w-16 h-16 border-4 border-purple-500 border-t-transparent rounded-full animate-spin mx-auto" />
-          <p className="text-gray-700 font-medium">Loading admin dashboard...</p>
+          <p className="theme-text-medium-contrast font-medium">Loading admin dashboard...</p>
         </div>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-200 via-blue-200 to-indigo-300 relative overflow-hidden">
-      {/* Background elements */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-purple-300/40 rounded-full blur-3xl" />
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-blue-300/40 rounded-full blur-3xl" />
-      </div>
-
+    <div className="min-h-screen relative overflow-hidden" style={{ background: 'var(--gradient-primary)' }}>
       <div className="relative z-10">
         {/* Header */}
-        <header className="backdrop-blur-xl bg-white/30 border-b border-white/40 shadow-lg sticky top-0 z-20">
+        <header className="backdrop-blur-xl theme-card-secondary border-b shadow-lg sticky top-0 z-20">
           <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 bg-gradient-to-br from-yellow-500 to-orange-500 rounded-2xl flex items-center justify-center shadow-lg">
                 <Crown className="w-6 h-6 text-white" />
               </div>
               <div>
-                <h1 className="text-2xl font-bold text-gray-800">Admin Dashboard</h1>
-                <p className="text-xs text-gray-600">Manage all users & DJs</p>
+                <h1 className="text-lg sm:text-xl md:text-2xl font-bold theme-text-high-contrast">Admin Dashboard</h1>
+                <p className="text-xs sm:text-sm theme-text-medium-contrast">Manage all users & DJs</p>
               </div>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1 sm:gap-2">
+              <ThemeToggle />
               <LanguageSwitcher />
+              <Button
+                variant="ghost"
+                onClick={() => navigate('/settings')}
+                className="hover:bg-white/40"
+              >
+                <UserCheck className="w-4 h-4 mr-2" />
+                Edit Profile
+              </Button>
               {currentUserIsDJ && (
                 <Button
                   variant="ghost"
@@ -194,57 +200,57 @@ export function AdminDashboardPage() {
         {/* Stats Bar */}
         <div className="max-w-7xl mx-auto px-4 py-6">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <Card className="backdrop-blur-xl bg-white/40 border-white/40 shadow-lg">
+            <Card className="backdrop-blur-xl theme-card-enhanced shadow-lg">
               <CardContent className="pt-6">
                 <div className="flex items-center gap-3">
                   <div className="p-3 rounded-xl bg-gradient-to-br from-purple-400 to-purple-600 text-white">
                     <Users className="w-6 h-6" />
                   </div>
                   <div>
-                    <p className="text-3xl font-bold text-gray-800">{allUsers.length}</p>
-                    <p className="text-sm text-gray-600">Total Users</p>
+                    <p className="text-3xl font-bold theme-text-high-contrast">{allUsers.length}</p>
+                    <p className="text-sm theme-text-medium-contrast">Total Users</p>
                   </div>
                 </div>
               </CardContent>
             </Card>
 
-            <Card className="backdrop-blur-xl bg-white/40 border-white/40 shadow-lg">
+            <Card className="backdrop-blur-xl theme-card-enhanced shadow-lg">
               <CardContent className="pt-6">
                 <div className="flex items-center gap-3">
                   <div className="p-3 rounded-xl bg-gradient-to-br from-gray-400 to-gray-600 text-white">
                     <UserCheck className="w-6 h-6" />
                   </div>
                   <div>
-                    <p className="text-3xl font-bold text-gray-800">{guestCount}</p>
-                    <p className="text-sm text-gray-600">Guests</p>
+                    <p className="text-3xl font-bold theme-text-high-contrast">{guestCount}</p>
+                    <p className="text-sm theme-text-medium-contrast">Guests</p>
                   </div>
                 </div>
               </CardContent>
             </Card>
 
-            <Card className="backdrop-blur-xl bg-white/40 border-white/40 shadow-lg">
+            <Card className="backdrop-blur-xl theme-card-enhanced shadow-lg">
               <CardContent className="pt-6">
                 <div className="flex items-center gap-3">
                   <div className="p-3 rounded-xl bg-gradient-to-br from-blue-400 to-blue-600 text-white">
                     <Music className="w-6 h-6" />
                   </div>
                   <div>
-                    <p className="text-3xl font-bold text-gray-800">{djCount}</p>
-                    <p className="text-sm text-gray-600">DJs</p>
+                    <p className="text-3xl font-bold theme-text-high-contrast">{djCount}</p>
+                    <p className="text-sm theme-text-medium-contrast">DJs</p>
                   </div>
                 </div>
               </CardContent>
             </Card>
 
-            <Card className="backdrop-blur-xl bg-white/40 border-white/40 shadow-lg">
+            <Card className="backdrop-blur-xl theme-card-enhanced shadow-lg">
               <CardContent className="pt-6">
                 <div className="flex items-center gap-3">
                   <div className="p-3 rounded-xl bg-gradient-to-br from-yellow-500 to-orange-500 text-white">
                     <Crown className="w-6 h-6" />
                   </div>
                   <div>
-                    <p className="text-3xl font-bold text-gray-800">{adminCount}</p>
-                    <p className="text-sm text-gray-600">Admins</p>
+                    <p className="text-3xl font-bold theme-text-high-contrast">{adminCount}</p>
+                    <p className="text-sm theme-text-medium-contrast">Admins</p>
                   </div>
                 </div>
               </CardContent>
@@ -255,13 +261,13 @@ export function AdminDashboardPage() {
         {/* Search */}
         <div className="max-w-7xl mx-auto px-4 pb-6">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 z-10" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 theme-text-low-contrast z-10" />
             <Input
               type="search"
               placeholder="Search users by name or email..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 py-2.5 rounded-xl bg-white/80 backdrop-blur-sm border-2 border-gray-200 text-gray-800 placeholder:text-gray-500 font-medium shadow-sm hover:bg-white hover:border-gray-300 focus:border-transparent"
+              className="pl-10 py-2.5 rounded-xl theme-card-secondary backdrop-blur-sm border-2 border-gray-200 theme-text-high-contrast placeholder:theme-text-low-contrast font-medium shadow-sm hover:bg-white hover:border-gray-300 focus:border-transparent"
             />
           </div>
         </div>
@@ -269,17 +275,17 @@ export function AdminDashboardPage() {
         {/* All Users */}
         <main className="max-w-7xl mx-auto px-4 pb-8">
           <section>
-            <Card className="backdrop-blur-xl bg-white/40 border-white/40 shadow-lg">
+            <Card className="backdrop-blur-xl theme-card-enhanced shadow-lg">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2">
+                <CardTitle className="flex items-center gap-2 theme-text-high-contrast">
                   <Users className="w-5 h-5 text-purple-600" />
                   All Users ({filteredUsers.length})
                 </CardTitle>
-                <p className="text-sm text-gray-600">Manage all users and their roles</p>
+                <p className="text-sm theme-text-medium-contrast">Manage all users and their roles</p>
               </CardHeader>
               <CardContent>
                 {filteredUsers.length === 0 ? (
-                  <p className="text-center text-gray-500 py-8">No users found</p>
+                  <p className="text-center theme-text-low-contrast py-8">No users found</p>
                 ) : (
                   <div className="space-y-3">
                     {filteredUsers.map((u) => (

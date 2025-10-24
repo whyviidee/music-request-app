@@ -9,26 +9,32 @@ import {
   Music, LogOut, ArrowLeft, Search, Filter, Clock, 
   CheckCircle2, XCircle, Info, RotateCw, ChevronDown,
   TrendingUp, Users as UsersIcon, Plus, Send, AlertCircle, Play,
-  Flame, X
+  Flame, X, Edit3
 } from 'lucide-react'
 import { NotificationCenter } from '@/components/NotificationCenter'
 import type { Request, Event } from '@/types'
 import { id } from '@instantdb/react'
-import { refreshRequestMetadata, formatBPM } from '@/services/metadataService'
+import { refreshRequestMetadata } from '@/services/metadataService'
 import { fetchBPMFromOpenAI } from '@/services/openaiAPI'
 import { notifyRequestStatusChange } from '@/services/notificationService'
 import { getUserDisplayName } from '@/lib/userUtils'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
+import { ThemeToggle } from '@/components/ThemeToggle'
+import { useLanguage } from '@/contexts/LanguageContext'
+import { t, type Language } from '@/lib/i18n'
+import { saveBPMToCache } from '@/services/bpmCacheService'
 
 export function DJDashboardPage() {
   const navigate = useNavigate()
   const { eventId } = useParams<{ eventId: string }>()
   const { user } = db.useAuth()
+  const { language } = useLanguage()
 
   // State
   const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'accepted' | 'rejected'>('pending')
   const [searchQuery, setSearchQuery] = useState('')
   const [sortBy, setSortBy] = useState<'newest' | 'oldest' | 'bpm' | 'title' | 'artist' | 'most_voted'>('newest')
+  const [bpmSortDirection, setBpmSortDirection] = useState<'asc' | 'desc'>('desc')
   const [showRejectModal, setShowRejectModal] = useState(false)
   const [selectedRequest, setSelectedRequest] = useState<Request | null>(null)
   const [rejectReason, setRejectReason] = useState('')
@@ -43,6 +49,10 @@ export function DJDashboardPage() {
   const [showMetadataModal, setShowMetadataModal] = useState(false)
   const [metadataResult, setMetadataResult] = useState<any>(null)
   const [isRefreshingMetadata, setIsRefreshingMetadata] = useState(false)
+  const [showBPMEditModal, setShowBPMEditModal] = useState(false)
+  const [selectedBPMRequest, setSelectedBPMRequest] = useState<Request | null>(null)
+  const [showInfoModal, setShowInfoModal] = useState(false)
+  const [selectedInfoRequest, setSelectedInfoRequest] = useState<Request | null>(null)
 
   // Query data
   const { data, isLoading } = db.useQuery(
@@ -62,6 +72,9 @@ export function DJDashboardPage() {
               },
             },
           },
+          users: {
+            $: {}
+          }
         } as any)
       : null
   )
@@ -69,6 +82,26 @@ export function DJDashboardPage() {
   const event = ((data as any)?.events?.[0] || null) as Event | null
   const allEvents = ((data as any)?.events || []) as Event[]
   const requests = ((data as any)?.requests || []) as (Request & { user?: any })[]
+  const allUsers = ((data as any)?.users || []) as any[]
+
+  // Query votes separately to avoid circular dependency
+  const { data: votesData } = db.useQuery(
+    eventId && requests.length > 0
+      ? ({
+          votes: {
+            $: {
+              where: {
+                request_id: {
+                  $in: requests.map(r => r.id)
+                }
+              }
+            }
+          }
+        } as any)
+      : null
+  )
+
+  const allVotes = ((votesData as any)?.votes || []) as any[]
 
   // Rejection presets
   const rejectReasons = [
@@ -109,7 +142,13 @@ export function DJDashboardPage() {
         case 'oldest':
           return new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
         case 'bpm':
-          return (b.bpm || 0) - (a.bpm || 0)
+          // Sort by BPM, with songs without BPM at the end
+          if (!a.bpm && !b.bpm) return 0
+          if (!a.bpm) return 1
+          if (!b.bpm) return -1
+          return bpmSortDirection === 'desc' 
+            ? (b.bpm || 0) - (a.bpm || 0)
+            : (a.bpm || 0) - (b.bpm || 0)
         case 'title':
           return a.title.localeCompare(b.title)
         case 'artist':
@@ -120,7 +159,7 @@ export function DJDashboardPage() {
     })
 
     return sorted
-  }, [requests, statusFilter, searchQuery, sortBy])
+  }, [requests, statusFilter, searchQuery, sortBy, bpmSortDirection])
 
   // Stats
   const stats = useMemo(() => {
@@ -192,7 +231,43 @@ export function DJDashboardPage() {
       setIsRefreshingMetadata(true)
       console.log('🔄 Refreshing metadata for:', request.title)
       
-      // First try Spotify
+      // First, check if we already have similar metadata in our database
+      const existingRequest = findSimilarRequestInDatabase(request.title, request.artist)
+      if (existingRequest && existingRequest.bpm) {
+        console.log('✅ Found similar request in database with BPM:', existingRequest.bpm)
+        
+        // Update the current request with the found BPM
+        await db.transact([
+          (db.tx as any).requests[request.id].update({
+            bpm: existingRequest.bpm,
+            bpm_source: existingRequest.bpm_source,
+            bpm_confidence: existingRequest.bpm_confidence,
+            updated_at: new Date().toISOString(),
+          }),
+        ])
+        
+        setMetadataResult({
+          request: request,
+          success: true,
+          metadata: {
+            title: request.title,
+            artist: request.artist,
+            bpm: existingRequest.bpm,
+            confidence: existingRequest.bpm_confidence,
+            source: 'database_cache',
+            reasoning: 'Found similar song in database'
+          },
+          error: null,
+          searchedFor: {
+            title: request.title,
+            artist: request.artist
+          }
+        })
+        setShowMetadataModal(true)
+        return
+      }
+      
+      // If no database match, try Spotify
       const result = await refreshRequestMetadata(request.id, request)
       
       // If Spotify didn't find it, try OpenAI as fallback
@@ -269,6 +344,31 @@ export function DJDashboardPage() {
     }
   }
 
+  // Helper function to find similar requests in database
+  const findSimilarRequestInDatabase = (title: string, artist: string): Request | null => {
+    const normalizedTitle = title.toLowerCase().trim()
+    const normalizedArtist = artist.toLowerCase().trim()
+    
+    // Look for requests with similar title and artist that have BPM data
+    const similarRequest = requests.find(req => {
+      const reqTitle = req.title.toLowerCase().trim()
+      const reqArtist = req.artist.toLowerCase().trim()
+      
+      // Check for exact match or very similar match
+      const titleMatch = reqTitle === normalizedTitle || 
+                       reqTitle.includes(normalizedTitle) || 
+                       normalizedTitle.includes(reqTitle)
+      
+      const artistMatch = reqArtist === normalizedArtist || 
+                        reqArtist.includes(normalizedArtist) || 
+                        normalizedArtist.includes(reqArtist)
+      
+      return titleMatch && artistMatch && req.bpm
+    })
+    
+    return similarRequest || null
+  }
+
   const handleSubmitDjRequest = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!user || !eventId) return
@@ -312,6 +412,45 @@ export function DJDashboardPage() {
     }
   }
 
+  const handleSaveBPM = async (requestId: string, bpm: number) => {
+    try {
+      await db.transact([
+        (db.tx as any).requests[requestId].update({
+          bpm: bpm,
+          bpm_source: 'dj_manual',
+          bpm_confidence: 'high',
+          updated_at: new Date().toISOString(),
+        }),
+      ])
+      
+      // Save to global cache for future requests
+      const request = requests.find(r => r.id === requestId)
+      if (request) {
+        await saveBPMToCache(request.title, request.artist, bpm, 'dj_manual')
+      }
+      
+      console.log('✅ BPM saved successfully:', { requestId, bpm })
+    } catch (error) {
+      console.error('Failed to save BPM:', error)
+      setErrorMessage('Failed to save BPM. Please try again.')
+      setShowErrorModal(true)
+    }
+  }
+
+  // Helper functions for user and voter data
+  const getUserById = (userId: string) => {
+    return allUsers.find(user => user.id === userId)
+  }
+
+  const getRequester = (request: Request) => {
+    return getUserById(request.user_id)
+  }
+
+  const getVoters = (requestId: string) => {
+    const votes = allVotes.filter(vote => vote.request_id === requestId)
+    return votes.map(vote => getUserById(vote.user_id)).filter(Boolean)
+  }
+
   function getBPMColor(bpm?: number): string {
     if (!bpm) return 'bg-gray-100 text-gray-600'
     if (bpm < 90) return 'bg-red-100 text-red-700'
@@ -338,10 +477,10 @@ export function DJDashboardPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-200 via-blue-200 to-indigo-300 flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--gradient-primary)' }}>
         <div className="text-center space-y-4">
           <div className="w-16 h-16 border-4 border-purple-500 border-t-transparent rounded-full animate-spin mx-auto" />
-          <p className="text-gray-700 font-medium">Loading dashboard...</p>
+          <p className="theme-text-medium-contrast font-medium">{t('djDashboard', 'loadingDashboard', language)}</p>
         </div>
       </div>
     )
@@ -349,12 +488,12 @@ export function DJDashboardPage() {
 
   if (!event) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-200 via-blue-200 to-indigo-300 flex items-center justify-center p-4">
-        <Card className="backdrop-blur-xl bg-white/40 border-white/40 shadow-2xl max-w-md">
+      <div className="min-h-screen flex items-center justify-center p-4" style={{ background: 'var(--gradient-primary)' }}>
+        <Card className="backdrop-blur-xl theme-card-enhanced shadow-2xl max-w-md">
           <CardContent className="pt-12 pb-12 text-center">
-            <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-4">Event Not Found</h2>
-            <p className="text-gray-600 mb-6">This event doesn't exist or has been removed.</p>
-            <Button onClick={() => navigate('/dj/events')}>Back to Events</Button>
+            <h2 className="text-xl sm:text-2xl font-bold theme-text-high-contrast mb-4">{t('djDashboard', 'eventNotFound', language)}</h2>
+            <p className="theme-text-medium-contrast mb-6">{t('djDashboard', 'eventNotFoundDescription', language)}</p>
+            <Button onClick={() => navigate('/dj/events')}>{t('djDashboard', 'backToEvents', language)}</Button>
           </CardContent>
         </Card>
       </div>
@@ -362,34 +501,28 @@ export function DJDashboardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-200 via-blue-200 to-indigo-300 relative overflow-hidden">
-      {/* Background elements */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-purple-300/40 rounded-full blur-3xl" />
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-blue-300/40 rounded-full blur-3xl" />
-      </div>
-
+    <div className="min-h-screen relative overflow-hidden" style={{ background: 'var(--gradient-primary)' }}>
       <div className="relative z-10">
         {/* Header */}
-        <header className="backdrop-blur-xl bg-white/30 border-b border-white/40 shadow-lg sticky top-0 z-20">
-          <div className="max-w-7xl mx-auto px-4 py-4">
-            <div className="flex items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <button
-                  onClick={() => navigate('/dj/events')}
-                  className="p-2 hover:bg-white/40 rounded-lg transition-colors"
-                >
-                  <ArrowLeft className="w-5 h-5 text-gray-700" />
-                </button>
-                <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-blue-500 rounded-2xl flex items-center justify-center shadow-lg">
-                  <Music className="w-5 h-5 text-white" />
-                </div>
-                <div>
-                  <h1 className="text-lg font-bold text-gray-800">{event.name}</h1>
-                  <p className="text-xs text-gray-600">{event.venue}</p>
-                </div>
+        <header className="backdrop-blur-xl theme-card-secondary border-b shadow-lg sticky top-0 z-20">
+          <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => navigate('/dj/events')}
+                className="p-2 hover:bg-white/40 rounded-lg transition-colors touch-manipulation min-h-[44px] min-w-[44px] flex items-center justify-center"
+              >
+                <ArrowLeft className="w-5 h-5 theme-text-medium-contrast" />
+              </button>
+              <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-blue-500 rounded-2xl flex items-center justify-center shadow-lg">
+                <Music className="w-6 h-6 text-white" />
               </div>
-              <div className="flex items-center gap-2">
+              <div>
+                <h1 className="text-lg sm:text-xl md:text-2xl font-bold theme-text-high-contrast">{event.name}</h1>
+                <p className="text-xs sm:text-sm theme-text-medium-contrast">{event.venue}</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-1 sm:gap-2">
+                <ThemeToggle />
                 <LanguageSwitcher />
                 <NotificationCenter userId={user?.id || ''} />
               <Button
@@ -398,58 +531,57 @@ export function DJDashboardPage() {
                 size="sm"
               >
                 <Plus className="w-4 h-4 mr-2" />
-                <span className="hidden sm:inline">Request Song</span>
+                <span className="hidden sm:inline">{t('djDashboard', 'requestSong', language)}</span>
                 <span className="sm:hidden">Request</span>
               </Button>
               <button
                 onClick={handleLogout}
-                className="p-2 hover:bg-white/40 rounded-lg transition-colors text-gray-700"
+                className="p-2 hover:bg-white/40 rounded-lg transition-colors touch-manipulation min-h-[44px] min-w-[44px] flex items-center justify-center"
                 title="Logout"
               >
-                <LogOut className="w-5 h-5" />
+                <LogOut className="w-5 h-5 theme-text-medium-contrast" />
               </button>
-              </div>
             </div>
           </div>
         </header>
 
         {/* Stats Bar */}
-        <div className="backdrop-blur-xl bg-white/20 border-b border-white/40">
+        <div className="backdrop-blur-xl theme-card-secondary border-b border-white/40">
           <div className="max-w-7xl mx-auto px-4 py-4">
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
               <div className="flex items-center gap-2">
                 <Clock className="w-5 h-5 text-yellow-600" />
                 <div>
                   <p className="text-2xl font-bold text-yellow-600">{stats.pending}</p>
-                  <p className="text-xs text-gray-600">Pending</p>
+                  <p className="text-xs theme-text-medium-contrast">{t('djDashboard', 'pending', language)}</p>
                 </div>
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-5 h-5 text-green-600" />
                 <div>
                   <p className="text-2xl font-bold text-green-600">{stats.accepted}</p>
-                  <p className="text-xs text-gray-600">Accepted</p>
+                  <p className="text-xs theme-text-medium-contrast">{t('djDashboard', 'accepted', language)}</p>
                 </div>
               </div>
               <div className="flex items-center gap-2">
                 <XCircle className="w-5 h-5 text-red-600" />
                 <div>
                   <p className="text-2xl font-bold text-red-600">{stats.rejected}</p>
-                  <p className="text-xs text-gray-600">Rejected</p>
+                  <p className="text-xs theme-text-medium-contrast">{t('djDashboard', 'rejected', language)}</p>
                 </div>
               </div>
               <div className="flex items-center gap-2">
                 <TrendingUp className="w-5 h-5 text-purple-600" />
                 <div>
                   <p className="text-2xl font-bold text-purple-600">{stats.total}</p>
-                  <p className="text-xs text-gray-600">Total Requests</p>
+                  <p className="text-xs theme-text-medium-contrast">Total Requests</p>
                 </div>
               </div>
               <div className="flex items-center gap-2">
                 <UsersIcon className="w-5 h-5 text-blue-600" />
                 <div>
                   <p className="text-2xl font-bold text-blue-600">{stats.uniqueUsers}</p>
-                  <p className="text-xs text-gray-600">Unique Users</p>
+                  <p className="text-xs theme-text-medium-contrast">Unique Users</p>
                 </div>
               </div>
             </div>
@@ -465,13 +597,13 @@ export function DJDashboardPage() {
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value as any)}
-                className="pl-10 pr-10 py-2.5 rounded-xl bg-white/80 backdrop-blur-sm border-2 border-purple-200 text-gray-800 font-semibold text-sm shadow-sm hover:bg-white hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all cursor-pointer appearance-none"
+                className="pl-10 pr-10 py-2.5 rounded-xl theme-card-secondary backdrop-blur-sm border-2 border-purple-200 theme-text-high-contrast font-semibold text-sm shadow-sm hover:bg-white hover:border-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all cursor-pointer appearance-none"
                 style={{ minWidth: '160px' }}
               >
-                <option value="pending">⏳ Pending Only</option>
-                <option value="all">📋 All Requests</option>
-                <option value="accepted">✅ Accepted</option>
-                <option value="rejected">❌ Rejected</option>
+                <option value="pending">{t('djDashboard', 'pendingOnly', language)}</option>
+                <option value="all">{t('djDashboard', 'allRequests', language)}</option>
+                <option value="accepted">{t('djDashboard', 'acceptedOnly', language)}</option>
+                <option value="rejected">{t('djDashboard', 'rejectedOnly', language)}</option>
               </select>
               <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-purple-600 pointer-events-none" />
             </div>
@@ -482,7 +614,7 @@ export function DJDashboardPage() {
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as any)}
-                className="pl-10 pr-10 py-2.5 rounded-xl bg-white/80 backdrop-blur-sm border-2 border-blue-200 text-gray-800 font-semibold text-sm shadow-sm hover:bg-white hover:border-blue-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all cursor-pointer appearance-none"
+                className="pl-10 pr-10 py-2.5 rounded-xl theme-card-secondary backdrop-blur-sm border-2 border-blue-200 theme-text-high-contrast font-semibold text-sm shadow-sm hover:bg-white hover:border-blue-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all cursor-pointer appearance-none"
                 style={{ minWidth: '180px' }}
               >
                 <option value="most_voted">🔥 Most Voted</option>
@@ -495,15 +627,26 @@ export function DJDashboardPage() {
               <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-blue-600 pointer-events-none" />
             </div>
 
+            {/* BPM Sort Direction Toggle */}
+            {sortBy === 'bpm' && (
+              <button
+                onClick={() => setBpmSortDirection(bpmSortDirection === 'desc' ? 'asc' : 'desc')}
+                className="px-3 py-2.5 rounded-xl theme-card-secondary backdrop-blur-sm border-2 border-blue-200 theme-text-high-contrast font-semibold text-sm shadow-sm hover:bg-white hover:border-blue-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                title={`Sort BPM ${bpmSortDirection === 'desc' ? 'Ascending' : 'Descending'}`}
+              >
+                {bpmSortDirection === 'desc' ? '⬇️' : '⬆️'}
+              </button>
+            )}
+
             {/* Search */}
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 z-10" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 theme-text-low-contrast z-10" />
               <Input
                 type="search"
-                placeholder="Search title or artist..."
+                placeholder={t('djDashboard', 'searchPlaceholder', language)}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 py-2.5 rounded-xl bg-white/80 backdrop-blur-sm border-2 border-gray-200 text-gray-800 placeholder:text-gray-500 font-medium shadow-sm hover:bg-white hover:border-gray-300 focus:border-transparent"
+                className="pl-10 py-2.5 rounded-xl theme-card-secondary backdrop-blur-sm border-2 border-gray-200 theme-text-high-contrast placeholder:theme-text-low-contrast font-medium shadow-sm hover:bg-white hover:border-gray-300 focus:border-transparent"
               />
             </div>
           </div>
@@ -512,11 +655,11 @@ export function DJDashboardPage() {
         {/* Request Cards */}
         <main className="max-w-7xl mx-auto px-4 pb-8">
           {filteredRequests.length === 0 ? (
-            <Card className="backdrop-blur-xl bg-white/40 border-white/40 shadow-2xl">
+            <Card className="backdrop-blur-xl theme-card-enhanced shadow-2xl">
               <CardContent className="pt-12 pb-12 text-center">
-                <Music className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-                <h3 className="text-xl font-bold text-gray-800 mb-2">No Requests Found</h3>
-                <p className="text-gray-600">
+                <Music className="w-16 h-16 theme-text-low-contrast mx-auto mb-4" />
+                <h3 className="text-xl font-bold theme-text-high-contrast mb-2">No Requests Found</h3>
+                <p className="theme-text-medium-contrast">
                   {searchQuery ? 'Try a different search term' : 'Requests will appear here'}
                 </p>
               </CardContent>
@@ -536,6 +679,15 @@ export function DJDashboardPage() {
                   getBPMColor={getBPMColor}
                   getBPMLabel={getBPMLabel}
                   getTimeAgo={getTimeAgo}
+                  language={language}
+                  onEditBPM={(request) => {
+                    setSelectedBPMRequest(request)
+                    setShowBPMEditModal(true)
+                  }}
+                  onShowInfo={(request) => {
+                    setSelectedInfoRequest(request)
+                    setShowInfoModal(true)
+                  }}
                 />
               ))}
             </div>
@@ -546,10 +698,10 @@ export function DJDashboardPage() {
       {/* Reject Modal */}
       {showRejectModal && selectedRequest && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <Card className="backdrop-blur-xl bg-white/90 border-white/60 shadow-2xl max-w-md w-full">
+          <Card className="backdrop-blur-xl theme-card-enhanced shadow-2xl max-w-md w-full">
             <CardContent className="pt-6">
-              <h3 className="text-xl font-bold text-gray-800 mb-2">Reject Request</h3>
-              <p className="text-gray-600 mb-4">
+              <h3 className="text-xl font-bold theme-text-high-contrast mb-2">Reject Request</h3>
+              <p className="theme-text-medium-contrast mb-4">
                 <span className="font-semibold">{selectedRequest.title}</span> - {selectedRequest.artist}
               </p>
 
@@ -612,10 +764,10 @@ export function DJDashboardPage() {
       {/* DJ Request Modal */}
       {showRequestModal && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <Card className="backdrop-blur-xl bg-white/90 border-white/60 shadow-2xl max-w-md w-full">
+          <Card className="backdrop-blur-xl theme-card-enhanced shadow-2xl max-w-md w-full">
             <CardContent className="pt-6">
-              <h3 className="text-xl font-bold text-gray-800 mb-2">Request a Song (DJ)</h3>
-              <p className="text-gray-600 mb-4 text-sm">
+              <h3 className="text-xl font-bold theme-text-high-contrast mb-2">Request a Song (DJ)</h3>
+              <p className="theme-text-medium-contrast mb-4 text-sm">
                 Submit a song request for this event
               </p>
 
@@ -727,6 +879,32 @@ export function DJDashboardPage() {
           }}
         />
       )}
+
+      {/* BPM Edit Modal */}
+      {showBPMEditModal && selectedBPMRequest && (
+        <BPMEditModal
+          request={selectedBPMRequest}
+          onClose={() => {
+            setShowBPMEditModal(false)
+            setSelectedBPMRequest(null)
+          }}
+          onSave={handleSaveBPM}
+        />
+      )}
+
+      {/* Request Info Modal */}
+      {showInfoModal && selectedInfoRequest && (
+        <RequestInfoModal
+          request={selectedInfoRequest}
+          requester={getRequester(selectedInfoRequest)}
+          voters={getVoters(selectedInfoRequest.id)}
+          onClose={() => {
+            setShowInfoModal(false)
+            setSelectedInfoRequest(null)
+          }}
+          getTimeAgo={getTimeAgo}
+        />
+      )}
     </div>
   )
 }
@@ -740,6 +918,9 @@ function RequestCard({
   getBPMColor,
   getBPMLabel,
   getTimeAgo,
+  language,
+  onEditBPM,
+  onShowInfo,
 }: {
   request: Request & { user?: any }
   onAccept: () => void
@@ -748,6 +929,9 @@ function RequestCard({
   getBPMColor: (bpm?: number) => string
   getBPMLabel: (bpm?: number) => string
   getTimeAgo: (date: string) => string
+  language: Language
+  onEditBPM: (request: Request) => void
+  onShowInfo: (request: Request) => void
 }) {
   const [showUserInfo, setShowUserInfo] = useState(false)
 
@@ -757,34 +941,34 @@ function RequestCard({
         return (
           <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-yellow-100 text-yellow-700 text-sm font-medium">
             <Clock className="w-3.5 h-3.5" />
-            Pending
+{t('djDashboard', 'pending', language)}
           </span>
         )
       case 'accepted':
         return (
           <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-green-100 text-green-700 text-sm font-medium">
             <CheckCircle2 className="w-3.5 h-3.5" />
-            Accepted
+{t('djDashboard', 'accepted', language)}
           </span>
         )
       case 'rejected':
         return (
           <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-red-100 text-red-700 text-sm font-medium">
             <XCircle className="w-3.5 h-3.5" />
-            Rejected
+{t('djDashboard', 'rejected', language)}
           </span>
         )
     }
   }
 
   return (
-    <Card className="backdrop-blur-xl bg-white/40 border-white/40 shadow-lg">
+    <Card className="backdrop-blur-xl theme-card-enhanced shadow-lg">
       <CardContent className="pt-4 pb-4">
         {/* Header */}
         <div className="flex items-start justify-between gap-3 mb-3">
           <div className="flex-1">
             <div className="flex items-center gap-2 mb-1">
-              <h3 className="font-bold text-gray-800 text-lg">{request.title}</h3>
+              <h3 className="font-bold theme-text-high-contrast text-lg">{request.title}</h3>
               
               {/* Spotify Preview Button */}
               {request.spotify_url && (
@@ -802,7 +986,7 @@ function RequestCard({
             </div>
             
             <div className="flex items-center gap-2 mt-1">
-              <p className="text-sm text-gray-600">{request.artist}</p>
+              <p className="text-sm theme-text-medium-contrast">{request.artist}</p>
               
               {/* Vote Count Badge - Prominent */}
               <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold shadow-sm ${
@@ -831,6 +1015,18 @@ function RequestCard({
                   </div>
                 </div>
               )}
+
+              {/* Info Icon (click to see full details) */}
+              <button
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onShowInfo(request)
+                }}
+                className="p-1.5 rounded-full bg-blue-100 hover:bg-blue-200 text-blue-600 transition-colors"
+                title="View request details"
+              >
+                <Info className="w-4 h-4" />
+              </button>
             </div>
           </div>
           {getStatusBadge()}
@@ -838,9 +1034,36 @@ function RequestCard({
 
         {/* Metadata */}
         <div className="flex flex-wrap items-center gap-2 mb-3">
-          {request.bpm && (
+          {request.bpm ? (
             <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-bold ${getBPMColor(request.bpm)}`}>
               {request.bpm} BPM • {getBPMLabel(request.bpm)}
+              <button
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onEditBPM(request)
+                }}
+                className="ml-1 p-0.5 hover:bg-white/20 rounded transition-colors"
+                title="Edit BPM"
+              >
+                <Edit3 className="w-3 h-3" />
+              </button>
+            </span>
+          ) : (
+            <button
+              onClick={(e) => {
+                e.stopPropagation()
+                onEditBPM(request)
+              }}
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium bg-yellow-100 text-yellow-700 hover:bg-yellow-200 transition-colors"
+              title="Add BPM"
+            >
+              <Plus className="w-3 h-3" />
+              Add BPM
+            </button>
+          )}
+          {request.bpm && request.bpm_source === 'dj_manual' && (
+            <span className="px-2 py-1 rounded-md bg-blue-100 text-blue-700 text-xs font-medium">
+              ✏️ Manual
             </span>
           )}
           {request.genre && (
@@ -933,10 +1156,10 @@ function MetadataResultModal({ result, onClose }: { result: any; onClose: () => 
 
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50" onClick={onClose}>
-      <Card className="backdrop-blur-xl bg-white/90 border-white/60 shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+      <Card className="backdrop-blur-xl theme-card-enhanced shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
         <CardContent className="pt-6">
           <div className="flex items-start justify-between mb-4">
-            <h3 className="text-xl sm:text-2xl font-bold text-gray-800">
+            <h3 className="text-xl sm:text-2xl font-bold theme-text-high-contrast">
               {result.success ? '✅ Metadata Found!' : '❌ Metadata Not Found'}
             </h3>
             <button
@@ -1072,6 +1295,258 @@ function MetadataResultModal({ result, onClose }: { result: any; onClose: () => 
         </CardContent>
       </Card>
     </div>
+  )
+}
+
+// Request Info Modal Component
+function RequestInfoModal({ 
+  request, 
+  requester, 
+  voters, 
+  onClose,
+  getTimeAgo
+}: { 
+  request: Request | null
+  requester: any
+  voters: any[]
+  onClose: () => void
+  getTimeAgo: (date: string) => string
+}) {
+  if (!request) return null
+
+  return (
+    <>
+      {/* Backdrop */}
+      <div 
+        className="fixed inset-0 bg-black/50 z-50" 
+        onClick={onClose}
+      />
+      
+      {/* Modal */}
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-2xl max-w-md w-full max-h-[80vh] overflow-y-auto">
+          {/* Header */}
+          <div className="flex items-center justify-between p-6 border-b border-gray-200 dark:border-gray-700">
+            <h2 className="text-xl font-bold text-gray-900 dark:text-white">
+              Request Details
+            </h2>
+            <button
+              onClick={onClose}
+              className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
+            >
+              <X className="w-5 h-5 text-gray-500" />
+            </button>
+          </div>
+
+          {/* Content */}
+          <div className="p-6 space-y-6">
+            {/* Song Info */}
+            <div>
+              <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+                {request.title}
+              </h3>
+              <p className="text-gray-600 dark:text-gray-300 mb-4">
+                by {request.artist}
+              </p>
+              
+              {/* Metadata */}
+              <div className="flex flex-wrap gap-2 mb-4">
+                {request.bpm && (
+                  <span className="px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 rounded-md text-xs">
+                    {request.bpm} BPM
+                  </span>
+                )}
+                {request.genre && (
+                  <span className="px-2 py-1 bg-purple-100 dark:bg-purple-900 text-purple-800 dark:text-purple-200 rounded-md text-xs">
+                    {request.genre}
+                  </span>
+                )}
+                {request.year && (
+                  <span className="px-2 py-1 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 rounded-md text-xs">
+                    {request.year}
+                  </span>
+                )}
+                {request.bpm_source === 'dj_manual' && (
+                  <span className="px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 rounded-md text-xs">
+                    ✏️ Manual BPM
+                  </span>
+                )}
+              </div>
+            </div>
+
+            {/* Requester Info */}
+            <div>
+              <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
+                Requested by:
+              </h4>
+              <div className="flex items-center gap-3 p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-blue-500 rounded-full flex items-center justify-center text-white text-lg">
+                  {requester?.avatar_emoji || '🎵'}
+                </div>
+                <div>
+                  <p className="font-medium text-gray-900 dark:text-white">
+                    {getUserDisplayName(requester)}
+                  </p>
+                  <p className="text-sm text-gray-500 dark:text-gray-400">
+                    {requester?.email}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Voters Info */}
+            <div>
+              <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
+                Voted by ({voters.length}):
+              </h4>
+              <div className="space-y-2 max-h-40 overflow-y-auto">
+                {voters.length > 0 ? (
+                  voters.map((voter, index) => (
+                    <div key={voter.id || index} className="flex items-center gap-3 p-2 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                      <div className="w-8 h-8 bg-gradient-to-br from-pink-500 to-red-500 rounded-full flex items-center justify-center text-white text-sm">
+                        {voter?.avatar_emoji || '❤️'}
+                      </div>
+                      <div>
+                        <p className="font-medium text-gray-900 dark:text-white text-sm">
+                          {getUserDisplayName(voter)}
+                        </p>
+                        <p className="text-xs text-gray-500 dark:text-gray-400">
+                          {voter?.email}
+                        </p>
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <p className="text-gray-500 dark:text-gray-400 text-sm italic">
+                    No votes yet
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {/* Note */}
+            {request.note && (
+              <div>
+                <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                  Note:
+                </h4>
+                <p className="text-sm text-gray-600 dark:text-gray-300 bg-gray-50 dark:bg-gray-700 p-3 rounded-lg">
+                  "{request.note}"
+                </p>
+              </div>
+            )}
+
+            {/* Timestamp */}
+            <div className="text-xs text-gray-500 dark:text-gray-400">
+              Requested {getTimeAgo(request.created_at)}
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  )
+}
+
+// BPM Edit Modal Component
+function BPMEditModal({ 
+  request, 
+  onClose, 
+  onSave 
+}: { 
+  request: Request | null
+  onClose: () => void
+  onSave: (requestId: string, bpm: number) => void
+}) {
+  const [bpm, setBpm] = useState(request?.bpm?.toString() || '')
+  const [isSaving, setIsSaving] = useState(false)
+
+  const handleSave = async () => {
+    const bpmNumber = parseInt(bpm.toString())
+    if (bpmNumber > 0 && bpmNumber < 300 && request) {
+      setIsSaving(true)
+      await onSave(request.id, bpmNumber)
+      setIsSaving(false)
+      onClose()
+    }
+  }
+
+  const handleKeyPress = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      handleSave()
+    }
+  }
+
+  if (!request) return null
+
+  return (
+    <>
+      {/* Backdrop */}
+      <div 
+        className="fixed inset-0 bg-black/50 z-50" 
+        onClick={onClose}
+      />
+      
+      {/* Modal */}
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-2xl max-w-sm w-full">
+          <div className="p-6">
+            <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4">
+              Edit BPM
+            </h3>
+            
+            <div className="space-y-4">
+              {/* Song Info */}
+              <div className="p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                <p className="font-medium text-gray-900 dark:text-white text-sm">
+                  {request.title}
+                </p>
+                <p className="text-gray-600 dark:text-gray-300 text-xs">
+                  by {request.artist}
+                </p>
+              </div>
+
+              {/* BPM Input */}
+              <div>
+                <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                  BPM (Beats Per Minute)
+                </label>
+                <input
+                  type="number"
+                  value={bpm}
+                  onChange={(e) => setBpm(e.target.value)}
+                  onKeyPress={handleKeyPress}
+                  className="w-full mt-1 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:text-white"
+                  placeholder="e.g., 128"
+                  min="1"
+                  max="300"
+                  autoFocus
+                />
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                  Enter BPM between 1-300
+                </p>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex gap-2">
+                <button
+                  onClick={handleSave}
+                  disabled={isSaving || !bpm || parseInt(bpm) < 1 || parseInt(bpm) > 300}
+                  className="flex-1 bg-blue-500 hover:bg-blue-600 text-white py-2 px-4 rounded-md disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                >
+                  {isSaving ? 'Saving...' : 'Save BPM'}
+                </button>
+                <button
+                  onClick={onClose}
+                  className="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 py-2 px-4 rounded-md transition-colors"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
   )
 }
 

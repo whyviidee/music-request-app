@@ -68,7 +68,7 @@ export function QRCodeModal({ event, onClose }: QRCodeModalProps) {
               onClick={onClose}
               className="p-2 hover:bg-white/40 rounded-lg transition-colors"
             >
-              <X className="w-5 h-5 text-gray-700" />
+              <X className="w-5 h-5 theme-text-medium-contrast" />
             </button>
           </div>
 

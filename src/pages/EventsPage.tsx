@@ -4,7 +4,6 @@ import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Calendar, MapPin, Music } from 'lucide-react'
-import { cn } from '@/lib/utils'
 
 export function EventsPage() {
   const { data, isLoading, error } = db.useQuery({ events: {} } as any)

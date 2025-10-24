@@ -3,11 +3,13 @@ import { useNavigate } from 'react-router-dom'
 import { db } from '@/lib/instant'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import { Music, LogOut, Calendar, MapPin, Users, Plus, QrCode, Ticket, Edit, Trash2, BarChart3, Crown, Lock } from 'lucide-react'
+import { Music, LogOut, Calendar, MapPin, Plus, QrCode, Ticket, Edit, Trash2, BarChart3, Crown, Lock } from 'lucide-react'
 import { QRCodeModal } from '@/components/QRCodeModal'
 import type { Event } from '@/types'
 import { isAdmin } from '@/lib/roles'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
+import { ThemeToggle } from '@/components/ThemeToggle'
+import { formatEventDateForDisplay } from '@/lib/eventTimeUtils'
 
 export function DJEventsPage() {
   const navigate = useNavigate()
@@ -85,17 +87,6 @@ export function DJEventsPage() {
     }
   }
 
-  function formatDate(dateStr: string): string {
-    const date = new Date(dateStr)
-    return date.toLocaleDateString('en-US', { 
-      month: 'short', 
-      day: 'numeric', 
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    })
-  }
-
   function EventCard({ event, status }: { event: Event; status: 'live' | 'upcoming' | 'past' }) {
     const stats = getEventStats(event.id)
     const statusConfig = {
@@ -107,14 +98,14 @@ export function DJEventsPage() {
 
     return (
       <Card 
-        className="backdrop-blur-xl bg-white/40 border-white/40 shadow-lg hover:shadow-xl transition-shadow cursor-pointer"
+        className="backdrop-blur-xl theme-card shadow-lg hover:shadow-xl transition-shadow cursor-pointer"
         onClick={() => navigate(`/dj/events/${event.id}`)}
       >
         <CardContent className="pt-6">
           <div className="flex items-start justify-between gap-3 mb-4">
             <div className="flex-1">
               <div className="flex items-center gap-2 mb-2 flex-wrap">
-                <h3 className="text-xl font-bold text-gray-800 flex-shrink-0">{event.name}</h3>
+                <h3 className="text-xl font-bold theme-text-primary flex-shrink-0">{event.name}</h3>
                 
                 {/* Privacy Badge */}
                 {event.is_private && (
@@ -130,14 +121,14 @@ export function DJEventsPage() {
                   {config.label}
                 </span>
               </div>
-              <div className="flex flex-col gap-1 text-sm text-gray-600">
+              <div className="flex flex-col gap-1 text-sm theme-text-secondary">
                 <div className="flex items-center gap-2">
                   <MapPin className="w-4 h-4" />
                   {event.venue}
                 </div>
                 <div className="flex items-center gap-2">
                   <Calendar className="w-4 h-4" />
-                  {formatDate(event.starts_at)}
+                  {formatEventDateForDisplay(event.starts_at)}
                 </div>
                 <div className="flex items-center gap-2 mt-1">
                   <Ticket className="w-4 h-4 text-purple-600" />
@@ -241,27 +232,25 @@ export function DJEventsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-200 via-blue-200 to-indigo-300 relative overflow-hidden">
-      {/* Background elements */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-purple-300/40 rounded-full blur-3xl" />
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-blue-300/40 rounded-full blur-3xl" />
-      </div>
+        <div className="min-h-screen relative overflow-hidden" style={{
+          background: 'var(--gradient-primary)'
+        }}>
 
       <div className="relative z-10">
         {/* Header */}
-        <header className="backdrop-blur-xl bg-white/30 border-b border-white/40 shadow-lg sticky top-0 z-20">
+        <header className="backdrop-blur-xl theme-card-secondary border-b shadow-lg sticky top-0 z-20">
           <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-blue-500 rounded-2xl flex items-center justify-center shadow-lg">
                 <Music className="w-6 h-6 text-white" />
               </div>
               <div>
-                <h1 className="text-2xl font-bold text-gray-800">DJ Dashboard</h1>
-                <p className="text-xs text-gray-600">Select an event to manage</p>
+                <h1 className="text-lg sm:text-xl md:text-2xl font-bold theme-text-high-contrast">DJ Dashboard</h1>
+                <p className="text-xs sm:text-sm theme-text-medium-contrast">Select an event to manage</p>
               </div>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1 sm:gap-2">
+              <ThemeToggle />
               <LanguageSwitcher />
               <Button
                 onClick={() => navigate('/dj/events/new')}
@@ -282,10 +271,10 @@ export function DJEventsPage() {
               )}
               <button
                 onClick={handleLogout}
-                className="p-2 hover:bg-white/40 rounded-lg transition-colors text-gray-700"
+                className="p-2 hover:bg-white/40 rounded-lg transition-colors touch-manipulation min-h-[44px] min-w-[44px] flex items-center justify-center"
                 title="Logout"
               >
-                <LogOut className="w-5 h-5" />
+                <LogOut className="w-5 h-5 theme-text-medium-contrast" />
               </button>
             </div>
           </div>
@@ -298,7 +287,7 @@ export function DJEventsPage() {
             <section>
               <div className="flex items-center gap-2 mb-4">
                 <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse" />
-                <h2 className="text-2xl font-bold text-gray-800">Live Now</h2>
+                <h2 className="text-2xl font-bold theme-text-primary">Live Now</h2>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {liveEvents.map(event => (
@@ -313,7 +302,7 @@ export function DJEventsPage() {
             <section>
               <div className="flex items-center gap-2 mb-4">
                 <div className="w-3 h-3 bg-blue-500 rounded-full" />
-                <h2 className="text-2xl font-bold text-gray-800">Upcoming</h2>
+                <h2 className="text-2xl font-bold theme-text-primary">Upcoming</h2>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {upcomingEvents.map(event => (
@@ -328,7 +317,7 @@ export function DJEventsPage() {
             <section>
               <div className="flex items-center gap-2 mb-4">
                 <div className="w-3 h-3 bg-gray-400 rounded-full" />
-                <h2 className="text-2xl font-bold text-gray-800">Past Events</h2>
+                <h2 className="text-2xl font-bold theme-text-primary">Past Events</h2>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {pastEvents.map(event => (
@@ -340,11 +329,11 @@ export function DJEventsPage() {
 
           {/* Empty State */}
           {events.length === 0 && (
-            <Card className="backdrop-blur-xl bg-white/40 border-white/40 shadow-2xl">
+            <Card className="backdrop-blur-xl theme-card-secondary shadow-2xl">
               <CardContent className="pt-12 pb-12 text-center">
-                <Calendar className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-                <h3 className="text-xl font-bold text-gray-800 mb-2">No Events Yet</h3>
-                <p className="text-gray-600">Events will appear here once they're created.</p>
+                <Calendar className="w-16 h-16 theme-text-secondary mx-auto mb-4" />
+                <h3 className="text-xl font-bold theme-text-primary mb-2">No Events Yet</h3>
+                <p className="theme-text-secondary">Events will appear here once they're created.</p>
               </CardContent>
             </Card>
           )}

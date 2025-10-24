@@ -1,6 +1,8 @@
+// Importações principais da aplicação
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { db } from './lib/instant'
+// Todas as páginas da aplicação
 import { AuthPage } from './pages/AuthPage'
 import { HomePage } from './pages/HomePage'
 import { RequestsPage } from './pages/RequestsPage'
@@ -15,13 +17,21 @@ import { OnboardingPage } from './pages/OnboardingPage'
 import { EditEventPage } from './pages/EditEventPage'
 import { SettingsPage } from './pages/SettingsPage'
 import { NotificationSettingsPage } from './pages/NotificationSettingsPage'
+import { BrandEventPage } from './pages/BrandEventPage'
+// Funções para gerir roles dos utilizadores
 import { isDJ, isAdmin, getPrimaryRole } from './lib/roles'
+// Provider para o tema da aplicação
+import { ThemeProvider } from './contexts/ThemeContext'
 
+// Componente principal da aplicação - aqui é onde tudo começa!
 function App() {
+  // Hook para obter informações do utilizador autenticado
   const { user, isLoading: authLoading } = db.useAuth()
+  // Estado para controlar quando estamos a resetar a sessão do utilizador
   const [isResetting, setIsResetting] = useState(false)
 
-  // Query user data from users collection to get role (only if logged in)
+  // Buscar dados do utilizador na base de dados para obter o seu role/perfil
+  // Só fazemos esta query se o utilizador estiver logado
   const { data: userData, isLoading: userDataLoading } = db.useQuery(
     user?.id
       ? ({
@@ -36,108 +46,141 @@ function App() {
       : null
   )
 
+  // Extrair o registo do utilizador da resposta da base de dados
   const userRecord = ((userData as any)?.users?.[0] || null) as any
+  // Verificar se o utilizador é DJ
   const userIsDJ = isDJ(userRecord)
+  // Verificar se o utilizador é Admin
   const userIsAdmin = isAdmin(userRecord)
+  // Obter o role principal do utilizador (guest, dj, admin)
   const primaryRole = getPrimaryRole(userRecord)
   
-  // Debug: Log user roles for troubleshooting
-  console.log('=== APP.TSX ROLE DEBUG ===')
-  console.log('User Record:', userRecord)
-  console.log('User Roles:', userRecord?.roles || [userRecord?.role] || [])
-  console.log('Is DJ:', userIsDJ)
-  console.log('Is Admin:', userIsAdmin)
-  console.log('Primary Role:', primaryRole)
-  console.log('========================')
+  // Debug removido para produção - estava aqui para ajudar a perceber os roles dos utilizadores
   
-  // Check if user needs onboarding (no display_name set or empty display_name)
+  // Verificar se o utilizador precisa de fazer onboarding
+  // Se não tem display_name ou tem "Anonymous", precisa de configurar o perfil
   const needsOnboarding = userRecord && (!userRecord.display_name || userRecord.display_name.trim() === '' || userRecord.display_name === 'Anonymous')
   
-  // Determine default redirect: Role-based routing
+  // Função para determinar para onde redirecionar o utilizador baseado no seu role
   const getDefaultRedirect = () => {
+    // Se precisa de fazer onboarding, vai para a página de configuração inicial
     if (needsOnboarding) return '/onboarding'
     
-    // Role-based routing
+    // Redirecionamento baseado no role do utilizador:
+    // Admins vão para o painel de administração
     if (userIsAdmin) return '/admin'
+    // DJs vão para a lista dos seus eventos
     if (userIsDJ) return '/dj/events'
     
-    // Check if user joined via event code (should go to requests page)
+    // Verificar se o utilizador entrou através de um código de evento
+    // Se sim, vai direto para a página de pedidos desse evento
     const joinedViaCode = sessionStorage.getItem('joinedViaCode')
     const eventId = sessionStorage.getItem('eventId')
     if (joinedViaCode === 'true' && eventId) {
       return '/requests'
     }
     
-    // Guests go to home page to see all events
+    // Utilizadores normais (guests) vão para a página inicial para ver todos os eventos
     return '/home'
   }
 
-  // Create user record if logged in but no record exists (first-time users)
+  // Effect para criar registo de utilizador se não existir (utilizadores novos)
   useEffect(() => {
+    // Só criar registo se:
+    // - Utilizador está logado
+    // - Auth não está a carregar
+    // - Dados do utilizador não estão a carregar
+    // - Não existe registo do utilizador
+    // - Não estamos já a fazer reset
     if (user && !authLoading && !userDataLoading && !userRecord && !isResetting) {
-      // First time user - creating record with guest role
+      // Utilizador novo - criar registo com role de guest
       setIsResetting(true)
       
-      // Create user record with guest role (no display_name to trigger onboarding)
+      // Criar registo do utilizador com role de guest
+      // Não definimos display_name para forçar o onboarding
       db.transact([
         (db.tx as any).users[user.id].update({
           role: 'guest',
-          roles: ['guest'], // Initialize with multiple roles support
+          roles: ['guest'], // Inicializar com suporte a múltiplos roles
           created_at: new Date().toISOString(),
           updated_at: new Date().toISOString(),
         }),
       ]).then(() => {
-        // User record created successfully
+        // Registo criado com sucesso
         setIsResetting(false)
-        // Reload to pick up the new user record
+        // Recarregar página para apanhar o novo registo
         window.location.href = '/'
       }).catch((err) => {
-        console.error('❌ Failed to create user record:', err)
+        console.error('❌ Falha ao criar registo do utilizador:', err)
         setIsResetting(false)
       })
     }
   }, [user, authLoading, userDataLoading, userRecord, isResetting])
 
-  // Force existing users without display_name to go through onboarding
+  // Effect para forçar utilizadores existentes sem display_name a fazerem onboarding
   useEffect(() => {
+    // Só verificar se:
+    // - Utilizador está logado
+    // - Existe registo do utilizador
+    // - Auth não está a carregar
+    // - Dados do utilizador não estão a carregar
+    // - Não estamos a fazer reset
     if (user && userRecord && !authLoading && !userDataLoading && !isResetting) {
+      // Verificar se precisa de fazer onboarding
       const needsOnboarding = !userRecord.display_name || 
                              userRecord.display_name.trim() === '' || 
                              userRecord.display_name === 'Anonymous'
       
+      // Se precisa de onboarding e não está já na página de onboarding, redirecionar
       if (needsOnboarding && window.location.pathname !== '/onboarding') {
-        // Redirect to onboarding if user doesn't have a proper display_name
         window.location.href = '/onboarding'
       }
     }
   }, [user, userRecord, authLoading, userDataLoading, isResetting])
 
-  // Only show loading if auth is loading, OR if we have a user but user data is still loading
+  // Mostrar loading se:
+  // - Auth está a carregar
+  // - OU temos utilizador mas dados ainda estão a carregar
+  // - OU estamos a fazer reset da sessão
   const isLoading = authLoading || (user && userDataLoading) || isResetting
 
+  // Se está a carregar, mostrar tela de loading bonita
   if (isLoading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-purple-200 via-blue-200 to-indigo-300 flex items-center justify-center">
         <div className="text-center space-y-4">
+          {/* Spinner animado */}
           <div className="w-16 h-16 border-4 border-purple-500 border-t-transparent rounded-full animate-spin mx-auto" />
-          <p className="text-gray-700 font-medium">{isResetting ? 'Resetting session...' : 'Loading app...'}</p>
+          {/* Mensagem de loading */}
+          <p className="text-gray-700 font-medium">{isResetting ? 'A resetar sessão...' : 'A carregar aplicação...'}</p>
         </div>
       </div>
     )
   }
 
+  // Renderizar a aplicação com todas as rotas
   return (
-    <BrowserRouter>
-      <Routes>
-        {/* Public routes */}
+    <ThemeProvider>
+      <BrowserRouter>
+        <Routes>
+        {/* ======================================== */}
+        {/* ROTAS PÚBLICAS - Não precisam de login */}
+        {/* ======================================== */}
         <Route path="/join" element={<JoinEventPage />} />
         <Route path="/e/:code" element={<EventLandingPage />} />
+        <Route path="/brand/:brandCode" element={<BrandEventPage />} />
+        
+        {/* ======================================== */}
+        {/* ROTA DE AUTENTICAÇÃO */}
+        {/* ======================================== */}
               <Route 
                 path="/auth" 
                 element={!user ? <AuthPage /> : <Navigate to={getDefaultRedirect()} replace />} 
               />
               
-              {/* User routes */}
+              {/* ======================================== */}
+              {/* ROTAS DE UTILIZADOR - Precisam de login */}
+              {/* ======================================== */}
               <Route 
                 path="/" 
                 element={user ? <Navigate to={getDefaultRedirect()} replace /> : <Navigate to="/auth" replace />} 
@@ -151,7 +194,9 @@ function App() {
                 element={<RequestsPage />} 
               />
               
-              {/* Onboarding & Settings */}
+              {/* ======================================== */}
+              {/* ONBOARDING E DEFINIÇÕES */}
+              {/* ======================================== */}
               <Route 
                 path="/onboarding" 
                 element={user ? <OnboardingPage /> : <Navigate to="/auth" replace />} 
@@ -164,14 +209,22 @@ function App() {
                  path="/settings/notifications"
                  element={user ? <NotificationSettingsPage /> : <Navigate to="/auth" replace />}
                />
+               <Route
+                 path="/profile"
+                 element={<Navigate to="/settings" replace />}
+               />
               
-              {/* Admin routes */}
+              {/* ======================================== */}
+              {/* ROTAS DE ADMIN - Só para admins */}
+              {/* ======================================== */}
               <Route 
                 path="/admin" 
                 element={userIsAdmin ? <AdminDashboardPage /> : <Navigate to="/auth" replace />} 
               />
               
-              {/* DJ routes */}
+              {/* ======================================== */}
+              {/* ROTAS DE DJ - Só para DJs */}
+              {/* ======================================== */}
               <Route 
                 path="/dj/events" 
                 element={userIsDJ ? <DJEventsPage /> : <Navigate to="/auth" replace />} 
@@ -193,10 +246,13 @@ function App() {
                 element={userIsDJ ? <DJDashboardPage /> : <Navigate to="/auth" replace />} 
               />
         
-        {/* 404 */}
+        {/* ======================================== */}
+        {/* ROTA 404 - Página não encontrada */}
+        {/* ======================================== */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
+    </ThemeProvider>
   )
 }
 

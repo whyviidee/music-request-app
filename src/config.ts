@@ -1,19 +1,36 @@
 /**
- * Application Configuration
- * These values are used when environment variables are not available
+ * Configuração da Aplicação
+ * Todos os valores são carregados das variáveis de ambiente
  */
 
 export const config = {
-  // InstantDB Configuration
-  instantAppId: import.meta.env.VITE_INSTANT_APP_ID || 'f5dac1a5-7321-4f82-ba43-3a53e7c51032',
+  // Configuração da base de dados InstantDB
+  instantAppId: import.meta.env.VITE_INSTANT_APP_ID,
   
-  // Spotify API Configuration
-  spotifyClientId: import.meta.env.VITE_SPOTIFY_CLIENT_ID || 'ce365f4b434c4217a540cd255fd2394c',
-  spotifyClientSecret: import.meta.env.VITE_SPOTIFY_CLIENT_SECRET || 'b063d973ecbf42c6a1b8b663ef409a74',
+  // Configuração da API do Spotify para obter metadados das músicas
+  spotifyClientId: import.meta.env.VITE_SPOTIFY_CLIENT_ID,
+  spotifyClientSecret: import.meta.env.VITE_SPOTIFY_CLIENT_SECRET,
   
-  // OpenAI API Configuration
-  openaiApiKey: import.meta.env.VITE_OPENAI_API_KEY || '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',
+  // Configuração da API da OpenAI para análise de BPM e metadados
+  openaiApiKey: import.meta.env.VITE_OPENAI_API_KEY,
 } as const
+
+// Validar variáveis de ambiente obrigatórias
+const requiredEnvVars = [
+  'VITE_INSTANT_APP_ID',
+  'VITE_SPOTIFY_CLIENT_ID', 
+  'VITE_SPOTIFY_CLIENT_SECRET',
+  'VITE_OPENAI_API_KEY'
+]
+
+// Verificar quais variáveis estão em falta
+const missingVars = requiredEnvVars.filter(varName => !import.meta.env[varName])
+
+// Se há variáveis em falta, mostrar erro
+if (missingVars.length > 0) {
+  console.error('❌ Variáveis de ambiente obrigatórias em falta:', missingVars)
+  console.error('Verifica o teu ficheiro .env e certifica-te que todas as variáveis estão definidas.')
+}
 
 export default config
 

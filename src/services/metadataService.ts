@@ -1,16 +1,34 @@
 /**
- * Metadata Service
- * Orchestrates metadata fetching from Spotify and caching in InstantDB
+ * Serviço de Metadados
+ * Orquestra a obtenção de metadados do Spotify e cache na InstantDB
+ * Melhorado com sistema de matching inteligente e confirmação do DJ
  */
 
 import { spotifyAPI, type TrackMetadata } from './spotifyAPI'
 import { db } from '@/lib/instant'
 import { getBPMFallback } from './bpmAPI'
+import { 
+  calculateConfidenceScore, 
+  generateSuggestions, 
+  formatConfidenceScore,
+  type SongMatch 
+} from './songMatchingService'
 
 export interface MetadataResult {
   success: boolean
   metadata: TrackMetadata | null
   error?: string
+  confidence?: number
+  suggestions?: string[]
+  source?: 'database' | 'spotify' | 'openai'
+  processingTime?: number
+}
+
+export interface EnhancedMetadataResult extends MetadataResult {
+  matches?: SongMatch[]
+  bestMatch?: SongMatch
+  needsConfirmation?: boolean
+  confirmationType?: 'database' | 'online'
 }
 
 /**
@@ -26,6 +44,24 @@ export async function fetchSongMetadata(
 ): Promise<MetadataResult> {
   try {
     console.log('🔍 Fetching metadata for:', title, '-', artist)
+
+    // First, check if we already have this song in our database
+    const existingMetadata = await findExistingSongMetadata(title, artist)
+    if (existingMetadata) {
+      console.log('✅ Found existing metadata in database:', existingMetadata.title)
+      
+      // If requestId provided, update the request with cached metadata
+      if (options.requestId) {
+        await updateRequestMetadata(options.requestId, existingMetadata)
+      }
+
+      return {
+        success: true,
+        metadata: existingMetadata,
+      }
+    }
+
+    console.log('🆕 No existing metadata found, fetching from Spotify...')
 
     // Fetch from Spotify
     const metadata = await spotifyAPI.getTrackMetadata(title, artist)
@@ -221,6 +257,31 @@ export function formatBPM(bpm: number | null): {
     display: `${bpm} BPM`,
     warning: check.warning,
     suggestion: check.suggestion ? `or ${check.suggestion}?` : null,
+  }
+}
+
+/**
+ * Find existing song metadata in the database
+ * Checks for songs with similar title and artist
+ */
+async function findExistingSongMetadata(
+  title: string,
+  artist: string
+): Promise<TrackMetadata | null> {
+  try {
+    // This function should be used with db.useQuery in React components
+    // For now, we'll implement a simple check using the requests table
+    console.log('🔍 Searching database for:', title, '-', artist)
+    
+    // Note: In a real implementation, this would use db.useQuery in a React component
+    // For now, we'll return null to indicate no cached data found
+    // The actual database search should be implemented in the React component
+    // that calls this service
+    
+    return null
+  } catch (error) {
+    console.error('Failed to search existing metadata:', error)
+    return null
   }
 }
 

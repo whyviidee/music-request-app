@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Bell, Settings, ArrowLeft, Check } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { useNavigate } from 'react-router-dom'
 import { db } from '@/lib/instant'
 import { 
@@ -10,6 +10,7 @@ import {
   getUserNotificationPreferences,
   type NotificationPreferences 
 } from '@/services/notificationService'
+import { ThemeToggle } from '@/components/ThemeToggle'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 
 export function NotificationSettingsPage() {
@@ -101,31 +102,28 @@ export function NotificationSettingsPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-200 via-blue-200 to-indigo-300 relative overflow-hidden">
-      {/* Background elements */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-purple-300/40 rounded-full blur-3xl" />
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-blue-300/40 rounded-full blur-3xl" />
-      </div>
-
       {/* Header */}
-      <header className="relative z-10 max-w-4xl mx-auto px-4 py-6">
-        <div className="flex items-center justify-between">
+      <header className="backdrop-blur-xl theme-card-secondary border-b shadow-lg sticky top-0 z-20">
+        <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <button
               onClick={() => navigate('/settings')}
-              className="p-2 hover:bg-white/40 rounded-lg transition-colors touch-manipulation"
+              className="p-2 hover:bg-white/40 rounded-lg transition-colors touch-manipulation min-h-[44px] min-w-[44px] flex items-center justify-center"
             >
-              <ArrowLeft className="w-5 h-5 text-gray-700" />
+              <ArrowLeft className="w-5 h-5 theme-text-medium-contrast" />
             </button>
-            <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-blue-500 rounded-2xl flex items-center justify-center">
-              <Bell className="w-5 h-5 text-white" />
+            <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-blue-500 rounded-2xl flex items-center justify-center shadow-lg">
+              <Bell className="w-6 h-6 text-white" />
             </div>
             <div>
-              <h1 className="text-xl font-bold text-gray-800">Notification Settings</h1>
-              <p className="text-sm text-gray-600">Manage your notification preferences</p>
+              <h1 className="text-lg sm:text-xl md:text-2xl font-bold theme-text-high-contrast">Notification Settings</h1>
+              <p className="text-xs sm:text-sm theme-text-medium-contrast">Manage your notification preferences</p>
             </div>
           </div>
-          <LanguageSwitcher />
+          <div className="flex items-center gap-1 sm:gap-2">
+            <ThemeToggle />
+            <LanguageSwitcher />
+          </div>
         </div>
       </header>
 

@@ -1,3 +1,4 @@
+// Componente de layout principal da aplicação
 import { Home, Music, LayoutDashboard, User, Menu, X } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 import { db } from '@/lib/instant'
@@ -5,15 +6,21 @@ import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { useState } from 'react'
 
+// Interface para as props do AppShell
 interface AppShellProps {
   children: React.ReactNode
 }
 
+// Componente que envolve toda a aplicação com navegação e layout
 export function AppShell({ children }: AppShellProps) {
+  // Hook para obter informações do utilizador autenticado
   const { user } = db.useAuth()
+  // Hook para obter a localização atual
   const location = useLocation()
+  // Estado para controlar o menu mobile
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
+  // Array com as opções de navegação
   const navigation = [
     { name: 'Events', href: '/events', icon: Home },
     { name: 'Requests', href: '/requests', icon: Music },
@@ -21,14 +28,15 @@ export function AppShell({ children }: AppShellProps) {
     { name: 'Profile', href: '/profile', icon: User },
   ]
 
+  // Função para verificar se uma rota está ativa
   const isActive = (path: string) => location.pathname === path
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Top Bar */}
+      {/* Barra superior fixa */}
       <header className="sticky top-0 z-50 h-14 border-b border-border bg-card">
         <div className="container flex h-full items-center justify-between px-4">
-          {/* Logo */}
+          {/* Logo da aplicação */}
           <Link to="/" className="flex items-center gap-2">
             <div className="text-2xl">🎵</div>
             <span className="font-display font-bold text-lg gradient-primary bg-clip-text text-transparent">
@@ -36,7 +44,7 @@ export function AppShell({ children }: AppShellProps) {
             </span>
           </Link>
 
-          {/* Desktop Navigation - Hidden on mobile */}
+          {/* Navegação desktop - escondida no mobile */}
           <nav className="hidden lg:flex items-center gap-1">
             {navigation.map((item) => (
               <Link key={item.name} to={item.href}>
@@ -52,8 +60,9 @@ export function AppShell({ children }: AppShellProps) {
             ))}
           </nav>
 
-          {/* Right Side - User Menu & Mobile Toggle */}
+          {/* Lado direito - Menu do utilizador e toggle mobile */}
           <div className="flex items-center gap-2">
+            {/* Mostrar email do utilizador se estiver logado */}
             {user && (
               <div className="hidden sm:flex items-center gap-2 text-sm text-muted-foreground">
                 <User className="w-4 h-4" />
@@ -61,7 +70,7 @@ export function AppShell({ children }: AppShellProps) {
               </div>
             )}
 
-            {/* Mobile Menu Toggle */}
+            {/* Botão para abrir/fechar menu mobile */}
             <Button
               variant="ghost"
               size="icon"
@@ -77,7 +86,7 @@ export function AppShell({ children }: AppShellProps) {
           </div>
         </div>
 
-        {/* Mobile Menu Dropdown */}
+        {/* Menu dropdown mobile */}
         {mobileMenuOpen && (
           <div className="lg:hidden border-t border-border bg-card">
             <nav className="container px-4 py-2 space-y-1">
@@ -102,12 +111,12 @@ export function AppShell({ children }: AppShellProps) {
         )}
       </header>
 
-      {/* Main Content */}
+      {/* Conteúdo principal */}
       <main className="container mx-auto px-4 py-6">
         {children}
       </main>
 
-      {/* Bottom Tab Bar - Mobile Only */}
+      {/* Barra de navegação inferior - apenas mobile */}
       <nav className="lg:hidden fixed bottom-0 inset-x-0 h-16 border-t border-border bg-card">
         <div className="flex h-full items-center justify-around px-2">
           {navigation.slice(0, 4).map((item) => (
@@ -128,7 +137,7 @@ export function AppShell({ children }: AppShellProps) {
         </div>
       </nav>
 
-      {/* Spacer for mobile bottom nav */}
+      {/* Espaçador para a navegação inferior mobile */}
       <div className="lg:hidden h-16" />
     </div>
   )

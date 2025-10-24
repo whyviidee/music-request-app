@@ -234,6 +234,11 @@ export const translations = {
   // SETTINGS PAGE
   // ========================================
   settings: {
+    back: {
+      en: 'Back',
+      pt: 'Voltar',
+      es: 'Atrás',
+    },
     title: {
       en: 'Settings',
       pt: 'Definições',
@@ -273,6 +278,46 @@ export const translations = {
       en: 'Language',
       pt: 'Idioma',
       es: 'Idioma',
+    },
+    dangerZone: {
+      en: 'Danger Zone',
+      pt: 'Zona de Perigo',
+      es: 'Zona de Peligro',
+    },
+    deleteProfile: {
+      en: 'Delete My Profile',
+      pt: 'Apagar Meu Perfil',
+      es: 'Eliminar Mi Perfil',
+    },
+    deleteProfileWarning: {
+      en: 'Permanently delete your account and all associated data. This action cannot be undone.',
+      pt: 'Apagar permanentemente a tua conta e todos os dados associados. Esta ação não pode ser desfeita.',
+      es: 'Eliminar permanentemente tu cuenta y todos los datos asociados. Esta acción no se puede deshacer.',
+    },
+    deleteProfileTitle: {
+      en: 'Delete Profile',
+      pt: 'Apagar Perfil',
+      es: 'Eliminar Perfil',
+    },
+    deleteProfileConfirm: {
+      en: 'Are you absolutely sure you want to delete your profile? This action is permanent and cannot be reversed.',
+      pt: 'Tens a certeza absoluta de que queres apagar o teu perfil? Esta ação é permanente e não pode ser revertida.',
+      es: '¿Estás absolutamente seguro de que quieres eliminar tu perfil? Esta acción es permanente y no se puede revertir.',
+    },
+    yesDeleteProfile: {
+      en: 'Yes, Delete My Profile',
+      pt: 'Sim, Apagar Meu Perfil',
+      es: 'Sí, Eliminar Mi Perfil',
+    },
+    cancel: {
+      en: 'Cancel',
+      pt: 'Cancelar',
+      es: 'Cancelar',
+    },
+    deleting: {
+      en: 'Deleting...',
+      pt: 'A apagar...',
+      es: 'Eliminando...',
     },
   },
 
@@ -409,6 +454,11 @@ export const translations = {
       en: 'Add a message for the DJ...',
       pt: 'Adiciona uma mensagem para o DJ...',
       es: 'Añade un mensaje para el DJ...',
+    },
+    characters: {
+      en: 'characters',
+      pt: 'caracteres',
+      es: 'caracteres',
     },
     submitRequest: {
       en: 'Submit Request',
@@ -722,6 +772,162 @@ export const translations = {
       en: 'Creating...',
       pt: 'A criar...',
       es: 'Creando...',
+    },
+  },
+  // ========================================
+  // JOIN EVENT PAGE
+  // ========================================
+  joinEventPage: {
+    title: {
+      en: 'Music Request App',
+      pt: 'App de Pedidos de Música',
+      es: 'App de Solicitudes de Música',
+    },
+    subtitle: {
+      en: 'Which party are you attending?',
+      pt: 'Qual festa vais frequentar?',
+      es: '¿A qué fiesta vas a asistir?',
+    },
+    subtitleGuest: {
+      en: 'Join a party',
+      pt: 'Entrar numa festa',
+      es: 'Unirse a una fiesta',
+    },
+    enterPartyCode: {
+      en: 'Enter Party Code',
+      pt: 'Inserir Código da Festa',
+      es: 'Ingresar Código de la Fiesta',
+    },
+    description: {
+      en: 'You must have an event code to continue',
+      pt: 'Precisas de um código de evento para continuar',
+      es: 'Necesitas un código de evento para continuar',
+    },
+    descriptionGuest: {
+      en: 'Got a code from the DJ? Enter it below',
+      pt: 'Tens um código do DJ? Insere-o abaixo',
+      es: '¿Tienes un código del DJ? Ingresalo abajo',
+    },
+    placeholder: {
+      en: 'Enter 4-digit code',
+      pt: 'Insere código de 4 dígitos',
+      es: 'Ingresa código de 4 dígitos',
+    },
+    example: {
+      en: 'Example: 1234',
+      pt: 'Exemplo: 1234',
+      es: 'Ejemplo: 1234',
+    },
+    joinButton: {
+      en: 'Join Party →',
+      pt: 'Entrar na Festa →',
+      es: 'Unirse a la Fiesta →',
+    },
+    or: {
+      en: 'or',
+      pt: 'ou',
+      es: 'o',
+    },
+    scanQRCode: {
+      en: 'Scan QR Code',
+      pt: 'Escanear QR Code',
+      es: 'Escanear Código QR',
+    },
+    privacyNote: {
+      en: 'Only guests with the event code can request songs',
+      pt: 'Apenas convidados com o código do evento podem pedir músicas',
+      es: 'Solo invitados con el código del evento pueden solicitar canciones',
+    },
+    footer: {
+      en: 'Request your favorite tracks at the party!',
+      pt: 'Pede as tuas músicas favoritas na festa!',
+      es: '¡Solicita tus canciones favoritas en la fiesta!',
+    },
+    error: {
+      en: 'Invalid event code. Please try again.',
+      pt: 'Código de evento inválido. Tenta novamente.',
+      es: 'Código de evento inválido. Inténtalo de nuevo.',
+    },
+  },
+
+  // ========================================
+  // DJ DASHBOARD PAGE
+  // ========================================
+  djDashboard: {
+    loadingDashboard: {
+      en: 'Loading dashboard...',
+      pt: 'A carregar dashboard...',
+      es: 'Cargando dashboard...',
+    },
+    eventNotFound: {
+      en: 'Event Not Found',
+      pt: 'Evento Não Encontrado',
+      es: 'Evento No Encontrado',
+    },
+    eventNotFoundDescription: {
+      en: 'This event doesn\'t exist or has been removed.',
+      pt: 'Este evento não existe ou foi removido.',
+      es: 'Este evento no existe o ha sido eliminado.',
+    },
+    backToEvents: {
+      en: 'Back to Events',
+      pt: 'Voltar aos Eventos',
+      es: 'Volver a Eventos',
+    },
+    pending: {
+      en: 'Pending',
+      pt: 'Pendente',
+      es: 'Pendiente',
+    },
+    accepted: {
+      en: 'Accepted',
+      pt: 'Aceite',
+      es: 'Aceptado',
+    },
+    rejected: {
+      en: 'Rejected',
+      pt: 'Rejeitado',
+      es: 'Rechazado',
+    },
+    pendingOnly: {
+      en: '⏳ Pending Only',
+      pt: '⏳ Apenas Pendentes',
+      es: '⏳ Solo Pendientes',
+    },
+    allRequests: {
+      en: '📋 All Requests',
+      pt: '📋 Todos os Pedidos',
+      es: '📋 Todas las Solicitudes',
+    },
+    acceptedOnly: {
+      en: '✅ Accepted',
+      pt: '✅ Aceites',
+      es: '✅ Aceptados',
+    },
+    rejectedOnly: {
+      en: '❌ Rejected',
+      pt: '❌ Rejeitados',
+      es: '❌ Rechazados',
+    },
+    newestFirst: {
+      en: '🆕 Newest First',
+      pt: '🆕 Mais Recentes',
+      es: '🆕 Más Recientes',
+    },
+    oldestFirst: {
+      en: '⏰ Oldest First',
+      pt: '⏰ Mais Antigos',
+      es: '⏰ Más Antiguos',
+    },
+    searchPlaceholder: {
+      en: 'Search title or artist...',
+      pt: 'Procurar título ou artista...',
+      es: 'Buscar título o artista...',
+    },
+    requestSong: {
+      en: '+ Request Song',
+      pt: '+ Pedir Música',
+      es: '+ Solicitar Canción',
     },
   },
 }
