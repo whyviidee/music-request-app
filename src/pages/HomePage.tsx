@@ -52,9 +52,9 @@ export function HomePage() {
     },
   } as any)
 
-  // Filter out private events (undefined/null = public by default)
+  // Filter out private events and hidden events (undefined/null = public/visible by default)
   const allEvents = ((data as any)?.events || []) as Event[]
-  let events = allEvents.filter(event => event.is_private !== true)
+  let events = allEvents.filter(event => event.is_private !== true && event.is_visible !== false)
   
   // 🚫 GUESTS: Filter out past events (only show LIVE and UPCOMING)
   // DJs and Admins can see all events including past ones

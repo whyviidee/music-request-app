@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { db } from '@/lib/instant'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import { Music, LogOut, Calendar, MapPin, Plus, QrCode, Ticket, Edit, Trash2, BarChart3, Crown, Lock, Download, RotateCcw } from 'lucide-react'
+import { Music, LogOut, Calendar, MapPin, Plus, QrCode, Ticket, Edit, Trash2, BarChart3, Crown, Lock, Download, RotateCcw, Eye, EyeOff } from 'lucide-react'
 import { QRCodeModal } from '@/components/QRCodeModal'
 import Logo from '@/components/Logo'
 import type { Event } from '@/types'
@@ -85,39 +85,17 @@ export function DJEventsPage() {
     }
   }
 
-  const handleDownloadRequests = async (eventId: string) => {
+  const handleToggleVisibility = async (eventId: string, currentVisibility: boolean) => {
     try {
-      const eventRequests = allRequests.filter(r => r.event_id === eventId)
-      
-      // Create CSV content
-      const csvContent = [
-        ['Song Title', 'Artist', 'Requested By', 'Note', 'Votes', 'Status', 'Requested At'],
-        ...eventRequests.map(request => [
-          request.song_title || '',
-          request.artist || '',
-          request.user_display_name || 'Anonymous',
-          request.note || '',
-          request.votes || 0,
-          request.status || 'pending',
-          new Date(request.created_at).toLocaleString()
-        ])
-      ].map(row => row.map(field => `"${field}"`).join(',')).join('\n')
-
-      // Create and download file
-      const blob = new Blob([csvContent], { type: 'text/csv' })
-      const url = window.URL.createObjectURL(blob)
-      const link = document.createElement('a')
-      link.href = url
-      link.download = `event-requests-${eventId}.csv`
-      document.body.appendChild(link)
-      link.click()
-      document.body.removeChild(link)
-      window.URL.revokeObjectURL(url)
-      
-      alert('Requests downloaded successfully!')
+      await db.transact([
+        (db.tx as any).events[eventId].update({
+          is_visible: !currentVisibility,
+        }),
+      ])
+      alert(`Event ${!currentVisibility ? 'shown' : 'hidden'} from public!`)
     } catch (error) {
-      console.error('Failed to download requests:', error)
-      alert('Failed to download requests. Please try again.')
+      console.error('Failed to toggle visibility:', error)
+      alert('Failed to toggle visibility. Please try again.')
     }
   }
 
@@ -243,6 +221,17 @@ export function DJEventsPage() {
                   <Edit className="w-4 h-4" />
                 </Button>
               )}
+              <Button 
+                variant="outline"
+                className={`flex-shrink-0 ${event.is_visible !== false ? 'text-green-600 hover:text-green-700' : 'text-gray-600 hover:text-gray-700'}`}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  handleToggleVisibility(event.id, event.is_visible !== false)
+                }}
+                title={event.is_visible !== false ? 'Hide from Public' : 'Show to Public'}
+              >
+                {event.is_visible !== false ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+              </Button>
               {status === 'past' && (
                 <Button 
                   variant="outline"
