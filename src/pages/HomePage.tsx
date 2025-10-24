@@ -115,8 +115,15 @@ export function HomePage() {
       eventCode = parts[parts.length - 1]
     }
     
-    // Navigate to event landing page
-    navigate(`/e/${eventCode.toUpperCase()}`)
+    // Clear any old event data
+    sessionStorage.clear()
+    
+    // Store the event code and mark as joined via code
+    sessionStorage.setItem('eventCode', eventCode.toUpperCase())
+    sessionStorage.setItem('joinedViaCode', 'true')
+    
+    // Navigate directly to requests page with the code
+    navigate(`/requests?code=${eventCode.toUpperCase()}`)
   }
 
   const handleJoinEvent = (event: Event) => {
