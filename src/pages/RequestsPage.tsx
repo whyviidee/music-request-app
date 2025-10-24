@@ -217,10 +217,6 @@ export function RequestsPage() {
                 access_code: codeFromUrl.toUpperCase(),
                 is_active: true,
               },
-              order: {
-                starts_at: 'desc' // Get the most recent event for this access code
-              },
-              limit: 1 // Only get one event
             },
           },
         } as any)
@@ -232,7 +228,11 @@ export function RequestsPage() {
     if (eventByCodeData) {
       const events = (eventByCodeData as any)?.events || []
       if (events.length > 0) {
-        const event = events[0]
+        // Sort by starts_at descending and take the most recent
+        const sortedEvents = events.sort((a: any, b: any) => 
+          new Date(b.starts_at).getTime() - new Date(a.starts_at).getTime()
+        )
+        const event = sortedEvents[0]
         setEventId(event.id)
         sessionStorage.setItem('eventId', event.id)
       }
@@ -478,9 +478,11 @@ export function RequestsPage() {
       <div className="min-h-screen relative overflow-hidden flex items-center justify-center" style={{
         background: 'var(--gradient-primary)'
       }}>
-        <div className="text-center space-y-4">
-          <Logo size="lg" />
-          <div className="w-8 h-8 border-2 border-white border-t-transparent rounded-full animate-spin mx-auto" />
+        <div className="text-center space-y-4 flex flex-col items-center">
+          <div className="flex justify-center">
+            <Logo size="lg" />
+          </div>
+          <div className="w-8 h-8 border-2 border-white border-t-transparent rounded-full animate-spin" />
           <p className="theme-text-medium-contrast font-medium">Loading event...</p>
         </div>
       </div>

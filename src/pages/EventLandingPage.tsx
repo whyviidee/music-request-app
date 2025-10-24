@@ -26,10 +26,6 @@ export function EventLandingPage() {
                 access_code: code.toUpperCase(),
                 is_active: true,
               },
-              order: {
-                starts_at: 'desc' // Get the most recent event for this access code
-              },
-              limit: 1 // Only get one event
             },
           },
         } as any)
@@ -37,7 +33,11 @@ export function EventLandingPage() {
   )
 
   const events = ((data as any)?.events || []) as Event[]
-  const event = events.length > 0 ? events[0] : null
+  // Sort by starts_at descending and take the most recent
+  const sortedEvents = events.sort((a, b) => 
+    new Date(b.starts_at).getTime() - new Date(a.starts_at).getTime()
+  )
+  const event = sortedEvents.length > 0 ? sortedEvents[0] : null
 
   // Debug logging
   // Debug logging removed for production
