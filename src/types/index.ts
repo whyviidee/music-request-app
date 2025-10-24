@@ -21,6 +21,7 @@ export interface Event {
   ends_at: string;
   is_active: boolean;
   is_private: boolean; // Private events are hidden from home page listing
+  is_visible?: boolean; // Visibility toggle - undefined/null = visible by default
   venue: string;
   access_code: string; // Short code like "1234"
   qr_slug: string;
