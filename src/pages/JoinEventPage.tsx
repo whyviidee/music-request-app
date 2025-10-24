@@ -127,7 +127,7 @@ export function JoinEventPage() {
         <header className="backdrop-blur-xl theme-card-secondary border-b shadow-lg sticky top-0 z-20">
           <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <Logo size="md" />
+              <Logo size="md" onClick={() => navigate('/home')} />
               <div>
                 <h1 className="text-lg sm:text-xl md:text-2xl font-bold theme-text-high-contrast">Music Request App</h1>
                 <p className="text-xs sm:text-sm theme-text-medium-contrast">Join Event</p>

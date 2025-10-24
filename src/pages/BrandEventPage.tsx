@@ -70,7 +70,7 @@ export function BrandEventPage() {
             <AlertCircle className="w-16 h-16 text-red-500 mx-auto mb-4" />
             <h2 className="text-xl sm:text-2xl font-bold theme-text-primary mb-4">Error</h2>
             <p className="theme-text-secondary mb-6">Invalid brand code</p>
-            <Button onClick={() => navigate('/')}>Go Home</Button>
+            <Button onClick={() => navigate('/home')}>Go Home</Button>
           </CardContent>
         </Card>
       </div>
@@ -86,7 +86,7 @@ export function BrandEventPage() {
         {/* Header with controls */}
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
-            <Logo size="md" />
+            <Logo size="md" onClick={() => navigate('/home')} />
             <div>
               <h1 className="text-xl font-bold theme-text-primary">{brandCode} Events</h1>
               <p className="text-xs theme-text-secondary">Brand Event Portal</p>
@@ -114,7 +114,7 @@ export function BrandEventPage() {
 
             <div className="space-y-3">
               <Button 
-                onClick={() => navigate('/')}
+                onClick={() => navigate('/home')}
                 className="w-full bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white"
               >
                 <ArrowLeft className="w-4 h-4 mr-2" />

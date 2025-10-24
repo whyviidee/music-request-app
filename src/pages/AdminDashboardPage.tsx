@@ -10,6 +10,7 @@ import {
 } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Modal } from '@/components/ui/modal'
+import Logo from '@/components/Logo'
 import { getUserRoles, addRole, removeRole, formatRoles, getPrimaryRole, hasRole } from '@/lib/roles'
 import type { Role } from '@/lib/roles'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
@@ -156,9 +157,7 @@ export function AdminDashboardPage() {
         <header className="backdrop-blur-xl theme-card-secondary border-b shadow-lg sticky top-0 z-20">
           <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 bg-gradient-to-br from-yellow-500 to-orange-500 rounded-2xl flex items-center justify-center shadow-lg">
-                <Crown className="w-6 h-6 text-white" />
-              </div>
+              <Logo size="md" onClick={() => navigate('/home')} />
               <div>
                 <h1 className="text-lg sm:text-xl md:text-2xl font-bold theme-text-high-contrast">Admin Dashboard</h1>
                 <p className="text-xs sm:text-sm theme-text-medium-contrast">Manage all users & DJs</p>
@@ -612,7 +611,7 @@ function UserCard({
   }, [showDropdown])
   
   return (
-    <div className="flex items-center justify-between p-4 rounded-xl bg-white/60 hover:bg-white/80 transition-colors">
+    <div className="flex items-center justify-between p-4 rounded-xl theme-card-secondary hover:theme-card-enhanced transition-colors">
       <div className="flex items-center gap-3 flex-1">
         <div className={`w-10 h-10 rounded-full flex items-center justify-center text-white font-bold bg-gradient-to-br ${
           hasAdmin ? 'from-yellow-500 to-orange-500' :
@@ -624,9 +623,9 @@ function UserCard({
            <Users className="w-5 h-5" />}
         </div>
         <div className="flex-1">
-          <p className="font-semibold text-gray-800">{user.display_name || 'Anonymous'}</p>
-          <p className="text-sm text-gray-600">{user.email}</p>
-          <p className="text-xs text-gray-500 mt-1">
+          <p className="font-semibold theme-text-high-contrast">{user.display_name || 'Anonymous'}</p>
+          <p className="text-sm theme-text-medium-contrast">{user.email}</p>
+          <p className="text-xs theme-text-low-contrast mt-1">
             Joined: {new Date(user.created_at || Date.now()).toLocaleDateString()}
           </p>
         </div>
@@ -635,9 +634,9 @@ function UserCard({
             <span
               key={role}
               className={`px-2 py-1 rounded-full text-xs font-bold border ${
-                role === 'admin' ? 'bg-yellow-100 text-yellow-700 border-yellow-200' :
-                role === 'dj' ? 'bg-blue-100 text-blue-700 border-blue-200' :
-                'bg-gray-100 text-gray-700 border-gray-200'
+                role === 'admin' ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300 border-yellow-200 dark:border-yellow-700' :
+                role === 'dj' ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-700' :
+                'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-600'
               }`}
             >
               {role.toUpperCase()}
@@ -667,10 +666,10 @@ function UserCard({
             {/* Dropdown Menu - Absolute positioning with smart placement */}
             <div 
               ref={dropdownRef}
-              className="absolute right-0 w-56 rounded-xl bg-white border border-gray-200 shadow-2xl overflow-hidden z-[1003]"
+              className="absolute right-0 w-56 rounded-xl theme-card-enhanced border theme-border shadow-2xl overflow-hidden z-[1003]"
             >
               <div className="p-2">
-                <p className="px-2 py-1 text-xs font-semibold text-gray-500 uppercase">Add Roles</p>
+                <p className="px-2 py-1 text-xs font-semibold theme-text-low-contrast uppercase">Add Roles</p>
                 
                 {/* Add DJ Role */}
                 {!hasDJ && onRoleChange && (

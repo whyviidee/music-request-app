@@ -143,7 +143,7 @@ export function HomePage() {
         <header className="relative z-10 max-w-6xl mx-auto px-4 py-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <Logo size="md" />
+              <Logo size="md" onClick={() => navigate('/home')} />
               <div>
                 <h1 className="text-2xl font-bold theme-text-high-contrast">{t('home', 'title', language)}</h1>
                 <p className="text-sm theme-text-medium-contrast">{t('home', 'subtitle', language)}</p>
@@ -192,7 +192,7 @@ export function HomePage() {
         <header className="backdrop-blur-xl theme-card-secondary border-b shadow-lg sticky top-0 z-20">
           <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <Logo size="md" />
+              <Logo size="md" onClick={() => navigate('/home')} />
               <div>
                 <h1 className="text-lg sm:text-xl md:text-2xl font-bold theme-text-high-contrast">{t('home', 'title', language)}</h1>
                 <p className="text-xs sm:text-sm theme-text-medium-contrast">{t('home', 'subtitle', language)}</p>

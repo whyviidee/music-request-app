@@ -13,7 +13,7 @@ const LoadingScreen: React.FC<LoadingScreenProps> = ({
     <div className="fixed inset-0 bg-gradient-to-br from-purple-900 via-purple-800 to-purple-700 flex items-center justify-center z-50">
       <div className="text-center">
         {/* Logo */}
-        <div className="mb-6">
+        <div className="mb-6 flex justify-center">
           <Logo size="xl" />
         </div>
 

@@ -21,7 +21,7 @@ const SplashScreen: React.FC<SplashScreenProps> = ({ onComplete }) => {
     >
       <div className="text-center">
         {/* Logo */}
-        <div className="mb-6">
+        <div className="mb-6 flex justify-center">
           <Logo size="xl" />
         </div>
 

@@ -132,7 +132,7 @@ export function EventLandingPage() {
           {/* Header with controls */}
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <Logo size="md" />
+              <Logo size="md" onClick={() => navigate('/home')} />
               <div>
                 <h1 className="text-lg font-bold theme-text-primary">Music Request App</h1>
                 <p className="text-xs theme-text-secondary">Event Portal</p>

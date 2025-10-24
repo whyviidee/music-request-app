@@ -4,12 +4,14 @@ interface LogoProps {
   size?: 'sm' | 'md' | 'lg' | 'xl';
   className?: string;
   animated?: boolean;
+  onClick?: () => void;
 }
 
-const Logo: React.FC<LogoProps> = ({ 
-  size = 'md', 
-  className = '', 
-  animated = false 
+const Logo: React.FC<LogoProps> = ({
+  size = 'md',
+  className = '',
+  animated = false,
+  onClick
 }) => {
   const sizeClasses = {
     sm: 'w-8 h-8',
@@ -19,7 +21,10 @@ const Logo: React.FC<LogoProps> = ({
   };
 
   return (
-    <div className={`${sizeClasses[size]} ${className}`}>
+    <div 
+      className={`${sizeClasses[size]} ${className} ${onClick ? 'cursor-pointer hover:opacity-80 transition-opacity' : ''}`}
+      onClick={onClick}
+    >
       <img 
         src="/logo.png" 
         alt="Music Request Logo" 
