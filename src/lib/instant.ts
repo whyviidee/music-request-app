@@ -28,6 +28,7 @@ const schema = i.schema({
       ends_at: i.string(),                  // Data e hora de fim
       is_active: i.boolean(),               // Se o evento está ativo
       is_private: i.boolean(),              // Se o evento é privado
+      is_visible: i.boolean().optional(),   // Se o evento é visível publicamente (opcional)
       venue: i.string(),                    // Local do evento
       access_code: i.string(),              // Código de acesso para convidados
       qr_slug: i.string(),                  // Slug para QR code
