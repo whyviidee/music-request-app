@@ -20,7 +20,7 @@ import type { Request, Event } from '@/types'
 import { id } from '@instantdb/react'
 import { fetchSongMetadata } from '@/services/metadataService'
 import { toggleVote, useHasVoted } from '@/services/votingService'
-import { getUserDisplayName } from '@/lib/userUtils'
+import { isIntelligentDuplicate } from '@/services/songMatchingService'
 // Contextos e utilitários
 import { useLanguage } from '@/contexts/LanguageContext'
 import { t } from '@/lib/i18n'
@@ -41,6 +41,13 @@ export function RequestsPage() {
   const [artist, setArtist] = useState('')
   const [note, setNote] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isCheckingDuplicate, setIsCheckingDuplicate] = useState(false)
+  const [duplicateCheckResult, setDuplicateCheckResult] = useState<{
+    isDuplicate: boolean;
+    confidence: number;
+    matchedSong?: any;
+    reasoning: string;
+  } | null>(null)
   
   // Estados para controlar as abas (meus pedidos vs comunidade)
   const [activeTab, setActiveTab] = useState<'my-requests' | 'community'>('my-requests')
@@ -327,6 +334,45 @@ export function RequestsPage() {
   
   const pendingCount = filteredRequests.filter(r => r.status === 'pending').length
   
+  // Check for intelligent duplicates using AI
+  const checkIntelligentDuplicate = useCallback(async () => {
+    if (!songTitle.trim() || !artist.trim() || filteredRequests.length === 0) {
+      setDuplicateCheckResult(null);
+      return;
+    }
+
+    setIsCheckingDuplicate(true);
+    
+    try {
+      const result = await isIntelligentDuplicate(
+        songTitle,
+        artist,
+        note,
+        filteredRequests.map(r => ({
+          title: r.title,
+          artist: r.artist,
+          status: r.status
+        }))
+      );
+      
+      setDuplicateCheckResult(result);
+    } catch (error) {
+      console.error('Error checking intelligent duplicate:', error);
+      setDuplicateCheckResult(null);
+    } finally {
+      setIsCheckingDuplicate(false);
+    }
+  }, [songTitle, artist, note, filteredRequests]);
+
+  // Debounced intelligent duplicate check
+  useEffect(() => {
+    const timeoutId = setTimeout(() => {
+      checkIntelligentDuplicate();
+    }, 1000); // Wait 1 second after user stops typing
+
+    return () => clearTimeout(timeoutId);
+  }, [checkIntelligentDuplicate]);
+
   // Check for duplicate requests
   const isDuplicateRequest = (title: string, artist: string) => {
     const normalizedTitle = title.toLowerCase().trim()
@@ -339,7 +385,8 @@ export function RequestsPage() {
     )
   }
   
-  const canSubmit = pendingCount < 3 && songTitle.trim() && artist.trim() && !isDuplicateRequest(songTitle, artist)
+  const canSubmit = pendingCount < 3 && songTitle.trim() && artist.trim() && 
+    !(duplicateCheckResult?.isDuplicate && duplicateCheckResult.confidence > 0.7)
 
   // Debug logging removed for production
 
@@ -797,10 +844,36 @@ export function RequestsPage() {
                   )}
 
                   {/* Duplicate Request Warning */}
-                  {songTitle.trim() && artist.trim() && isDuplicateRequest(songTitle, artist) && (
-                    <div className="p-3 rounded-lg bg-orange-100/80 border border-orange-200 text-orange-800 text-sm">
-                      🎵 This song is already in the queue! Please choose a different song.
-                    </div>
+                  {songTitle.trim() && artist.trim() && (
+                    <>
+                      {/* AI-powered duplicate detection */}
+                      {duplicateCheckResult?.isDuplicate && duplicateCheckResult.confidence > 0.7 && (
+                        <div className="p-3 rounded-lg bg-orange-100/80 border border-orange-200 text-orange-800 text-sm">
+                          <div className="flex items-start gap-2">
+                            <span className="text-orange-600">🎵</span>
+                            <div>
+                              <div className="font-medium">This song is already in the queue!</div>
+                              <div className="text-xs mt-1 opacity-80">
+                                Matched: "{duplicateCheckResult.matchedSong?.title}" by "{duplicateCheckResult.matchedSong?.artist}"
+                              </div>
+                              <div className="text-xs mt-1 opacity-70">
+                                Confidence: {Math.round(duplicateCheckResult.confidence * 100)}% • {duplicateCheckResult.reasoning}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                      
+                      {/* AI checking indicator */}
+                      {isCheckingDuplicate && (
+                        <div className="p-3 rounded-lg bg-blue-100/80 border border-blue-200 text-blue-800 text-sm">
+                          <div className="flex items-center gap-2">
+                            <div className="w-4 h-4 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
+                            <span>🤖 Checking for similar songs...</span>
+                          </div>
+                        </div>
+                      )}
+                    </>
                   )}
 
           {/* Submit Button */}
@@ -820,7 +893,7 @@ export function RequestsPage() {
                         <Mail className="w-4 h-4" />
                 Quick Login to Request →
               </>
-            ) : isDuplicateRequest(songTitle, artist) ? (
+            ) : (duplicateCheckResult?.isDuplicate && duplicateCheckResult.confidence > 0.7) ? (
               <>
                         <XCircle className="w-4 h-4" />
                 Song Already in Queue
