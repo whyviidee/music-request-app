@@ -288,10 +288,10 @@ export function HomePage() {
                         {/* Header */}
                         <div>
                           <div className="flex items-center gap-2 mb-2">
-                            <h3 className="text-xl font-bold theme-text-high-contrast flex-1 line-clamp-1">
+                            <h3 className="text-xl font-bold theme-text-high-contrast flex-1 break-words">
                               {event.name}
                             </h3>
-                            <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold text-white ${statusConfig.color}`}>
+                            <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold text-white ${statusConfig.color} flex-shrink-0`}>
                               <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
                               {statusConfig.label}
                             </span>
@@ -302,11 +302,11 @@ export function HomePage() {
                         <div className="space-y-2 text-sm">
                           <div className="flex items-center gap-2 theme-text-medium-contrast">
                             <MapPin className="w-4 h-4 flex-shrink-0" />
-                            <span className="line-clamp-1">{event.venue}</span>
+                            <span className="break-words">{event.venue}</span>
                           </div>
                           <div className="flex items-center gap-2 theme-text-medium-contrast">
                             <Calendar className="w-4 h-4 flex-shrink-0" />
-                            <span className="line-clamp-1">{formatEventDateForDisplay(event.starts_at)}</span>
+                            <span className="break-words">{formatEventDateForDisplay(event.starts_at)}</span>
                           </div>
                           <div className="flex items-center gap-2 text-purple-700">
                             <Users className="w-4 h-4 flex-shrink-0" />
