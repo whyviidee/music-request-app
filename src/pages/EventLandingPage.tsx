@@ -6,6 +6,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Music, Calendar, MapPin, Clock, Users } from 'lucide-react'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
+import Logo from '@/components/Logo'
 import type { Event } from '@/types'
 
 export function EventLandingPage() {
@@ -131,9 +132,7 @@ export function EventLandingPage() {
           {/* Header with controls */}
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-blue-500 rounded-2xl flex items-center justify-center shadow-lg">
-                <Music className="w-6 h-6 text-white" />
-              </div>
+              <Logo size="md" />
               <div>
                 <h1 className="text-lg font-bold theme-text-primary">Music Request App</h1>
                 <p className="text-xs theme-text-secondary">Event Portal</p>
@@ -147,9 +146,7 @@ export function EventLandingPage() {
 
           {/* Logo */}
           <div className="text-center">
-            <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-purple-500 to-blue-500 rounded-3xl mb-4 shadow-2xl">
-              <Music className="w-10 h-10 text-white" />
-            </div>
+            <Logo size="xl" />
           </div>
 
           {/* Event Card */}

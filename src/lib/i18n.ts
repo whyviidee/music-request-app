@@ -228,6 +228,16 @@ export const translations = {
       pt: 'A guardar...',
       es: 'Guardando...',
     },
+    nameError: {
+      en: 'Please enter a name with at least 2 characters.',
+      pt: 'Por favor insere um nome com pelo menos 2 caracteres.',
+      es: 'Por favor ingresa un nombre con al menos 2 caracteres.',
+    },
+    saveError: {
+      en: 'Failed to save your profile. Please try again.',
+      pt: 'Falha ao guardar o teu perfil. Tenta novamente.',
+      es: 'Error al guardar tu perfil. Inténtalo de nuevo.',
+    },
   },
 
   // ========================================

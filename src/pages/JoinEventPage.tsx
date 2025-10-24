@@ -9,6 +9,7 @@ import { normalizeEventCode, isValidEventCode } from '@/lib/eventCodeGenerator'
 import { QRCodeScanner } from '@/components/QRCodeScanner'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
+import Logo from '@/components/Logo'
 import { useLanguage } from '@/contexts/LanguageContext'
 import { t } from '@/lib/i18n'
 
@@ -126,9 +127,7 @@ export function JoinEventPage() {
         <header className="backdrop-blur-xl theme-card-secondary border-b shadow-lg sticky top-0 z-20">
           <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-blue-500 rounded-2xl flex items-center justify-center shadow-lg">
-                <Music className="w-6 h-6 text-white" />
-              </div>
+              <Logo size="md" />
               <div>
                 <h1 className="text-lg sm:text-xl md:text-2xl font-bold theme-text-high-contrast">Music Request App</h1>
                 <p className="text-xs sm:text-sm theme-text-medium-contrast">Join Event</p>
@@ -162,11 +161,8 @@ export function JoinEventPage() {
           /* Main Content */
           <main className="max-w-7xl mx-auto px-4 py-8 flex items-center justify-center min-h-[calc(100vh-80px)]">
           <div className="w-full max-w-md">
-            {/* Logo */}
+            {/* Title Section */}
             <div className="text-center mb-8">
-              <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-purple-500 to-blue-500 rounded-3xl mb-4 shadow-2xl">
-                <Music className="w-10 h-10 text-white" />
-              </div>
               <h1 className="text-4xl font-bold font-display text-gradient">
                 {t('joinEventPage', 'title', language)}
               </h1>

@@ -9,6 +9,7 @@ import { NotificationCenter } from '@/components/NotificationCenter'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { QRCodeScanner } from '@/components/QRCodeScanner'
+import Logo from '@/components/Logo'
 import { useLanguage } from '@/contexts/LanguageContext'
 import { t } from '@/lib/i18n'
 import { formatEventDateForDisplay } from '@/lib/eventTimeUtils'
@@ -142,9 +143,7 @@ export function HomePage() {
         <header className="relative z-10 max-w-6xl mx-auto px-4 py-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-blue-500 rounded-2xl flex items-center justify-center">
-                <Music className="w-6 h-6 text-white" />
-              </div>
+              <Logo size="md" />
               <div>
                 <h1 className="text-2xl font-bold theme-text-high-contrast">{t('home', 'title', language)}</h1>
                 <p className="text-sm theme-text-medium-contrast">{t('home', 'subtitle', language)}</p>
@@ -193,9 +192,7 @@ export function HomePage() {
         <header className="backdrop-blur-xl theme-card-secondary border-b shadow-lg sticky top-0 z-20">
           <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-blue-500 rounded-2xl flex items-center justify-center shadow-lg">
-                <Music className="w-6 h-6 text-white" />
-              </div>
+              <Logo size="md" />
               <div>
                 <h1 className="text-lg sm:text-xl md:text-2xl font-bold theme-text-high-contrast">{t('home', 'title', language)}</h1>
                 <p className="text-xs sm:text-sm theme-text-medium-contrast">{t('home', 'subtitle', language)}</p>

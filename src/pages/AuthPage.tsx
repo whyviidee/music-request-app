@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Music, Mail, Sparkles } from 'lucide-react'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 import { ThemeToggle } from '@/components/ThemeToggle'
+import Logo from '@/components/Logo'
 import { useLanguage } from '@/contexts/LanguageContext'
 import { t } from '@/lib/i18n'
 
@@ -65,9 +66,7 @@ export function AuthPage() {
       <div className="w-full max-w-md relative z-10">
         {/* Logo */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-purple-500 to-blue-500 rounded-3xl mb-4 shadow-2xl">
-            <Music className="w-10 h-10 text-white" />
-          </div>
+          <Logo size="xl" />
           <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold font-display text-gradient">
             {t('auth', 'title', language)}
           </h1>

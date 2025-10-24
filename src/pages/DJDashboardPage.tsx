@@ -12,6 +12,7 @@ import {
   Flame, X, Edit3
 } from 'lucide-react'
 import { NotificationCenter } from '@/components/NotificationCenter'
+import Logo from '@/components/Logo'
 import type { Request, Event } from '@/types'
 import { id } from '@instantdb/react'
 import { refreshRequestMetadata } from '@/services/metadataService'
@@ -512,9 +513,7 @@ export function DJDashboardPage() {
               >
                 <ArrowLeft className="w-5 h-5 theme-text-medium-contrast" />
               </button>
-              <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-blue-500 rounded-2xl flex items-center justify-center shadow-lg">
-                <Music className="w-6 h-6 text-white" />
-              </div>
+              <Logo size="md" />
               <div>
                 <h1 className="text-lg sm:text-xl md:text-2xl font-bold theme-text-high-contrast">{event.name}</h1>
                 <p className="text-xs sm:text-sm theme-text-medium-contrast">{event.venue}</p>

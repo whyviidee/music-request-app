@@ -18,6 +18,8 @@ import { EditEventPage } from './pages/EditEventPage'
 import { SettingsPage } from './pages/SettingsPage'
 import { NotificationSettingsPage } from './pages/NotificationSettingsPage'
 import { BrandEventPage } from './pages/BrandEventPage'
+// Componentes
+import LoadingScreen from './components/LoadingScreen'
 // Funções para gerir roles dos utilizadores
 import { isDJ, isAdmin, getPrimaryRole } from './lib/roles'
 // Provider para o tema da aplicação
@@ -147,14 +149,9 @@ function App() {
   // Se está a carregar, mostrar tela de loading bonita
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-200 via-blue-200 to-indigo-300 flex items-center justify-center">
-        <div className="text-center space-y-4">
-          {/* Spinner animado */}
-          <div className="w-16 h-16 border-4 border-purple-500 border-t-transparent rounded-full animate-spin mx-auto" />
-          {/* Mensagem de loading */}
-          <p className="text-gray-700 font-medium">{isResetting ? 'A resetar sessão...' : 'A carregar aplicação...'}</p>
-        </div>
-      </div>
+      <LoadingScreen 
+        message={isResetting ? 'Resetting session...' : 'Loading your music experience...'} 
+      />
     )
   }
 

@@ -3,6 +3,7 @@ import { Home, Music, LayoutDashboard, User, Menu, X } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 import { db } from '@/lib/instant'
 import { Button } from '@/components/ui/button'
+import Logo from '@/components/Logo'
 import { cn } from '@/lib/utils'
 import { useState } from 'react'
 
@@ -38,9 +39,9 @@ export function AppShell({ children }: AppShellProps) {
         <div className="container flex h-full items-center justify-between px-4">
           {/* Logo da aplicação */}
           <Link to="/" className="flex items-center gap-2">
-            <div className="text-2xl">🎵</div>
+            <Logo size="sm" />
             <span className="font-display font-bold text-lg gradient-primary bg-clip-text text-transparent">
-              Remember
+              Music Request
             </span>
           </Link>
 

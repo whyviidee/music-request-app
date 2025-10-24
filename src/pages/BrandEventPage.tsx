@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button'
 import { Music, Calendar, AlertCircle, ArrowLeft } from 'lucide-react'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
+import Logo from '@/components/Logo'
 import type { Event } from '@/types'
 
 export function BrandEventPage() {
@@ -85,9 +86,7 @@ export function BrandEventPage() {
         {/* Header with controls */}
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-blue-500 rounded-2xl flex items-center justify-center shadow-lg">
-              <Music className="w-6 h-6 text-white" />
-            </div>
+            <Logo size="md" />
             <div>
               <h1 className="text-xl font-bold theme-text-primary">{brandCode} Events</h1>
               <p className="text-xs theme-text-secondary">Brand Event Portal</p>
