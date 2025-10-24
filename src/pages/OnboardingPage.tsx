@@ -92,7 +92,7 @@ export function OnboardingPage() {
                 placeholder="Primeiro e último nome"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="theme-input"
+                className="theme-input placeholder:theme-text-low-contrast placeholder:opacity-60"
                 required
                 maxLength={50}
               />
