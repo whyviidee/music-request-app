@@ -623,7 +623,7 @@ export function AdminDashboardPage() {
 
             {/* Add Roles Section */}
             <div className="space-y-3">
-              <h4 className="font-semibold theme-text-high-contrast">Add Roles</h4>
+              <h4 className="font-semibold theme-text-high-contrast text-lg">Add Roles</h4>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {!getUserRoles(selectedUserForActions).includes('dj') && (
                   <Button
@@ -633,12 +633,12 @@ export function AdminDashboardPage() {
                       setRoleToAdd('dj')
                       handleCloseUserActionsModal()
                     }}
-                    className="flex items-center gap-2 justify-start p-4 h-auto"
+                    className="flex items-center gap-2 justify-start p-4 h-auto border-blue-200 dark:border-blue-700 hover:border-blue-300 dark:hover:border-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20"
                   >
-                    <Music className="w-5 h-5 text-blue-600" />
+                    <Music className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                     <div className="text-left">
-                      <div className="font-medium">Add DJ Role</div>
-                      <div className="text-xs theme-text-low-contrast">Manage events & requests</div>
+                      <div className="font-medium theme-text-high-contrast">Add DJ Role</div>
+                      <div className="text-xs theme-text-medium-contrast">Manage events & requests</div>
                     </div>
                   </Button>
                 )}
@@ -651,12 +651,12 @@ export function AdminDashboardPage() {
                       setRoleToAdd('admin')
                       handleCloseUserActionsModal()
                     }}
-                    className="flex items-center gap-2 justify-start p-4 h-auto"
+                    className="flex items-center gap-2 justify-start p-4 h-auto border-blue-200 dark:border-blue-700 hover:border-blue-300 dark:hover:border-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20"
                   >
-                    <Crown className="w-5 h-5 text-yellow-600" />
+                    <Crown className="w-5 h-5 text-yellow-600 dark:text-yellow-400" />
                     <div className="text-left">
-                      <div className="font-medium">Add Admin Role</div>
-                      <div className="text-xs theme-text-low-contrast">Full system access</div>
+                      <div className="font-medium theme-text-high-contrast">Add Admin Role</div>
+                      <div className="text-xs theme-text-medium-contrast">Full system access</div>
                     </div>
                   </Button>
                 )}
@@ -666,7 +666,7 @@ export function AdminDashboardPage() {
             {/* Remove Roles Section */}
             {(getUserRoles(selectedUserForActions).includes('dj') || getUserRoles(selectedUserForActions).includes('admin')) && (
               <div className="space-y-3">
-                <h4 className="font-semibold theme-text-high-contrast">Remove Roles</h4>
+                <h4 className="font-semibold theme-text-high-contrast text-lg">Remove Roles</h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {getUserRoles(selectedUserForActions).includes('dj') && (
                     <Button
@@ -676,12 +676,12 @@ export function AdminDashboardPage() {
                         setRoleToRemove('dj')
                         handleCloseUserActionsModal()
                       }}
-                      className="flex items-center gap-2 justify-start p-4 h-auto border-red-200 hover:border-red-300 hover:bg-red-50"
+                      className="flex items-center gap-2 justify-start p-4 h-auto border-red-200 dark:border-red-700 hover:border-red-300 dark:hover:border-red-600 hover:bg-red-50 dark:hover:bg-red-900/20"
                     >
-                      <Music className="w-5 h-5 text-red-600" />
+                      <Music className="w-5 h-5 text-red-600 dark:text-red-400" />
                       <div className="text-left">
-                        <div className="font-medium text-red-700">Remove DJ Role</div>
-                        <div className="text-xs text-red-500">Revoke event management</div>
+                        <div className="font-medium text-red-700 dark:text-red-300">Remove DJ Role</div>
+                        <div className="text-xs text-red-500 dark:text-red-400">Revoke event management</div>
                       </div>
                     </Button>
                   )}
@@ -694,12 +694,12 @@ export function AdminDashboardPage() {
                         setRoleToRemove('admin')
                         handleCloseUserActionsModal()
                       }}
-                      className="flex items-center gap-2 justify-start p-4 h-auto border-red-200 hover:border-red-300 hover:bg-red-50"
+                      className="flex items-center gap-2 justify-start p-4 h-auto border-red-200 dark:border-red-700 hover:border-red-300 dark:hover:border-red-600 hover:bg-red-50 dark:hover:bg-red-900/20"
                     >
-                      <Crown className="w-5 h-5 text-red-600" />
+                      <Crown className="w-5 h-5 text-red-600 dark:text-red-400" />
                       <div className="text-left">
-                        <div className="font-medium text-red-700">Remove Admin Role</div>
-                        <div className="text-xs text-red-500">Revoke admin privileges</div>
+                        <div className="font-medium text-red-700 dark:text-red-300">Remove Admin Role</div>
+                        <div className="text-xs text-red-500 dark:text-red-400">Revoke admin privileges</div>
                       </div>
                     </Button>
                   )}
@@ -710,19 +710,19 @@ export function AdminDashboardPage() {
             {/* Delete User Section */}
             {selectedUserForActions.email !== 'ydagot@gmail.com' && (
               <div className="space-y-3 pt-4 border-t theme-border">
-                <h4 className="font-semibold theme-text-high-contrast text-red-700">Danger Zone</h4>
+                <h4 className="font-semibold theme-text-high-contrast text-lg text-red-700 dark:text-red-400">Danger Zone</h4>
                 <Button
                   variant="outline"
                   onClick={() => {
                     setConfirmDeleteUser(selectedUserForActions)
                     handleCloseUserActionsModal()
                   }}
-                  className="w-full flex items-center gap-2 justify-start p-4 h-auto border-red-200 hover:border-red-300 hover:bg-red-50"
+                  className="w-full flex items-center gap-2 justify-start p-4 h-auto border-red-200 dark:border-red-700 hover:border-red-300 dark:hover:border-red-600 hover:bg-red-50 dark:hover:bg-red-900/20"
                 >
-                  <XCircle className="w-5 h-5 text-red-600" />
+                  <XCircle className="w-5 h-5 text-red-600 dark:text-red-400" />
                   <div className="text-left">
-                    <div className="font-medium text-red-700">Delete User</div>
-                    <div className="text-xs text-red-500">Permanently remove this user</div>
+                    <div className="font-medium text-red-700 dark:text-red-300">Delete User</div>
+                    <div className="text-xs text-red-500 dark:text-red-400">Permanently remove this user</div>
                   </div>
                 </Button>
               </div>
