@@ -9,3 +9,9 @@ input,select{width:100%;margin-top:7px;background:#120d19;cursor:auto;color:whit
 form button,.primary{background:#ffdc7f;color:#211127}button:hover,a:hover{outline:2px solid #fff}
 article img{width:160px;border-radius:9px}article>div{flex:1;min-width:240px}article small{color:#ffc6dc;letter-spacing:1px;font-weight:bold}nav{gap:7px;margin:10px 0}#info{color:#ffdc7f}[hidden]{display:none}
 @media(max-width:620px){main{padding:15px 0}article,form{padding:15px}article img{width:124px}label,form button{min-width:100%}}
+
+#operator-dialog{width:min(480px,calc(100% - 32px));border:1px solid #d5ceda;border-radius:12px;padding:24px;color:#22182e;background:#fff;box-shadow:0 12px 50px #10091b55}
+#operator-dialog::backdrop{background:#160b26aa}
+#operator-dialog label{display:grid;gap:8px;margin:18px 0}
+#operator-dialog input{width:100%;font-family:monospace;font-size:13px}
+#operator-dialog>div{display:flex;gap:8px;flex-wrap:wrap}

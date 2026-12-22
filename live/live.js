@@ -26,7 +26,7 @@ function toast(message){
 }
 function accept(data){
  if(s&&data.rev<s.rev)return
- const changed=!s||s.rev!==data.rev||s.staff!==data.staff
+ const changed=!s||s.rev!==data.rev||s.staff!==data.staff||s.role!==data.role
  offset=data.time-Date.now()
  s=data
  if(tv&&data.theme==='sea'&&!posterPreloaded){posterPreloaded=true;const poster=new Image();poster.src='/live/ericeira.webp'}

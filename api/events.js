@@ -1,31 +1,31 @@
-import fs from 'node:fs'
 import {randomBytes} from 'node:crypto'
 import {create,apply,advance} from '../domain.js'
+import {eventCode,readEvents,writeEvent} from '../scripts/ansa/event-storage.mjs'
 
 const folder=process.env.REMEMBER_DATA_DIR||'.remember-events.local'
-const valid=/^[a-f0-9]{16}$/
 const rooms=new Map()
-function load(){
- if(!fs.existsSync(folder))return
- for(const file of fs.readdirSync(folder)){
-  if(!file.endsWith('.json'))continue
-  const code=file.slice(0,-5)
-  if(valid.test(code))rooms.set(code,JSON.parse(fs.readFileSync(folder+'/'+file,'utf8')))
- }
+for(const {code,state} of readEvents(folder))rooms.set(code,state)
+let storageFault=false
+export const exists=code=>eventCode.test(code)&&rooms.has(code)
+function ensureStorage(){
+ if(storageFault)throw Error('Armazenamento de festas indisponível. Confirma os dados antes de reiniciar o servidor.')
 }
-load()
-export const exists=code=>valid.test(code)&&rooms.has(code)
 function save(s){
- const file=folder+'/'+s.code+'.json'
- fs.mkdirSync(folder,{recursive:true,mode:0o700})
- fs.writeFileSync(file+'.tmp',JSON.stringify(s),{mode:0o600,flush:true})
- fs.renameSync(file+'.tmp',file)
+ try{writeEvent(folder,s,rooms.get(s.code)||null)}
+ catch(e){
+  // If a write/rename/fsync fails, disk durability is uncertain. Refuse further
+  // operations (including stale reads) rather than silently overwrite data.
+  storageFault=true
+  console.error('Armazenamento de festas bloqueado:',e.message)
+  throw Error('Não foi possível guardar a festa. Operação interrompida.')
+ }
  rooms.set(s.code,s)
 }
 function summary(s){
  return {code:s.code,name:s.name,date:s.date,venue:s.venue,open:s.open,ended:s.ended,requests:s.queue.length,played:s.history.length,theme:s.theme}
 }
 export function manage(body){
+ ensureStorage()
  if(!body)return [...rooms.values()].map(summary).sort((a,b)=>b.date.localeCompare(a.date))
  if(body.op!=='create')throw Error('Operação inválida.')
  const name=String(body.name||'').trim(),venue=String(body.venue||'').trim(),date=String(body.date||'')
@@ -45,6 +45,7 @@ export function manage(body){
  return summary(s)
 }
 export function roomState(code,body,id,staff,notify){
+ ensureStorage()
  const current=rooms.get(code)
  if(!current)throw Error('Festa não encontrada.')
  const time=Date.now()

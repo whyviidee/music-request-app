@@ -4,6 +4,7 @@
 .tv .wall.sea-motion:not(.scene-poster):before{background:repeating-linear-gradient(115deg,transparent 0 9%,#f4a8c82b 10%,transparent 12% 24%);animation:sea-drift 22s ease-in-out infinite alternate}
 .tv .wall.sea-motion:not(.scene-poster):after{background:radial-gradient(ellipse at 50% 70%,#ffd1a33b,transparent 40%);animation:sea-glow 14s ease-in-out infinite alternate}
 .tv .wall .ansa-motion-loop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:-1;background:transparent;opacity:.62;filter:brightness(.60) saturate(.95)}
+.tv .wall .ansa-motion-loop.midnight-loop{opacity:.92;filter:brightness(.85) saturate(.95)}
 .tv .sea-motion .arena,.tv .sea-motion .ranking,.tv .sea-motion .invite,.tv .sea-motion .reveal{animation:sea-in .6s cubic-bezier(.15,.7,.25,1) both}
 .tv .sea-motion .reveal h1{color:#ffdcbd;text-shadow:0 .5vw 2vw #210f36}
 .tv .wall.scene-countdown{padding:10vh 5vw 5vh;background:#280e27;overflow:hidden}

@@ -27,7 +27,7 @@ function rows({s,track,esc,queue,norm}){
 export function booth(c){
  const {s,track,esc,label,queue}=c
  if(listening()&&!s.staff)stopListening()
- if(!s.staff)return `<form id="login">${logo}<h2>Cabine DJ</h2>${s.preview?'<p>Ensaio local · Apenas neste computador</p>':'<input type="password" name="pin" placeholder="Código de acesso" required>'}<button>Entrar na cabine</button></form>`
+ if(!s.staff)return `<form id="login">${logo}<h2>Cabine DJ</h2>${s.preview?'<p>Ensaio local · Apenas neste computador</p>':'<input type="password" name="pin" placeholder="Código de acesso DJ" autocomplete="current-password" required>'}<button>Entrar na cabine</button></form>`
  if(s.history[0]?.detected&&listening()&&lastAudio!==s.history[0].at){ref=null;lastAudio=s.history[0].at}
  const now=track(s.now),base=ref||now?.bpm,r=s.round
  const suggestions=base?queue().map(q=>track(q.id)).filter(t=>t?.bpm&&Math.abs(t.bpm-base)<=(windowBpm||4)&&(!era||t.decade===era)).sort((a,b)=>Math.abs(a.bpm-base)-Math.abs(b.bpm-base)).slice(0,3):[]
@@ -114,7 +114,7 @@ export async function control(c,btn){
  case 'autoRef':ref=null;modal.close();break
  case 'setRef':{const v=+document.querySelector('#tempo').value;if(v<40||v>250)return;ref=v;modal.close();break}
  case 'settings':
-  popup(`<h2>Gestão da noite</h2>${button('open',s.open?'Fechar pedidos':'Abrir pedidos')}<a target="_blank" href="${s.code?'/tv/'+s.code:'/?v=tv'}">Abrir TV</a><a href="/admin" target="_blank">Festas</a><form id="name"><input name="value" value="${esc(s.name)}" required><button>Guardar nome</button></form>${button('theme',s.theme==='sea'?'Usar identidade REMEMBER':'Usar cartaz da Ericeira')}${button('free',s.free?'Pausar sugestões livres':'Abrir sugestões livres')}${button('stop','Retirar música actual')}<label>Library DJ · CSV<input id="csv" type="file" accept=".csv"></label><p id="report"></p>${button('upload','Importar temas')}${button('export','Exportar relatório')}${button('logout','Sair da cabine')}`)
+  popup(`<h2>Gestão da noite</h2>${button('open',s.open?'Fechar pedidos':'Abrir pedidos')}<a target="_blank" href="${s.code?'/tv/'+s.code:'/?v=tv'}">Abrir TV</a>${s.role==='admin'?'<a href="/admin" target="_blank">Festas</a>':''}<form id="name"><input name="value" value="${esc(s.name)}" required><button>Guardar nome</button></form>${button('theme',s.theme==='sea'?'Usar identidade REMEMBER':'Usar cartaz da Ericeira')}${button('free',s.free?'Pausar sugestões livres':'Abrir sugestões livres')}${button('stop','Retirar música actual')}<label>Library DJ · CSV<input id="csv" type="file" accept=".csv"></label><p id="report"></p>${button('upload','Importar temas')}${button('export','Exportar relatório')}${button('logout','Sair da cabine')}`)
   importRows=[]
   document.querySelector('#csv').onchange=async e=>{
    if(!window.Papa)await new Promise((resolve,reject)=>{

@@ -3,13 +3,14 @@ import fs from 'node:fs'
 import {subscribe,isRehearsal} from './api/_store.js'
 import {exists,manage,roomState} from './api/events.js'
 import state,{isJSON} from './api/state.js'
+import {parseSecret} from './api/session.js'
 const port=Number(process.env.PORT||8765)
 const host=process.env.HOST||'127.0.0.1'
 const local=host==='127.0.0.1'&&!process.env.PUBLIC_URL
 const origin=local?'http://'+host+':'+port:process.env.PUBLIC_URL
 let publicURL
 try{publicURL=new URL(origin)}catch{}
-if(!local&&(!publicURL||publicURL.protocol!=='https:'||publicURL.username||publicURL.password||publicURL.pathname!=='/'||publicURL.search||publicURL.hash||!process.env.EVENT_ID||!(process.env.DJ_PIN?.length>=8)))throw Error('Define PUBLIC_URL HTTPS sem caminho, EVENT_ID e DJ_PIN antes de abrir ao público.')
+if(!local&&(!publicURL||publicURL.protocol!=='https:'||publicURL.username||publicURL.password||publicURL.pathname!=='/'||publicURL.search||publicURL.hash||!process.env.EVENT_ID||!(process.env.DJ_PIN?.length>=8)||!parseSecret(process.env.SESSION_SECRET)))throw Error('Define PUBLIC_URL HTTPS sem caminho, EVENT_ID, DJ_PIN e SESSION_SECRET antes de abrir ao público.')
 const maxStreams=Number(process.env.MAX_STREAM_CLIENTS||1024)
 if(!Number.isSafeInteger(maxStreams)||maxStreams<1||maxStreams>10000)throw Error('MAX_STREAM_CLIENTS deve estar entre 1 e 10000.')
 const maxBodyBytes=250000

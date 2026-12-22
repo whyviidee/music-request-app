@@ -32,7 +32,8 @@ export function stage(c,fallbackTheme,localSafe=false){
  const {s,clock,esc,label,track,queue}=c
  const mode=scene(c),r=s.round
  const motion=s.theme==='sea'&&s.screenEffects!==false&&!['poster','video'].includes(mode)&&!(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches)
- const loop=motion?'<video class="ansa-motion-loop" muted autoplay loop playsinline aria-hidden="true" tabindex="-1" src="/live/ericeira-motion.mp4"></video>':''
+ const motionAsset=['countdown','result'].includes(mode)?'ericeira-midnight':'ericeira-motion'
+ const loop=motion?`<video class="ansa-motion-loop ${motionAsset==='ericeira-midnight'?'midnight-loop':''}" muted autoplay loop playsinline aria-hidden="true" tabindex="-1" src="/live/${motionAsset}.mp4" poster="/live/${motionAsset}-preview.webp"></video>`:''
  shown=mode
  const qr=`<div class="qr"><img src="/api/state?qr=1${s.code?'&amp;event='+s.code:''}" alt="QR para entrar"><b>${s.preview?'ENSAIO LOCAL':esc(s.origin.replace(/^https?:\/\//,''))}</b></div>`
  let html=''
@@ -97,7 +98,8 @@ function draw(app,c){
   }
  }
  if(previous)template.content.querySelector('.qr')?.replaceWith(previous)
- if(previousMotion)template.content.querySelector('.ansa-motion-loop')?.replaceWith(previousMotion)
+ const nextMotion=template.content.querySelector('.ansa-motion-loop')
+ if(previousMotion&&nextMotion&&previousMotion.getAttribute('src')===nextMotion.getAttribute('src'))nextMotion.replaceWith(previousMotion)
  app.replaceChildren(template.content)
 }
 export function tickMidnight(app,s,now){

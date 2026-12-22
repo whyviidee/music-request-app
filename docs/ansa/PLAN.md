@@ -4,6 +4,8 @@
 - [x] Harden HTTP envelope and bounded stream resources (targeted HTTP test, QR excluded).
 - [x] Implement first Ericeira countdown, rich motion layer, dedicated Blender source and static emergency cue.
 - [ ] On full checkout: install lockfile dependencies and run normal HTTP + full browser E2E and visual review on actual assets. Confirm countdown, reduced motion, fallback, recovery and preview/program.
-- [ ] P0 persistence/backup/restore, authenticated tenant/role scope, anonymous identity threat model, deployment origin, staging separate networks, real hardware, bounded load (including streams), full rehearsal and rollback.
+- [x] Signed pilot guest identity, event-scoped operator access, local storage integrity and offline backup/restore.
+- [x] Second cinematic Blender scene; synthetic loopback load (150 and 500 sessions, 16 SSE).
+- [ ] P0 verified deployment origin, staging separate networks, real hardware and storage, audience load incl. actual SSE target, full runbook rehearsal, rollback. Real individual/tenant accounts and revocation remain a platform scope item.
 - [ ] Freeze pilot after all blocking gates pass. Publish only after explicit authorization.
 - [ ] P1 product-wide UI/UX and real flows; P2 platform implementation, scoped vertical slices.

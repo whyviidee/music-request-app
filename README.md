@@ -17,7 +17,7 @@ Usa o servidor Node em instância única. A gestão de várias festas depende de
 
 O comando npm run ensaio dá acesso a /studio com a opção Simular pista. A simulação gera até 120 votos por arranque, um a cada 1,2 segundos. Repor ensaio volta à seleção inicial. Para ensaiar uma edição própria usa /admin e depois Três ecrãs. Os pedidos aí são dessa edição. O simulador só funciona no estúdio de treino sem código.
 
-As edições ficam em .remember-events.local ou na diretoria privada REMEMBER_DATA_DIR, uma por ficheiro. O ensaio usa .remember-training.local. Nunca publicar esses dados nem partilhar a diretoria entre processos. Guarda cópias de segurança fora da pasta pública. O PIN é da equipa, comum a todas as festas desta instalação. Para usar equipamentos diferentes são precisos HTTPS e um domínio acessível pelos dispositivos. Localhost só funciona no computador onde corre o servidor.
+As edições ficam em .remember-events.local ou na diretoria privada REMEMBER_DATA_DIR, uma por ficheiro. O ensaio usa .remember-training.local. Nunca publicar esses dados nem partilhar a diretoria entre processos. Guarda cópias de segurança fora da pasta pública. O PIN de administração é da instalação; a gestão de cada festa pode emitir um código DJ exclusivo para essa edição, válido por 24 horas. Para usar equipamentos diferentes são precisos HTTPS e um domínio acessível pelos dispositivos. Localhost só funciona no computador onde corre o servidor.
 
 O teste python event-test.py valida edição, QR, permissões, isolamento, cabine tátil, composição da TV, persistência e encerramento com sessões independentes e ficheiros temporários.
 
@@ -42,15 +42,15 @@ Em modo local o servidor só escuta em loopback. A entrada na cabine é directa 
 
 ## Publicação a preparar
 
-Preferir uma única instância Node com disco persistente e HTTPS à frente do servidor. Configurar PUBLIC_URL com a origem HTTPS sem caminho, EVENT_ID único por noite, DJ_PIN longo e aleatório em segredo, HOST e PORT conforme o alojamento. Restringir a origem ao domínio final. O proxy deve encaminhar /stream sem buffering. A sessão de equipa é partilhada por código de evento. Não existem contas individuais nem exclusão mútua entre dois DJs. Acordar quem opera os controlos.
+Preferir uma única instância Node com disco persistente e HTTPS à frente do servidor. Configurar PUBLIC_URL com a origem HTTPS sem caminho, EVENT_ID único por instalação, DJ_PIN longo e aleatório em segredo, SESSION_SECRET com 32 bytes aleatórios codificados em base64url ([configuração e migração](docs/ansa/SESSIONS.md)), HOST e PORT conforme o alojamento. Restringir a origem ao domínio final. O proxy deve encaminhar /stream sem buffering. A administração pode emitir um código DJ limitado à festa. Ainda não existem contas individuais, revogação por operador nem exclusão mútua entre dois DJs. Acordar quem opera os controlos.
 
-Apenas para o modo antigo de uma festa, alternativa Vercel com UPSTASH_REDIS_REST_URL e UPSTASH_REDIS_REST_TOKEN privados, mais as três variáveis de evento. Esta via usa consultas a cada 1,5 s e escrita condicional com tentativas limitadas. Não foi ensaiada sob carga e pode recusar gravações concorrentes. Não assumir que os resultados do ensaio Node local se aplicam a esta via. Nunca misturar os dois modos para a mesma festa.
+Apenas para o modo antigo de uma festa, alternativa Vercel com UPSTASH_REDIS_REST_URL e UPSTASH_REDIS_REST_TOKEN privados, mais as quatro variáveis de evento e sessão. Esta via usa consultas a cada 1,5 s e escrita condicional com tentativas limitadas. Não foi ensaiada sob carga e pode recusar gravações concorrentes. Não assumir que os resultados do ensaio Node local se aplicam a esta via. Nunca misturar os dois modos para a mesma festa.
 
 Antes da abertura validar na rede real o QR a partir de outro telefone, quotas, reconexão, distância da TV, legibilidade, permissões para os materiais, transição entre DJs e duração do espectáculo. Garantir cópia local de reserva e definir retenção do relatório e dos dados da sessão.
 
 ## Verificação
 
-`npm test` valida as regras. `node load-test.mjs` lança uma instância isolada e envia 150 pedidos. `python check-live.py` requer Playwright para Python e Chrome, configurável com CHROME. Usa eventos temporários isolados.
+`npm test` valida regras e sessão; `npm run test:http` valida autorização e limites HTTP com dependências instaladas. `node load-test.mjs` lança uma instância isolada e envia 150 pedidos. `python check-live.py` requer Playwright para Python e Chrome, configurável com CHROME. Usa eventos temporários isolados.
 
 ## Referências
 

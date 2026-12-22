@@ -1,0 +1,16 @@
+# Ericeira 2026/27 — operator rehearsal and recovery
+**Candidate, not production release.** Pilot is free; no expenditure or public deployment without approval.
+## Before opening
+- Operator uses known-good candidate commit and exact media files; run `npm ci --no-audit --no-fund --ignore-scripts`, `npm test`, `npm run test:http`, `node scripts/ansa/pilot-load.mjs 150`, Dot audit HTTP test and `event-test.py` with working Chrome. No placeholder QR or test credentials in production.
+- Verify stable HTTPS public origin, one Node instance, persistent private data directory, secret DJ_PIN and SESSION_SECRET, unique installation EVENT_ID, SSE proxy without buffering and no external network dependency for preloaded media. Confirm private data/backup free space. Backup and restore rehearsal per STORAGE.md.
+- Create edition, choose Ericeira identity, confirm local date 2026-12-31, open TV at event URL. Issue scoped DJ code on admin page, keep admin PIN private. Scan QR with two phones on independent mobile/Wi-Fi networks; ask/vote/change vote; verify Booth and Screen; confirm unrelated event unchanged.
+- Verify at actual LED/16:9 scale and viewing distance: original poster, QR legibility, idle/music/result and midnight scenes, no clipping, frame pacing, volume (loops silent), reduced-motion, screen fit. Test iPad and touch controls. Rehearse 10 second countdown (immediate program cue); live midpoint/zero and actual midnight configured for Europe/Lisbon. Do not trigger rehearsal cue during public opening.
+- Confirm DJ source now-playing is manual fallback first; audio recognition only if separately validated with actual cable/mixer.
+## Live operation
+- One operator is responsible for TV cues; coordinate concurrent DJs. Monitor net warning and request/round state. Verify controls before opening requests.
+- TV scenes switch immediately, except layout preview changes require Apply; countdown must be deliberately issued by the operator. Countdown remains at zero until another scene is selected.
+- If motion or rendering fails, press Cartaz seguro in Booth; alternatively at the TV, reveal local controls and choose Cartaz seguro local (independent of server, stays locked until resumed/reloaded). Keep a full local copy of the original static event poster outside browser in case browser/network totally fails. Do not reset the running event.
+- If server/network fails, stop new requests manually if possible and display static artwork; maintain an agreed manual request fallback. Recover known-good server in place only after checking persisted state; do not overwrite live files. Confirm guest, DJ and TV reconnect and state/revisions match.
+- At event end admin closes requests, exports report privately and confirms finish. Back up verified event data in a controlled maintenance window. No public release of private participant data.
+## GO/NO-GO record
+Fill in actual evidence, not estimates: deployment/URL; phone networks; QR; latency/stream limits; disk/restart; actual TV/iPad/phone; motion; fallback; staff roles; backup/restore; venue rehearsal and responsible operator. If any critical gate unknown or failing, NO-GO. Do not assume loopback load indicates real venue performance.

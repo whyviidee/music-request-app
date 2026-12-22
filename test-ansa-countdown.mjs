@@ -35,9 +35,9 @@ test('emissão gera contagem e fallback com arte original sem depender do motor 
   const s={...create(),theme:'sea',scene:'countdown',countdown:Date.parse('2027-01-01T00:00:00Z'),origin:'http://127.0.0.1'}
   const c={s,clock:()=>s.countdown-10000,esc:String,label:()=>'',track:()=>null,queue:()=>[]}
   assert.match(stage(c),/sea-motion/)
-  assert.match(stage(c),/ericeira-motion.mp4/)
+  assert.match(stage(c),/ericeira-midnight.mp4/)
   globalThis.matchMedia=()=>({matches:true})
-  assert.doesNotMatch(stage(c),/ericeira-motion.mp4/)
+  assert.doesNotMatch(stage(c),/ericeira-(?:motion|midnight)\.mp4/)
   delete globalThis.matchMedia
   assert.match(stage(c),/00:10/)
   const num={textContent:'00:10',classList:{toggle(){}}},label={textContent:''},classList={toggle(k,v){assert.equal(k,'celebrate');assert.equal(v,true)}}
@@ -49,7 +49,7 @@ test('emissão gera contagem e fallback com arte original sem depender do motor 
   const safe=stage(c)
   assert.match(safe,/scene-poster motion-off/)
   assert.match(safe,/ericeira.webp/)
-  assert.doesNotMatch(safe,/data-midnight|ericeira-motion.mp4/)
+  assert.doesNotMatch(safe,/data-midnight|ericeira-(?:motion|midnight)\.mp4/)
   assert.match(stage(null,'sea'),/ericeira.webp/)
   assert.match(stage(null,'sea',true),/Retomar emissão/)
  }finally{delete globalThis.document}

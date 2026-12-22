@@ -29,7 +29,7 @@ async function load(){
   <a href="/f/${id}" target="_blank">Pista</a><a href="/dj/${id}" target="_blank">Cabine</a><a href="/tv/${id}" target="_blank">TV</a>
   <a href="${qr}" download="REMEMBER-${id}.svg">Guardar QR</a></nav>
   <nav>${e.ended?'':'<button data-action="open" data-value="'+(!e.open)+'">'+(e.open?'Fechar pedidos':'Abrir pedidos')+'</button><button data-action="finish">Terminar festa</button>'}
-  <button data-action="copy">Duplicar</button><button data-action="url">Copiar ligação</button></nav>
+  ${e.ended?'':'<button data-action="operator">Código DJ</button>'}<button data-action="copy">Duplicar</button><button data-action="url">Copiar ligação</button></nav>
   </div><img src="${qr}" alt="QR para entrar em ${esc(e.name)}"></article>`
  }).join('')||'<p>Cria a primeira festa para gerar o QR da pista.</p>'
 }
@@ -53,6 +53,15 @@ $('events').onclick=async e=>{
  if(!action)return
  const row=e.target.closest('article'),code=row.dataset.code
  try{
+  if(action==='operator'){
+   const data=await api('/api/state?event='+code,{op:'issueOperator'})
+   if(!data.operatorCode)throw Error('Não foi possível gerar o código.')
+   $('operator-code').value=data.operatorCode
+   $('operator-status').textContent=''
+   $('operator-dialog').showModal()
+   $('operator-code').select()
+   return
+  }
   if(action==='copy'){
    const f=$('create').elements
    f.copy.value=code;f.name.value=row.querySelector('h2').textContent;f.venue.value='';f.date.value='';f.venue.focus();return
@@ -65,3 +74,10 @@ $('events').onclick=async e=>{
 }
 window.addEventListener('focus',()=>load().catch(fail))
 load().catch(fail)
+
+$('operator-copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText($('operator-code').value);$('operator-status').textContent='Copiado.'}
+ catch{$('operator-code').select();$('operator-status').textContent='Copia o código selecionado.'}
+}
+$('operator-close').onclick=()=>$('operator-dialog').close()
+$('operator-dialog').addEventListener('close',()=>{$('operator-code').value='';$('operator-status').textContent=''})
