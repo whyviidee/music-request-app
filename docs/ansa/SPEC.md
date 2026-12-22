@@ -1,0 +1,4 @@
+# ANSA LIVE — P0 execution specification
+Canonical product source: [Master Specification](https://chatgpt.com/space/page_0caeb1d9e7488191aeae67f51527acda); [Mission v2.1](https://chatgpt.com/space/page_e32920f553a8819194fb96380914607e); [Implementation v2.0](https://chatgpt.com/space/page_f531205055008191a688fe2e0754de20).
+Ericeira (31 December 2026) is the free REMEMBER pilot. Protect current assets and catalogue, keep the aggregate-decade and three-candidate rules, retain manual operation. No production deploy, merge, credits, paid services or changes to original event artwork.
+Scope order: P0 pilot safety and readiness, P1 coherent Studio/Control/Booth/Live/Screen UI with real data, P2 platform tenancy/roles, experiences, Connect, commerce and intelligence. No simulated features described as certified/live. Do not discard existing project work. Product brand tokens and final logo remain provisional.

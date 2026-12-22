@@ -1,0 +1,26 @@
+/* Separate Ericeira presentation layer: no changes to original artwork. */
+.tv .wall.sea-motion:not(.scene-poster){background-color:#2b0d28;background-image:radial-gradient(ellipse at 12% 0%,#a92d70 0%,transparent 55%),radial-gradient(ellipse at 88% 100%,#154d43 0%,transparent 58%),linear-gradient(145deg,#32132f,#180e23);overflow:hidden}
+.tv .wall.sea-motion:not(.scene-poster):before,.tv .wall.sea-motion:not(.scene-poster):after{content:"";position:absolute;inset:-25%;z-index:-1;pointer-events:none;opacity:.38;will-change:transform}
+.tv .wall.sea-motion:not(.scene-poster):before{background:repeating-linear-gradient(115deg,transparent 0 9%,#f4a8c82b 10%,transparent 12% 24%);animation:sea-drift 22s ease-in-out infinite alternate}
+.tv .wall.sea-motion:not(.scene-poster):after{background:radial-gradient(ellipse at 50% 70%,#ffd1a33b,transparent 40%);animation:sea-glow 14s ease-in-out infinite alternate}
+.tv .wall .ansa-motion-loop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:-1;background:transparent;opacity:.62;filter:brightness(.60) saturate(.95)}
+.tv .sea-motion .arena,.tv .sea-motion .ranking,.tv .sea-motion .invite,.tv .sea-motion .reveal{animation:sea-in .6s cubic-bezier(.15,.7,.25,1) both}
+.tv .sea-motion .reveal h1{color:#ffdcbd;text-shadow:0 .5vw 2vw #210f36}
+.tv .wall.scene-countdown{padding:10vh 5vw 5vh;background:#280e27;overflow:hidden}
+.midnight{position:relative;display:grid;place-items:center;align-content:center;gap:2vh;isolation:isolate;width:100%;height:100%;text-align:center;color:#fff4ed}
+.midnight p{font:900 2.3vw/1 DM,sans-serif;letter-spacing:.3em;margin:0}
+.midnight strong{font:400 18vw/.98 Anton,Impact,sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums;text-shadow:0 1vw 5vw #140c19;max-width:95vw}
+.midnight strong.long{font-size:clamp(2rem,10vw,16vh)}
+.midnight small{font:700 1.8vw DM,sans-serif;letter-spacing:.1em;max-width:80vw;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;opacity:.85}
+.midnight-ring{position:absolute;width:60vh;height:60vh;border:1px solid #ffd1b265;border-radius:50%;box-shadow:0 0 7vh #f4a8c842,inset 0 0 6vh #f4a8c835;z-index:-1;pointer-events:none}
+.sea-motion .midnight-ring{animation:sea-ring 9s ease-in-out infinite alternate}
+.midnight.celebrate strong{color:#ffd4b5}
+.sea-motion .midnight.celebrate .midnight-ring{animation:sea-celebrate 1.5s ease-out both}
+.tv .wall.motion-off *,.tv .wall.motion-off:before,.tv .wall.motion-off:after{animation:none!important;transition:none!important}
+.dj .bar button[data-op=safeScreen]{background:#693d30;border-color:#a76c56;color:#fff1e0;white-space:normal}
+@keyframes sea-drift{from{transform:translate(-3%,1%) rotate(-7deg)}to{transform:translate(6%,-2%) rotate(9deg)}}
+@keyframes sea-glow{from{transform:translate(-12%,4%) scale(.9)}to{transform:translate(15%,-6%) scale(1.2)}}
+@keyframes sea-in{from{opacity:0;transform:translateY(2vh)}to{opacity:1;transform:translateY(0)}}
+@keyframes sea-ring{from{transform:scale(.88);opacity:.45}to{transform:scale(1.1);opacity:.85}}
+@keyframes sea-celebrate{from{transform:scale(.7);opacity:.8}to{transform:scale(1.5);opacity:.15}}
+@media(prefers-reduced-motion:reduce){.tv .wall:before,.tv .wall:after,.tv .wall *{animation:none!important;transition:none!important}}

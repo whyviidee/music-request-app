@@ -1,7 +1,7 @@
 import {findTracks} from './search.js'
 import {logo,mascot,covers,meter,icon,mark,sleeve} from './art.js'
 import {booth,control} from './booth.js'
-import {stage,animate,updateStage} from './stage.js'
+import {stage,animate,updateStage,tickMidnight} from './stage.js'
 const [,route,code]=location.pathname.split('/')
 const eventQuery=code?'?event='+encodeURIComponent(code):''
 const mode=code?(route==='f'?'pedir':route):new URLSearchParams(location.search).get('v')||'pedir'
@@ -17,7 +17,8 @@ const track=id=>s.tracks.find(x=>x.id===id)
 const queue=()=>[...s.queue].sort((a,b)=>b.count-a.count||a.at-b.at)
 const label=id=>track(id)?.title
 const ctx=()=>({s,current:()=>s,esc,track,queue,clock,send,toast,render,modal,label,norm})
-let toastTimer
+let toastTimer,posterPreloaded=false,localSafe=false
+function showFallback(){app.style.transform='none';app.innerHTML=stage(null,s?.theme,localSafe)}
 function toast(message){
  const el=document.querySelector('#toast')
  el.textContent=message;el.hidden=false;clearTimeout(toastTimer)
@@ -28,6 +29,7 @@ function accept(data){
  const changed=!s||s.rev!==data.rev||s.staff!==data.staff
  offset=data.time-Date.now()
  s=data
+ if(tv&&data.theme==='sea'&&!posterPreloaded){posterPreloaded=true;const poster=new Image();poster.src='/live/ericeira.webp'}
  if(!net.hidden){net.hidden=true;render()}
  if(changed||s.round&&!s.round.winner&&s.round.end-clock()<10500)render()
  if(data.stream&&!source){
@@ -46,7 +48,7 @@ async function request(body){
 async function sync(){
  if(refreshing){again=true;return}
  refreshing=true
- try{await request()}catch(e){net.hidden=false;if(!s)app.innerHTML='<h1>'+esc(e.message)+'</h1>';if(tv)app.innerHTML=stage(null)}
+ try{await request()}catch(e){net.hidden=false;if(!s)app.innerHTML='<h1>'+esc(e.message)+'</h1>';if(tv)showFallback()}
  finally{refreshing=false;if(again){again=false;sync()}}
 }
 async function send(body,message){
@@ -60,7 +62,7 @@ function artwork(t){
  const cover=covers[t.id]
  return `<span class="art"><span>${t.decade}s</span>${cover?`<img loading="lazy" referrerpolicy="no-referrer" alt="" src="${esc(cover)}">`:''}</span>`
 }
-document.addEventListener('error',e=>{if(e.target.matches?.('.art img'))e.target.remove()},true)
+document.addEventListener('error',e=>{if(e.target.matches?.('.art img'))e.target.remove();if(e.target.matches?.('.ansa-motion-loop'))e.target.style.display='none'},true)
 function row(t,i){
  const q=s.queue.find(x=>x.id===t.id),played=s.history.some(h=>h.id===t.id),active=t.id===s.now
  return `<article class="song" data-track="${t.id}">${tab==='pool'?`<em>${i+1}</em>`:''}${artwork(t)}
@@ -108,7 +110,7 @@ function render(force=false){
  const side=app.querySelector('aside')?.scrollTop||0
  const before=new Map([...app.querySelectorAll('[data-track]')].map(el=>[el.dataset.track,el.getBoundingClientRect().top]))
  const previous=app.querySelector('.nowline')?.textContent
- if(tv)updateStage(app,ctx())
+ if(tv){if(localSafe||!net.hidden)showFallback();else updateStage(app,ctx())}
  else app.innerHTML=dj?booth(ctx()):guest()
  app.dataset.ready=''
  if(focus&&app.querySelector('#'+CSS.escape(focus))){
@@ -136,7 +138,7 @@ function tick(){
  const tickId=r?.id+':'+sec
  if(r&&!r.winner&&tickId!==lastTick&&(sec<=0||sec===10))sync()
  lastTick=tickId
- if(tv&&net.hidden&&!s.ended)animate(ctx())
+ if(tv&&net.hidden&&!s.ended&&!localSafe){animate(ctx());tickMidnight(app,s,clock())}
 }
 function release(){freeze=false;if(pending){pending=false;render()}}
 app.addEventListener('pointerdown',()=>freeze=true)
@@ -151,7 +153,11 @@ document.addEventListener('click',async e=>{
  if(!btn)return
  const {tab:t,filter:f,op,id}=btn.dataset
  if(op==='close'){modal.close();return}
- if(tv){if(op==='full')document.documentElement.requestFullscreen().catch(()=>toast('Usa F11 para ecrã inteiro.'));return}
+ if(tv){
+  if(op==='full')document.documentElement.requestFullscreen().catch(()=>toast('Usa F11 para ecrã inteiro.'))
+  if(op==='localSafe'){localSafe=!localSafe;if(localSafe||!s||!net.hidden)showFallback();else render(true)}
+  return
+ }
  if(dj){await control(ctx(),btn);return}
  if(t){tab=t;render(true);scrollTo(0,0)}
  if(f!==undefined){filter=f;render(true)}
@@ -186,5 +192,8 @@ setInterval(()=>{if(!source||source.readyState!==1||!net.hidden)sync()},1500)
 setInterval(sync,20000)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()})
 window.addEventListener('online',sync)
-if(tv)window.addEventListener('resize',()=>{if(s&&!s.ended)updateStage(app,ctx())})
+if(tv){
+ window.addEventListener('resize',()=>{if(s&&!s.ended&&!localSafe&&net.hidden)updateStage(app,ctx())})
+ matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',()=>{if(s&&!s.ended&&!localSafe&&net.hidden)updateStage(app,ctx())})
+}
 document.addEventListener('filters',()=>render(true))

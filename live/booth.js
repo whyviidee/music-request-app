@@ -1,6 +1,7 @@
 import {setupAudio,stopListening,listening,audioStatus} from './listener.js'
 import {findTracks} from './search.js'
 import {editor} from './layout.js'
+import {lisbonMidnight} from './countdown.js'
 let backstage=false,more=false
 import {logo,icon,meter,sleeve,mark} from './art.js'
 let taps=[],lastAudio=0
@@ -31,7 +32,7 @@ export function booth(c){
  const now=track(s.now),base=ref||now?.bpm,r=s.round
  const suggestions=base?queue().map(q=>track(q.id)).filter(t=>t?.bpm&&Math.abs(t.bpm-base)<=(windowBpm||4)&&(!era||t.decade===era)).sort((a,b)=>Math.abs(a.bpm-base)-Math.abs(b.bpm-base)).slice(0,3):[]
  const inbox=s.inbox.filter(x=>x.status==='pendente')
- return `<div id="desk" class="${backstage?'expanded':''} ${more?'details':''}"><div class="bar">${mark}<b>${s.code?esc(s.venue):'Cabine DJ'}</b><small>${s.ended?'TERMINADA':!s.open?'EM PAUSA':s.preview?'ENSAIO':'EM DIRETO'}</small><button data-listener class="${listening()?'heard':''}" data-op="listen">${audioStatus()}</button>${button('backstage',backstage?'Ocultar painel':'Painel','',backstage)}${button('layout','Controlar TV')}${button('settings','Gestão')}</div>
+ return `<div id="desk" class="${backstage?'expanded':''} ${more?'details':''}"><div class="bar">${mark}<b>${s.code?esc(s.venue):'Cabine DJ'}</b><small>${s.ended?'TERMINADA':!s.open?'EM PAUSA':s.preview?'ENSAIO':'EM DIRETO'}</small><button data-listener class="${listening()?'heard':''}" data-op="listen">${audioStatus()}</button>${button('backstage',backstage?'Ocultar painel':'Painel','',backstage)}${button('layout','Controlar TV')}${button('safeScreen','Cartaz seguro','',s.scene==='poster'&&s.screenEffects===false)}${button('settings','Gestão')}</div>
  <div class="mix"><div>${sleeve(now)}<small>A TOCAR</small><h2>${esc(now?.title||'Escolhe um tema')}</h2>${esc(now?.artist||'Marca o que está a tocar nos decks')}</div>
  <div><small>BPM DE REFERÊNCIA</small><div>${button('ref',(base||'Definir')+(base?' BPM':''))}</div></div>
  <div class="nextpick"><small>${s.next?'A SEGUIR · ANUNCIADO':'SUGESTÃO PRIVADA'}</small><h2>${esc(track(s.next)?.title||suggestions[0]?.title||'—')}</h2>${s.next?button('clearNext','Retirar'):suggestions[0]?esc(suggestions[0].artist)+' · '+suggestions[0].bpm+' BPM':'À espera de pedidos'}</div></div>
@@ -45,7 +46,7 @@ export function booth(c){
  ${s.open&&(!r||r.winner)?button('special','Abrir ronda de músicas'):''}</section>
  ${suggestions.length?`<section class="near-list"><h3>Perto de ${base} BPM</h3>${suggestions.map(t=>button('detail',esc(t.title)+' · '+t.bpm,t.id)).join('')}</section>`:''}
  <section class="pinned"><h3>Fixados · ${s.pins.length}/3</h3>${s.pins.map(i=>button('detail',esc(track(i).title),i)).join('')||'<p>Usa ••• para preparar a mistura em privado.</p>'}</section>
- <section class="remote"><h3>Emissão TV</h3>${Object.entries(scenes).map(([k,v])=>button('scene',v,k,s.scene===k)).join('')}</section></aside></div></div>`
+ <section class="remote"><h3>Emissão TV</h3>${Object.entries(scenes).map(([k,v])=>button('scene',v,k,s.scene===k)).join('')}${button('countdownSetup','Meia-noite','',s.scene==='countdown')}${button('effects',s.screenEffects===false?'Efeitos: OFF':'Efeitos: ON','',s.screenEffects!==false)}</section></aside></div></div>`
 }
 export async function control(c,btn){
  const {s,send,esc,track,modal,render,toast}=c
@@ -70,6 +71,19 @@ export async function control(c,btn){
  case 'stop':case 'logout':stopListening();await send({op});modal.close();break
  case 'theme':await send({op,value:s.theme==='sea'?'remember':'sea'});modal.close();break
  case 'scene':await send({op,value:id});break
+ case 'safeScreen':await send({op});break
+ case 'effects':await send({op,value:s.screenEffects===false});break
+ case 'countdownSetup':{
+  const target=lisbonMidnight(s.date)
+  const date=target?new Intl.DateTimeFormat('pt-PT',{timeZone:'Europe/Lisbon',dateStyle:'long',timeStyle:'short'}).format(target):''
+  popup('<h2>Contagem decrescente</h2><p>'+ (date?'Meia-noite em Lisboa: '+esc(date):'Define a data da festa para programar a meia-noite.')+'</p><p>O relógio é sincronizado pelo servidor. A cena passa imediatamente para a TV.</p>'+ (target>c.clock()?button('startMidnight','Emitir contagem até à meia-noite'):'')+button('testCountdown','Ensaiar 10 segundos na TV'))
+  return
+ }
+ case 'startMidnight':case 'testCountdown':{
+  const target=op==='startMidnight'?lisbonMidnight(s.date):Math.ceil(c.clock()+10000)
+  if(await send({op:'countdown',target}))modal.close()
+  break
+ }
  case 'clearNext':await send({op:'next',id:null});break
  case 'special':popup('<h2>Escolhe três temas</h2>'+[0,1,2].map(n=>'<select class="pick">'+options+'</select>').join('')+button('launch','Abrir votação'));modal.querySelectorAll('.pick').forEach((el,i)=>el.selectedIndex=i);return
  case 'launch':if(await send({op:'start',ids:[...modal.querySelectorAll('.pick')].map(e=>e.value)}))modal.close();break

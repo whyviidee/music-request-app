@@ -111,6 +111,14 @@ export function apply(s,b,user,staff,time){
   s.layout={x,y,size,qrX,qrY,qrSize}
   break
  }
+ case 'countdown':{
+  check(Number.isSafeInteger(b.target)&&b.target>time&&b.target-time<=366*86400000,'Define uma hora futura válida.')
+  s.countdown=b.target
+  s.scene='countdown'
+  break
+ }
+ case 'effects':check(typeof b.value==='boolean');s.screenEffects=b.value;break
+ case 'safeScreen':s.screenEffects=false;s.scene='poster';break
  case 'scene':
   check(['auto','poster','qr','top','now','next','battle','video'].includes(b.value))
   s.scene=b.value

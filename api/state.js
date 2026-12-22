@@ -3,14 +3,24 @@ import {transact,announce} from './_store.js'
 import {view} from '../domain.js'
 import QRCode from 'qrcode'
 const pin=process.env.DJ_PIN
-const limits=new Map()
-function limit(key,max,ms){
+// Keep independent, bounded buckets: a flood of participant IDs must not
+// exhaust memory or consume the operator's login-rate budget.
+const limits=new Map(),loginLimits=new Map()
+const lastSweep=new WeakMap()
+function limit(bucket,key,max,ms,capacity){
  const now=Date.now()
- if(limits.size>5000)for(const [k,v] of limits)if(v.until<=now)limits.delete(k)
- let slot=limits.get(key)
- if(!slot||slot.until<=now){slot={n:0,until:now+ms};limits.set(key,slot)}
+ if(now-(lastSweep.get(bucket)||0)>=1000){
+  for(const [k,v] of bucket)if(v.until<=now)bucket.delete(k)
+  lastSweep.set(bucket,now)
+ }
+ let slot=bucket.get(key)
+ if(!slot||slot.until<=now){
+  if(!slot&&bucket.size>=capacity)return false
+  slot={n:0,until:now+ms};bucket.set(key,slot)
+ }
  return ++slot.n<=max
 }
+export const isJSON=value=>typeof value==='string'&&/^application\/json(?:\s*;|\s*$)/i.test(value)
 const signature=(id,deadline)=>createHmac('sha256',pin).update(process.env.EVENT_ID+':'+id+':'+deadline).digest('hex')
 const equal=(a,b)=>Buffer.byteLength(a)===Buffer.byteLength(b)&&timingSafeEqual(Buffer.from(a),Buffer.from(b))
 export default async function state(req,res){
@@ -36,13 +46,12 @@ export default async function state(req,res){
   }
   let body=null
   if(req.method==='POST'){
-   if(req.headers.origin!==origin||!req.headers['content-type']?.startsWith('application/json'))return fail(403,'Origem inválida.')
+   if(req.headers.origin!==origin||!isJSON(req.headers['content-type']))return fail(403,'Origem inválida.')
    body=req.body
-   if(!body?.op)return fail(400,'Pedido incompleto.')
-   if(!limit(id,20,5000))return fail(429,'Espera um instante.')
+   if(!body||typeof body!=='object'||Array.isArray(body)||typeof body.op!=='string'||!body.op||body.op.length>32)return fail(400,'Pedido incompleto.')
    if(body.op==='login'){
     const ip=process.env.VERCEL?req.headers['x-real-ip']:req.socket.remoteAddress
-    if(!limit('login:'+ip,8,60000))return fail(429,'Espera um minuto.')
+    if(!limit(loginLimits,ip||'unknown',8,60000,2000))return fail(429,'Espera um minuto.')
     if(local&&!pin){cookie('preview','yes',43200)}
     else{
      if(!pin||!equal(String(body.pin||''),pin))return fail(403,'Código inválido.')
@@ -52,7 +61,7 @@ export default async function state(req,res){
     staff=true;body=null
    }else if(body.op==='logout'){
     cookie('rmteam','',0);cookie('preview','',0);staff=false;body=null
-   }
+   }else if(!limit(limits,id,20,5000,10000))return fail(429,'Espera um instante.')
   }else if(req.method!=='GET')return fail(405,'Método inválido.')
   if(local&&!pin&&cookies.preview==='yes'&&req.body?.op!=='logout')staff=true
   if(req.headers['x-view']!=='dj')staff=false

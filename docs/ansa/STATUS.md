@@ -1,0 +1,13 @@
+# ANSA LIVE — checkpoint 2026-12-22
+**Ericeira: NO-GO for production; development in progress.**
+Base: `codex/remember-live` / `62d068633454574f21bf374b960237d71ec12a4c`; isolated candidate branch `codex/ansa-ericeira-p0-20261222`.
+Execution environment is cloud Linux, not the user's Windows. Private git clone was blocked, so source files were fetched via the authenticated GitHub connector, from the exact base SHA. Changes will be committed onto the unchanged base Git tree; no original media overwritten, no merge/deploy. No real local Git worktree or complete checkout in this environment.
+## Verified
+- Original unit baseline 6/6. Combined unit/render-markup suite `npm test`: 10/10; domain cues, winter/summer Lisbon timezone, clock rollover, access and static fallback markup. JS syntax checks passed.
+- HTTP test `test-security.mjs`: real isolated Node HTTP requests against strict origin/body validation, bounded stream limits, rate limits and normal guest/staff operations. Ran with a temporary uncommitted QR loader that throws if called because the offline npm cache lacks dependencies. QR route not tested here; rerun normally after `npm ci`.
+- Blender 4.3.2 original source created and reopened, rendered still reviewed; derivative H.264 silent 640x360 12fps, 4 seconds, decodes cleanly. Source configured for 1920x1080 24fps output. Browser playback and frame pacing on hardware unverified.
+## Gaps and next exact action
+1. Fetch this branch on the Windows PC, create a new worktree (do not reset other changes), `npm ci --no-audit --no-fund --ignore-scripts`, `npm test`, `npm run test:http`, and run the Dot audit HTTP test from its branch plus `event-test.py` with working Chrome. Chromium wrapper in this cloud environment is installed but its executable is missing, so browser E2E cannot be claimed. Neither full artwork fidelity nor added layout visual correctness has been verified in-browser.
+2. Run two-session actual event rehearsal and test the TV countdown at 10 sec and simulated midpoint/zero; verify cue switching, fallback, reduced motion and reconnect. Test a real 16:9 screen, iPad and phone, actual physical network. Render higher-quality version of Blender loop once hardware capabilities known.
+3. Shared global staff PIN and unsigned anonymous device ID still exist; tenancy/role isolation is not yet a production guarantee. Design bounded pilot rate limits based on actual capacity, including reverse proxy trust, persistence, backup, restore, signed identity and roles. No paid services/credits used.
+4. Proceed with P0 gates before P1/P2 or release. No claim of zero errors or completed ANSA LIVE platform.
