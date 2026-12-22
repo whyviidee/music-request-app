@@ -1,1 +1,1 @@
-{"name":"remember-90vs00-pedidos","private":true,"type":"module","scripts":{"dev":"node server.mjs","start":"node server.mjs"}}
+{"name":"remember-90vs00-pedidos","private":true,"type":"module","scripts":{"dev":"node server.mjs","start":"node server.mjs","test":"node --test test.mjs test-live.mjs","ensaio":"node rehearsal.mjs"},"dependencies":{"@fontsource-variable/dm-sans":"^5.3.1","@fontsource/anton":"^5.3.1","papaparse":"^5.5.3","qrcode":"^1.5.4"}}

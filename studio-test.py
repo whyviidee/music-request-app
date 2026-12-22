@@ -1,0 +1,43 @@
+from playwright.sync_api import sync_playwright
+import subprocess,os,atexit,time,tempfile,sys
+folder=os.getenv('STUDIO_DIR') or tempfile.mkdtemp()
+print(folder)
+server=subprocess.Popen(['node','rehearsal.mjs','8793'])
+atexit.register(server.terminate)
+time.sleep(.6)
+with sync_playwright() as p:
+ b=p.chromium.launch(executable_path=os.getenv('CHROME','C:/Program Files/Google/Chrome/Application/chrome.exe'),headless=True)
+ ctx=b.new_context(viewport={'width':1920,'height':1080},reduced_motion='no-preference')
+ page=ctx.new_page()
+ page.set_default_timeout(3900)
+ errors=[]
+ page.on('pageerror',lambda e: errors.append(str(e)))
+ page.goto('http://127.0.0.1:8793/studio')
+ guest=page.frame(name='pista')
+ dj=page.frame(name='cabine')
+ tv=page.frame(name='palco')
+ dj.wait_for_selector('#desk')
+ guest.wait_for_selector('.song')
+ tv.wait_for_selector('.wall')
+ def snap(name):
+  page.wait_for_timeout(600)
+  page.screenshot(path=folder+'/'+name+'.png')
+ snap('conjunto')
+ assert guest.locator('[data-op=choose]').count()==0
+ guest.locator('[data-op=ask][data-id="0"]').click()
+ dj.wait_for_selector('#rows [data-op=play][data-id="0"]')
+ tv.wait_for_function("document.querySelector('.meter').innerText.includes('34 votos')")
+ dj.locator('[data-sort=bpm]').click()
+ snap('bpm')
+ dj.locator('[data-op=scene][data-id=top]').click()
+ tv.wait_for_selector('.ranking')
+ snap('top')
+ dj.locator('#rows [data-op=play][data-id="2"]').click()
+ guest.wait_for_function("document.querySelector('.nowline').textContent.includes('Blue')")
+ dj.locator('[data-op=scene][data-id=now]').click()
+ tv.wait_for_selector('.feature')
+ snap('mistura')
+ assert 'Blue' in tv.locator('.feature').inner_text() or 'BLUE' in tv.locator('.feature').inner_text()
+ assert not errors,errors
+ print('3 vistas sincronizadas')
+ b.close()

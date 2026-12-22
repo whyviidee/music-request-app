@@ -1,0 +1,39 @@
+.dj.studio dialog.director{margin:auto auto auto 12px;width:770px}
+.dj.studio .director .canvas{width:100%}
+body.tv{background:#000}.tv #app{width:100vw;height:100dvh;overflow:hidden}
+.editionName{text-align:center;font-weight:800;font-size:13px;margin:0 0 10px}
+.goodnight{min-height:100dvh;text-align:center;display:grid;align-content:center;justify-items:center;gap:12px;background:#270632;color:white;font-size:clamp(18px,3vw,60px)}
+.goodnight img{width:min(54vw,500px)}
+.dj:not(.studio) #desk button,.dj dialog button{min-height:44px;touch-action:manipulation}
+.dj .bar b{max-width:22vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dj .bar button[data-op=layout],.director #take{background:#ffdf80;color:#1b112a;font-weight:900}
+.dj dialog.director{width:min(94vw,1080px);max-width:96vw;max-height:96dvh;padding:14px 18px;background:#18131f;color:white;border:1px solid #554565;border-radius:20px;overflow:auto}
+.director .dirhead,.director .dirfoot,.director .cues{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.director .dirhead{justify-content:space-between}.director h2{margin:0}
+.dj .director button{border:1px solid #594769;background:#30253c;color:#fff;padding:6px 13px;border-radius:11px;font-size:15px;margin:0;width:auto}
+.dj .director button.active{border-color:#ffdf80;color:#ffdf80}
+.director .cues{margin:8px 0}
+.director .canvas{position:relative;width:min(100%,95dvh);margin:12px auto;aspect-ratio:16/9;overflow:hidden;background:black;outline:1px solid #554965}
+.canvas iframe{pointer-events:none;position:absolute;inset:0;border:none;width:1280px;height:720px;transform-origin:top left}
+.bounds{box-sizing:border-box;position:absolute;touch-action:none;cursor:grab;border:2px solid #ffdc80;user-select:none}
+.bounds span{position:absolute;right:0;bottom:0;width:42px;height:42px;background:#ffdc80;cursor:nwse-resize;border-radius:13px 0 0 0}
+.bounds span:after{content:'';position:absolute;inset:11px;border:solid #221629;border-width:0 3px 3px 0}
+.dj .director .dirfoot input{flex:1;min-width:100px;width:120px;accent-color:#ffdc80;padding:0}
+.director .hint{color:#d8cce4;margin:8px 0;font-size:14px}
+@media(min-width:721px) and (max-width:1200px){
+.dj:not(.studio) .work{grid-template-columns:1fr}
+.dj:not(.studio) .bar{flex-wrap:wrap;gap:6px}
+.dj .bar .imprint{width:105px}
+.dj .mix{padding:14px}
+.dj #desk .trackrow{grid-template-columns:60px minmax(0,1fr) 70px 58px 149px}
+.dj #desk .actions button[data-op=detail]{min-width:44px}
+.dj #desk .switches,.dj #desk .sortbar{gap:4px;flex-wrap:wrap}
+.dj #desk .switches button{padding:8px 10px}
+}
+@media(max-width:720px){
+.dj .bar{flex-wrap:wrap}.dj .bar button{font-size:12px}
+.dj #desk .actions button[data-op=play]{font-size:11px;width:62px;padding:3px}
+.dj #desk .trackrow{grid-template-columns:34px minmax(0,1fr) 40px 65px}
+.dj .director button{font-size:13px;padding:6px 9px}.dj .director .dirfoot input{max-width:50%}
+.dj .director .cues{gap:3px}.bounds span{width:30px;height:30px}
+}

@@ -1,0 +1,15 @@
+*.local
+*.tmp
+.env*
+src
+docs
+test.mjs
+load-test.mjs
+server.mjs
+rehearsal.mjs
+studio-test.py
+live/studio.*
+.git
+audio-test.py
+test-live.mjs
+check-live.py

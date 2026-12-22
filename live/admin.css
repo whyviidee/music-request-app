@@ -1,0 +1,11 @@
+@font-face{font-family:DM;src:url(dm.woff2)}@font-face{font-family:Anton;src:url(anton.woff2)}
+*{box-sizing:border-box}body{margin:0;color:#fff;background:radial-gradient(ellipse at 75% 0,#481457,transparent 58%),#120e19;font:16px DM,system-ui;min-height:100vh}
+main{width:min(1150px,94%);margin:auto;padding:30px 0}header,nav,form,article{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1,h2{font:normal clamp(30px,4vw,56px) Anton,Impact;text-transform:uppercase;margin:0;line-height:1.15}h2{font-size:32px;overflow-wrap:anywhere}
+header img{width:65px;border-radius:12px}#leave{margin-left:auto}
+form,article{padding:24px;border:1px solid #ffffff24;background:#211a2b;border-radius:20px;margin:20px 0}
+form{align-items:end}label{flex:1;min-width:160px;font-size:14px}input,select,button,a{border-radius:10px;background:#392c47;color:white;border:0;padding:12px 14px;font:700 15px DM,system-ui;min-height:46px;cursor:pointer;text-decoration:none}
+input,select{width:100%;margin-top:7px;background:#120d19;cursor:auto;color:white;color-scheme:dark}
+form button,.primary{background:#ffdc7f;color:#211127}button:hover,a:hover{outline:2px solid #fff}
+article img{width:160px;border-radius:9px}article>div{flex:1;min-width:240px}article small{color:#ffc6dc;letter-spacing:1px;font-weight:bold}nav{gap:7px;margin:10px 0}#info{color:#ffdc7f}[hidden]{display:none}
+@media(max-width:620px){main{padding:15px 0}article,form{padding:15px}article img{width:124px}label,form button{min-width:100%}}
